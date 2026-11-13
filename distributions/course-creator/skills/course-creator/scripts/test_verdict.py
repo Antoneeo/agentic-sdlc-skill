@@ -456,6 +456,137 @@ class VerdictHook(unittest.TestCase):
         self.assertFalse(facts["trivial"])
 
 
+def user(content, **flags):
+    return json.dumps(dict({"type": "user", "message": {"role": "user", "content": content}}, **flags))
+
+
+def queued(prompt, mode="prompt", kind=None):
+    att = {"type": "queued_command", "prompt": prompt, "commandMode": mode}
+    if kind:
+        att["origin"] = {"kind": kind}
+    return json.dumps({"type": "attachment", "attachment": att})
+
+
+REMINDER = "<system-reminder>\nThe session ...</" + "system-reminder>"
+NO_MATCH = say("Level: L2 · router: no match")
+
+
+class VerdictPerPrompt(unittest.TestCase):
+    """F-096 — a verdict counts only after the owner's latest message (Claude Code).
+
+    An owner message is decided by the client's `origin.kind == "human"` when the record
+    carries it (on the attachment for a queued prompt), else by the leading tag of its
+    first text (FS1). Harness events never reset. Shapes measured on a field transcript
+    (ANALYSIS_verdict_per_prompt.md §Diagnosis); the cases mirror the probe C1–C27.
+    Owner decision: REQUEST_verdict_per_prompt.md R1, R3; rulings.md r45."""
+
+    setUp = VerdictHook.setUp
+    tearDown = VerdictHook.tearDown
+    run_hook = VerdictHook.run_hook
+
+    def refused(self, *after):
+        self.assertIsNotNone(self.run_hook([user("a"), NO_MATCH] + list(after)))
+
+    def allowed(self, *after):
+        self.assertIsNone(self.run_hook([user("a"), NO_MATCH] + list(after)))
+
+    # --- owner messages: the earlier verdict no longer counts ---------------
+    def test_typed_prompt_resets_and_the_refusal_names_the_scope(self):  # C1
+        reason = self.run_hook([user("a"), NO_MATCH, user("b")])
+        self.assertIn("since the latest user message", reason)
+        self.assertLessEqual(len(reason), 250)
+
+    def test_a_verdict_after_the_prompt_passes(self):  # C2
+        self.assertIsNone(self.run_hook([NO_MATCH, user("b"), NO_MATCH]))
+
+    def test_a_mid_turn_message_resets(self):  # C3
+        self.refused(queued("b"))
+
+    def test_a_list_shaped_prompt_resets(self):  # C6
+        self.refused(user([{"type": "text", "text": "b"},
+                           {"type": "image", "source": {"type": "base64", "data": ""}}]))
+
+    def test_level_one_needs_restating_too(self):  # C7
+        self.assertIsNotNone(self.run_hook([user("a"), say("Level: L1"), user("b")]))
+
+    def test_a_slash_command_the_owner_typed_resets(self):  # C15
+        self.refused(user("<command-message>x</command-message>\n<command-name>/x</command-name>"))
+
+    def test_pasted_text_resets(self):  # C16
+        self.refused(user(' <pasted_content id="1">\nlog\n</pasted_content>'))
+
+    def test_origin_human_decides_over_a_leading_reminder(self):  # C21, C22
+        self.refused(user([{"type": "text", "text": REMINDER}, {"type": "text", "text": "No"}],
+                          origin={"kind": "human"}))
+        self.refused(user("b", origin={"kind": "human"}))
+
+    def test_a_queued_owner_message_carries_origin_on_the_attachment(self):  # C26, C27
+        self.refused(queued("tienimi aggiornato", kind="human"))
+        self.refused(queued([{"type": "text", "text": REMINDER},
+                             {"type": "text", "text": "Sì, scrivila"}], kind="human"))
+
+    # --- harness events: the verdict stands ---------------------------------
+    def test_tool_results_do_not_reset(self):  # C4
+        result = user([{"type": "tool_result", "tool_use_id": "t1", "content": "b"}])
+        self.allowed(result, result)
+
+    def test_meta_and_summary_records_do_not_reset(self):  # C5, C8
+        self.allowed(user("Base directory", isMeta=True))
+        self.allowed(user("summary", isCompactSummary=True))
+
+    def test_tagged_harness_text_does_not_reset(self):  # C12, C13, C14
+        for text in (REMINDER, "<task-notification>\n<task-id>x</task-id>",
+                     "<local-command-stdout>Compacted </local-command-stdout>"):
+            self.allowed(user(text))
+
+    def test_a_rejected_tool_call_does_not_reset(self):  # C17
+        self.allowed(user([{"type": "text", "text": "[Request interrupted by user for tool use]"}]))
+
+    def test_queued_harness_events_do_not_reset(self):  # C18, C23, C24
+        self.allowed(queued("done", mode="task-notification"))
+        self.allowed(queued(REMINDER))
+        self.allowed(queued("<cross-session-message>x", kind="peer"))
+
+    def test_another_origin_kind_does_not_reset(self):  # C25
+        self.allowed(user("hello", origin={"kind": "peer"}))
+
+    def test_an_oversized_prompt_line_is_skipped(self):  # C20, FS4
+        self.allowed(user("x" * (sdlc_core.VERDICT_LINE_MAX + 10)))
+
+    # --- what stays session-wide -------------------------------------------
+    def test_a_guide_named_before_the_prompt_is_not_required_after(self):  # C9
+        self.assertIsNone(self.run_hook([user("a"), VERDICT, user("b"), NO_MATCH]))
+
+    def test_a_guide_read_before_the_prompt_still_counts(self):  # C19, FS3
+        self.assertIsNone(self.run_hook([user("a"), READ, user("b"), VERDICT]))
+
+    def test_no_verdict_at_all_is_refused(self):  # C10
+        self.assertIsNotNone(self.run_hook([user("a"), say("hello")]))
+
+    def test_codex_keeps_session_scope(self):  # C11, D2
+        def item(role, kind, text):
+            return json.dumps({"type": "response_item", "payload": {
+                "type": "message", "role": role, "content": [{"type": kind, "text": text}]}})
+        self.assertIsNone(self.run_hook([item("user", "input_text", "a"),
+                                         item("assistant", "output_text", "Level: L2 · router: no match"),
+                                         item("user", "input_text", "b")]))
+
+    def test_facts_keep_their_keys_and_the_session_counters(self):  # P1
+        self.transcript.write_text("\n".join([user("a"), READ, NO_MATCH, user("b")]) + "\n",
+                                   encoding="utf-8")
+        facts = sdlc_core.transcript_facts(self.transcript)
+        self.assertEqual(set(facts), {"assistant", "sidechain", "declared", "trivial", "named", "read"})
+        self.assertEqual(facts["assistant"], 2)
+        self.assertFalse(facts["declared"])
+        self.assertIn(GUIDE, facts["read"])
+
+    def test_the_constraints_reader_ignores_the_marker(self):  # P2, P4
+        self.transcript.write_text("\n".join([user("a"), say("Level: L3 · router: no match"),
+                                              user("b")]) + "\n", encoding="utf-8")
+        work = sdlc_core.transcript_work(self.transcript)
+        self.assertEqual((work["assistant"], work["level"]), (1, "3"))
+
+
 class CodexParsing(unittest.TestCase):
     def test_complete_multifile_patch_and_move_keep_every_target(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,6 +1,6 @@
 # Hook source excerpts — F-091 implementation
 
-Working tree based on 74c1833f; captured 2026-11-04 after closure-review corrections. Source excerpts, not native acceptance evidence.
+Working tree based on 1e7941e plus F-096; every code excerpt re-checked against the code and re-captured where it differed (hookSources, shell-read-paths, transcript-events, verdict-reason; shell-read, owner-message and transcript-facts-reset added) on 2026-11-13. First captured 2026-11-04 (F-091, baseline 74c1833f). Source excerpts, not native acceptance evidence.
 
 ## wireCodexHook
 
@@ -107,7 +107,9 @@ function hookSources(options) {
         if (!settings || typeof settings !== 'object' || Array.isArray(settings) ||
             (settings.hooks !== undefined && (!settings.hooks || typeof settings.hooks !== 'object' || Array.isArray(settings.hooks))))
           return {error:'malformed',target};
-        for (const groups of Object.values(settings.hooks || {})) {
+        for (const [event, groups] of Object.entries(settings.hooks || {})) {
+          // Codex owns this TOML trust ledger; it is metadata, not an event.
+          if (name === 'config.toml' && event === 'state') continue;
           if (!Array.isArray(groups)) return {error:'malformed',target};
           for (const group of groups) {
             if (!group || typeof group !== 'object' || Array.isArray(group) ||
@@ -278,6 +280,17 @@ Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
 ```python
 def shell_read_paths(command, cwd, workdir=None):
     """Literal Get-Content/cat reads only: no shell expansion or execution."""
+    found = shell_read(command, cwd, workdir)
+    return found[0] if found else None
+```
+
+## shell-read
+
+Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
+```python
+def shell_read(command, cwd, workdir=None):
+    """(paths, line count or None) of a literal Get-Content/cat read, else None.
+    The count is Get-Content's -TotalCount (F-094): those lines only, not the file."""
     if not isinstance(command, str) or re.search(r"[$`\r\n;|&<>\x00]", command):
         return None
     token_re = re.compile(r"\s*(?:'([^']*)'|\"([^\"]*)\"|([^\s'\"]+))")
@@ -291,7 +304,7 @@ def shell_read_paths(command, cwd, workdir=None):
         pos = match.end()
     if not tokens or tokens[0].lower() not in ("get-content", "cat"):
         return None
-    paths, i = [], 1
+    paths, i, count = [], 1, None
     while i < len(tokens):
         token = tokens[i]
         if tokens[0].lower() == "get-content" and token.lower() in ("-literalpath", "-path", "-raw"):
@@ -301,6 +314,7 @@ def shell_read_paths(command, cwd, workdir=None):
             i += 1
             if i == len(tokens) or not tokens[i].isdigit():
                 return None
+            count = int(tokens[i])
         elif tokens[0] == "cat" and token == "--":
             pass
         elif token.startswith("-") or re.search(r"[*?\[\],]", token):
@@ -312,7 +326,7 @@ def shell_read_paths(command, cwd, workdir=None):
                 return None
             paths.append(resolved)
         i += 1
-    return paths or None
+    return (paths, count) if paths else None
 ```
 
 ## -codex-literal-calls
@@ -347,12 +361,65 @@ def _codex_literal_calls(code):
     return calls
 ```
 
+## owner-message
+
+Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
+```python
+def _owner_message(entry):
+    """True when this Claude Code record is a message the owner sent (F-096 FS1): a
+    user text record or a prompt queued mid-turn, marked `origin.kind == "human"` by
+    the client -- on the attachment for a queued prompt -- or, with no `origin` field
+    (older clients), opening with no tag or with an owner tag. An allowlist: any other
+    shape is not, so an unknown format leaves the verdict standing (fail-open)."""
+    kind = entry.get("type")
+    if kind == "user":
+        if entry.get("isMeta") or entry.get("isCompactSummary"):
+            return False
+        holder, content = entry, (entry.get("message") or {}).get("content")
+    elif kind == "attachment" and isinstance(entry.get("attachment"), dict):
+        holder = entry["attachment"]
+        if holder.get("type") != "queued_command" or holder.get("commandMode") != "prompt":
+            return False
+        content = holder.get("prompt")
+    else:
+        return False
+    if isinstance(content, str):
+        texts = [content]
+    elif isinstance(content, list):
+        blocks = [b for b in content if isinstance(b, dict)]
+        if any(b.get("type") == "tool_result" for b in blocks):
+            return False  # FS8: owner text inside a tool result is not a message
+        texts = [b["text"] for b in blocks if b.get("type") == "text" and isinstance(b.get("text"), str)]
+    else:
+        return False
+    if not texts:
+        return False
+    if "origin" in holder:
+        origin = holder.get("origin")
+        return isinstance(origin, dict) and origin.get("kind") == "human"
+    first = texts[0].lstrip()
+    if first.startswith("[Request interrupted"):
+        return False
+    return not first.startswith("<") or first.startswith(_OWNER_TAGS)
+```
+
+## transcript-facts-reset
+
+Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
+```python
+        for entry in transcript_events(p):
+                if isinstance(entry, dict) and entry.get("type") == "prompt":
+                    facts.update(declared=False, trivial=False, named=set())
+                    continue
+```
+
 ## transcript-events
 
 Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
 ```python
 def transcript_events(path):
-    """Yield legacy assistant blocks, plus normalized recognized Codex blocks.
+    """Yield legacy assistant blocks, plus normalized recognized Codex blocks, plus a
+    `{"type": "prompt"}` marker for each owner message of a Claude transcript (F-096).
 
     This is read-only and bounded by the existing transcript limits. Historical
     cwd is taken from host metadata, never guessed from the present process.
@@ -370,6 +437,9 @@ def transcript_events(path):
                 continue
             if entry.get("type") == "assistant":
                 yield entry
+                continue
+            if _owner_message(entry):
+                yield {"type": "prompt"}
                 continue
             data = entry.get("payload")
             if not isinstance(data, dict):
@@ -406,8 +476,12 @@ def transcript_events(path):
                     for edit in hook_edits({"tool_input": {"command": command}, "cwd": cwd}) or []:
                         blocks.append({"type": "tool_use", "name": "Write", "input": {"file_path": edit["path"]}})
                 for args in calls:
-                    for target in shell_read_paths(args.get("cmd", args.get("command")), cwd, args.get("workdir")) or []:
-                        blocks.append({"type": "tool_use", "name": "Read", "input": {"file_path": target}})
+                    found = shell_read(args.get("cmd", args.get("command")), cwd, args.get("workdir"))
+                    for target in (found[0] if found else []):
+                        # F-094: the shell read is whole (no limit) unless -TotalCount
+                        inp = {"file_path": target}
+                        inp.update({"limit": found[1]} if found[1] is not None else {"whole": True})
+                        blocks.append({"type": "tool_use", "name": "Read", "input": inp})
             if blocks:
                 yield {"type": "assistant", "isSidechain": bool(entry.get("agent_id") or data.get("agent_id")),
                        "message": {"content": blocks}}
@@ -555,14 +629,16 @@ def verdict_reason(payload, root=None, docs_name=None):
     if facts["sidechain"]:
         return None  # a subagent works under its orchestrator's verdict
     if not (facts["declared"] or facts["trivial"]):
-        return ("[sdlc verdict] No guide-router verdict in this session; this project has "
+        return ("[sdlc verdict] No guide-router verdict since the latest user message; this project has "
                 f"guides ({docs_dir()}/reference/INDEX.md). Declare it with the level, e.g. "
                 "\"Level: L2 · router: no match\" or \"router: GUIDE_x.md -> read\" "
                 "(L1: \"Level: L1\"), then retry.")
-    unread = sorted((facts["named"] & guides) - facts["read"])
+    unread = sorted(g for g in facts["named"] & guides
+                    if not _read_whole(facts["read"].get(g), _guide_lines(ref / g)))
     if unread:
-        return (f"[sdlc verdict] The router verdict names {', '.join(unread)}, not read in "
-                "this session. Read it, then retry.")
+        return (f"[sdlc verdict] The router verdict names {', '.join(unread)}, not read "
+                "whole in this session. Read every line (no offset or limit; past the read "
+                "cap, in chunks to the end), then retry.")
     return None
 ```
 

@@ -57,7 +57,7 @@ The validator now ships as three files: entry point, `sdlc_core.py`, `knowledge.
 
 **Domain routing (multi-lens installs only).** After the level is set, and only when a sibling lens skill of this family is installed (`agentic-sdlc`, `kb-agentic`, `course-creator`), run the router in `routing.md`: it decides which lens's method and validation rules govern this unit of work. The trivial level never reaches it (L1 never reaches it), and a single-lens install never reads the file — detection fails open. In such a project, never refer to a document whose meaning differs by lens ("threat model", "vision", `principles.md`, `handoff.md") by its bare name: qualify it with its domain, or name its path.
 
-Always classify the request before choosing the process. Declare the chosen level to the user when you start operational work.
+Always classify the request before choosing the process. Declare the chosen level to the user when you start operational work, and again after each user message before your next edit — restating the same line is enough when the topic has not moved.
 
 | Level | Criteria | Required process |
 |---|---|---|

@@ -21,8 +21,9 @@ Commands:
   stale      list areas modified after the last analysis recorded in audit_plan.md (exit 1 if any)
   mark       record paths as ANALYZED with the current reference (git hash, else UTC timestamp)
   gate       PreToolUse hook: block writes on protected paths without an IN_PROGRESS ANALYSIS (exit 2)
-  verdict    PreToolUse hook: refuse an edit when the session declared no guide-router
-             verdict, or never read a guide it names (JSON deny on stdout; always exit 0)
+  verdict    PreToolUse hook: refuse an edit when no guide-router verdict was declared
+             since the user's latest message (Codex: in the session), or a guide it
+             names was never read whole (JSON deny on stdout; always exit 0)
 
 Hybrid/devPNT mode: pass --hybrid explicitly on check/stale (skips audit-plan
 staleness, delegated to devPNT/KL) and on gate (also unlocks when an approved
@@ -2972,8 +2973,52 @@ def _codex_literal_calls(code):
     return calls
 
 
+# F-096: harness text in a Claude user record opens with a tag; these tags open text
+# the owner typed (a paste, a slash command)
+_OWNER_TAGS = ("<pasted_content", "<command-name>", "<command-message>")
+
+
+def _owner_message(entry):
+    """True when this Claude Code record is a message the owner sent (F-096 FS1): a
+    user text record or a prompt queued mid-turn, marked `origin.kind == "human"` by
+    the client -- on the attachment for a queued prompt -- or, with no `origin` field
+    (older clients), opening with no tag or with an owner tag. An allowlist: any other
+    shape is not, so an unknown format leaves the verdict standing (fail-open)."""
+    kind = entry.get("type")
+    if kind == "user":
+        if entry.get("isMeta") or entry.get("isCompactSummary"):
+            return False
+        holder, content = entry, (entry.get("message") or {}).get("content")
+    elif kind == "attachment" and isinstance(entry.get("attachment"), dict):
+        holder = entry["attachment"]
+        if holder.get("type") != "queued_command" or holder.get("commandMode") != "prompt":
+            return False
+        content = holder.get("prompt")
+    else:
+        return False
+    if isinstance(content, str):
+        texts = [content]
+    elif isinstance(content, list):
+        blocks = [b for b in content if isinstance(b, dict)]
+        if any(b.get("type") == "tool_result" for b in blocks):
+            return False  # FS8: owner text inside a tool result is not a message
+        texts = [b["text"] for b in blocks if b.get("type") == "text" and isinstance(b.get("text"), str)]
+    else:
+        return False
+    if not texts:
+        return False
+    if "origin" in holder:
+        origin = holder.get("origin")
+        return isinstance(origin, dict) and origin.get("kind") == "human"
+    first = texts[0].lstrip()
+    if first.startswith("[Request interrupted"):
+        return False
+    return not first.startswith("<") or first.startswith(_OWNER_TAGS)
+
+
 def transcript_events(path):
-    """Yield legacy assistant blocks, plus normalized recognized Codex blocks.
+    """Yield legacy assistant blocks, plus normalized recognized Codex blocks, plus a
+    `{"type": "prompt"}` marker for each owner message of a Claude transcript (F-096).
 
     This is read-only and bounded by the existing transcript limits. Historical
     cwd is taken from host metadata, never guessed from the present process.
@@ -2991,6 +3036,9 @@ def transcript_events(path):
                 continue
             if entry.get("type") == "assistant":
                 yield entry
+                continue
+            if _owner_message(entry):
+                yield {"type": "prompt"}
                 continue
             data = entry.get("payload")
             if not isinstance(data, dict):
@@ -3045,7 +3093,9 @@ def transcript_facts(path):
     Returns {"assistant": entries parsed, "sidechain": a subagent's own transcript
     (Claude Code marks every entry of one `isSidechain`), "declared": a router verdict seen,
     "trivial": a level-1 declaration seen (`Level: L1`, `E1`), "named": guides the verdicts name,
-    "read": guide name -> the line spans the session read of it (F-094, _read_spans)}."""
+    "read": guide name -> the line spans the session read of it (F-094, _read_spans)}.
+    `declared`, `trivial` and `named` cover only what follows the owner's latest
+    message (F-096); the other keys stay session-wide."""
     facts = {"assistant": 0, "sidechain": False, "declared": False, "trivial": False,
              "named": set(), "read": {}}
     try:
@@ -3053,6 +3103,9 @@ def transcript_facts(path):
         if not p.is_file() or p.stat().st_size > VERDICT_MAX_BYTES:
             return None
         for entry in transcript_events(p):
+                if isinstance(entry, dict) and entry.get("type") == "prompt":
+                    facts.update(declared=False, trivial=False, named=set())
+                    continue
                 if not isinstance(entry, dict) or entry.get("type") != "assistant":
                     continue
                 content = (entry.get("message") or {}).get("content")
@@ -3179,7 +3232,7 @@ def verdict_reason(payload, root=None, docs_name=None):
     if facts["sidechain"]:
         return None  # a subagent works under its orchestrator's verdict
     if not (facts["declared"] or facts["trivial"]):
-        return ("[sdlc verdict] No guide-router verdict in this session; this project has "
+        return ("[sdlc verdict] No guide-router verdict since the latest user message; this project has "
                 f"guides ({docs_dir()}/reference/INDEX.md). Declare it with the level, e.g. "
                 "\"Level: L2 · router: no match\" or \"router: GUIDE_x.md -> read\" "
                 "(L1: \"Level: L1\"), then retry.")

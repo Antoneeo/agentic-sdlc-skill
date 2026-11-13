@@ -63,10 +63,10 @@ for (const client of CLIENTS) {
           console.log(`   (${rr.target}). One constant line per prompt; remove that hook`);
           console.log('   entry to opt out — it will not be re-added.');
         }
-        // F-076: the guide-verdict check -- refuses an edit when the session
-        // declared no guide-router verdict, or never read a guide it names.
-        // Silent on projects without guides; owner-accepted per-edit cost:
-        // ai_docs/vision/rulings.md r34.
+        // F-076: the guide-verdict check -- refuses an edit when no guide-router
+        // verdict was declared since the user's latest message (F-096; on Codex,
+        // in the session), or a guide it names was never read. Silent on projects
+        // without guides; owner-accepted cost: ai_docs/vision/rulings.md r34, r45.
         const rv = wireGlobalVerdictHook({ client, python: detectPython() });
         if (rv.code === 'wired') {
           console.log('🔗 Guide-verdict check wired for every project on this machine');

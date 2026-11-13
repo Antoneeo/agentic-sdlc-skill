@@ -50,7 +50,7 @@ The validator now ships as three files: entry point, `sdlc_core.py`, `knowledge.
 
 ## Rule Zero: Triage
 
-Always classify the request before choosing the process. Declare the chosen level to the user when you start operational work.
+Always classify the request before choosing the process. Declare the chosen level to the user when you start operational work, and again after each user message before your next edit — restating the same line is enough when the topic has not moved.
 
 **Declare the level WITH the router verdict** (one line, for L2, L3 and Spike — L1 declares the level alone): the result of the guide-router lookup described under `## Operative Guides`, i.e. `Level: L2 · router: no match` or `Level: L3 · router: GUIDE_release_sop.md → read`. Name the guide you matched, or `no match`.
 

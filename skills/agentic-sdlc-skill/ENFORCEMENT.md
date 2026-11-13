@@ -66,7 +66,7 @@ guide it names before acting. A field agent edited without doing either and said
 had stopped it (F-076). `sdlc_check.py verdict --hook` reads the session transcript
 Claude Code hands every hook and refuses an Edit, Write, MultiEdit or NotebookEdit when:
 
-- the session shows no line of the agent's own text that opens with `router:` or declares
+- since the user's latest message, no line of the agent's own text opens with `router:` or declares
   the level with it on the same line (`Level: L2 · router: …`, `Level: Spike · router: …`;
   a markdown opener such as `##`, `-`, `•` or `1.` is allowed; inside a sentence it is none), and no
   line that opens with a level-1 declaration (`Level: L1`, or another lens's level 1 such
@@ -78,6 +78,15 @@ Claude Code hands every hook and refuses an Edit, Write, MultiEdit or NotebookEd
   `Get-Content` counts whole (`-TotalCount N`: N lines), and so does `get_file_content`.
   Grep, `head`, `sed`, or a subagent brief naming the guide read nothing.
 
+A user message (F-096, r45) is a record the client marks `origin.kind: human` — on the
+queued attachment for a message sent mid-turn — or, from an older client with no such
+marker, a user text that opens with no tag, or with a paste or a slash command the user
+typed. Side-session reminders, task notifications, messages from other sessions, local
+command output, tool results (an answer given in a question dialog among them) and a
+rejected tool call are not: the verdict stands across them. A guide read whole earlier
+in the session still counts as read. On Codex a verdict anywhere earlier in the session
+still counts.
+
 A verdict whose text after `router:` begins with `no match` or `absent` names no guide.
 The project judged, and its docs root, are the ones holding the edited file, wherever the
 session's working directory has moved. The refusal is one line, shown to the agent, saying how to unblock. It is silent — the
@@ -87,14 +96,18 @@ subagent's own), and whenever it cannot tell (no or oversized transcript, unknow
 ambiguous docs root, any error). It never approves an edit: compliance leaves the user's
 normal permission flow in place.
 
-Cost (owner-accepted, `ai_docs/vision/rulings.md` r34, the "no ceremony ratchet"
+Cost (owner-accepted, `ai_docs/vision/rulings.md` r34 and r45, the "no ceremony ratchet"
 Non-Goal on r19's precedent): ~0.2–0.5 s per edit and zero tokens when compliant; one
-refusal of at most 250 characters and one retry when not. L1 pays nothing beyond writing
-`Level: L1`, which Rule Zero already asks for. Residuals: edits through a subagent and
-writes made with Bash are not checked (a subagent's edit the client does not mark is judged
-on the orchestrator's verdict); a verdict anywhere earlier in the session counts; a quote
-that itself opens a line (a blockquote, a backticked form, a line in a code fence) still
-counts as a declaration.
+refusal of at most 250 characters and one retry when not. Each user message that leads
+to an edit costs one verdict line (~15 tokens), continuations ("ok", "go on") included;
+L1 pays only `Level: L1`, which Rule Zero already asks for. Residuals: edits through a
+subagent and writes made with Bash are not checked (a subagent's edit the client does not
+mark is judged on the orchestrator's verdict); on Codex a verdict anywhere earlier in the
+session counts; a guide read before a compaction still counts as read; a user message in
+a shape the check does not recognise (a future client format, a renamed `origin` kind)
+leaves the earlier verdict standing, and so does an answer given in a question dialog,
+even one that starts a new unit; a quote that itself opens a line (a blockquote, a
+backticked form, a line in a code fence) still counts as a declaration.
 
 Installing the package wires it machine-wide on Claude Code; **removing that hook entry
 is a standing opt-out.** The command ends in `; exit 0`: a validator that cannot run
