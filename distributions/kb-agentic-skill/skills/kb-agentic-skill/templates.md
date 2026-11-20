@@ -97,6 +97,8 @@ feature catalog), `reference/` (operative guides), `solutions/` (per-feature
 analyses, discovery-by-grep), `audit/` (audit plan and handoff).
 ```
 
+In a person's **agent home** (`memory.md` §Agent home) the frontmatter also carries `agent_home: true` (or `false`), `unit_prefix: AP` and `documents: kb`, written by the agent with `agent-home yes|no [--prefix] [--documents]` on the person's answers, never by hand; `personal: true|false` on a guide is written the same way with `record`.
+
 ## ai_docs/vision/project_vision.md
 
 A Vision states **the benefit to be obtained while leaving the most degrees of

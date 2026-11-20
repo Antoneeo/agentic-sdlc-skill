@@ -97,6 +97,8 @@ analyses, discovery-by-grep), `audit/` (audit plan and handoff).
 
 `default_domain:` is the project's answer for every document that does not declare its own `domain:`. Whichever lens's `init` created the project seeds it; a later init never overwrites it, and an absent line resolves to `code` — so every project created before this field existed keeps behaving exactly as it did. It is written once, at project level, precisely so that the same tree gets **the same verdict from every installed lens**.
 
+In a person's **agent home** (`memory.md` §Agent home) the frontmatter also carries `agent_home: true` (or `false`), `unit_prefix: AP` and `documents: kb`. Like every key here they record the person's answers and are written by the agent with `agent-home yes|no [--prefix] [--documents]`, never by hand. Two keys elsewhere follow the same rule, through `record`: `personal: true|false` on a guide and `placement: agent-home` on an ANALYSIS.
+
 ## ai_docs/vision/project_vision.md
 
 A Vision states **the benefit to be obtained while leaving the most degrees of

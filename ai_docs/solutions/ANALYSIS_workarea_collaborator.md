@@ -645,19 +645,19 @@ Surfaces: filesystem (reading a parent folder and its immediate children), exter
 
 Branch `feat/workarea-collaborator`, own worktree. Three increments, each green and
 committed before the next.
-1. [ ] RED for all: `test_agent_home.py` (AC1–AC4, AC7, AC8 code), kb tests (AC5, AC6, AC8 KB);
+1. [x] RED for all: `test_agent_home.py` (AC1–AC4, AC7, AC8 code), kb tests (AC5, AC6, AC8 KB);
    capture the P3 baselines.
-2. [ ] Increment A — agent_home: `docs_root_at`, `agent_home_decl`, `agent_home_of`,
+2. [x] Increment A — agent_home: `docs_root_at`, `agent_home_decl`, `agent_home_of`,
    `agent_home_projects`, `set_frontmatter_keys` (P7), `cmd_agent_home`, `cmd_record`,
    `cmd_unit_move`; orient ask line (with and without docs root) and blocks; FS1 note; FS4
    warnings and `placement:`; `memory.md` §Agent home; `agent-home no` here, on the owner's
    answer.
-3. [ ] Increment B — modules: guide selection, `personal:` asked and recorded, v2 bundle,
+3. [x] Increment B — modules: guide selection, `personal:` asked and recorded, v2 bundle,
    `--no-guides`, set-aside import, `imported promote|discard|undiscard`, `DISCARDED.md`, orient ask
    line for set-aside guides, `portability.md` questions, kb `SKILL.md`, `kb_cmd_help`.
-4. [ ] Increment C — prefix: `UNIT_ID_RE`, `--prefix`, `unit_prefix` check, orient id line,
+4. [x] Increment C — prefix: `UNIT_ID_RE`, `--prefix`, `unit_prefix` check, orient id line,
    id rule ×4.
-5. [ ] Doctrine and derived documents, rulings r57–r62, Component Map, copies ×3, manifests,
+5. [x] Doctrine and derived documents, rulings r57–r62, Component Map, copies ×3, manifests,
    CHANGELOG ×4; harness probes updated.
 6. [ ] Probe `[H]` extended to the site, `recall` and `export`; batteries ×4,
    `test_clients.js`, probes, `check`; E2E, MERGE_REVIEW; closure review.
@@ -714,3 +714,5 @@ without docs root writes the one-line `.agentic-sdlc-agent-home`, read there by 
 **2026-11-20 — Increment A; FS4 clarified.** Increment A implemented (`757ca7e8`). Smoke test: `unit-move` kept `F-001` while `projA`'s workstream `F-001 Login` (no ANALYSIS) used it; FS4 now says an id is used by an ANALYSIS `id:` or a workstream `workstream:`, in the working tree or on a fetched ref, and the fixture case re-mints `F-002`.
 
 **2026-11-20 — Increment B; FS7 clarified.** Increment B implemented (`d2b714da`). Hand test: `export` from `projA` (guides, no topics) refused "no topics to export"; FS7 now lets a module carry guides alone, and a project with neither topics nor a carried guide is refused as before.
+
+**2026-11-20 — implementation, increments A–C and step 5.** A `757ca7e8`, id check fix `2af3112b`; B `d2b714da`, guides-only export `da74a2ef`; C `1074c5ba` (each with its `mark`). Step 5: `memory.md` §Agent home, `guides.md` §0, code `SKILL.md`, code and kb `templates.md`, kb `portability.md` §0–§3 and `distillation.md` §1, `ENFORCEMENT.md` §4 ×4, `scripts/lib.js` comment, rulings r57–r62, architecture rows, kb README, family workflows, CHANGELOG ×4, probe headers (post-change expectations; [Q] added). Deviations recorded in the commits: re-mint of an unprefixed id under a prefix starts the person's sequence at 001; `unit_prefix` error only in a declared agent home; dot-folders are never projects. Next: batteries, E2E, MERGE_REVIEW, code review against this design.

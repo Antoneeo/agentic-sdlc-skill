@@ -297,6 +297,8 @@ regenerate with `sdlc_check.py index`.
 
 **Agent-global KB.** A second, cross-project guide root lives at the fixed path `~/.agentic-sdlc/` (same `ai_docs/` structure, same validator/router/freshness engine via `sdlc_check.py --root ~/.agentic-sdlc`). Project guides win on topic collision; a project guide that overrides a KB guide MUST declare `overrides: GUIDE_<topic>.md` — the validator warns on undeclared collisions (error under `--strict`) and fail-closes on an `overrides:` value that escapes the KB. Discovery is this paragraph: agents and subagents reach KB guides by path, exactly like project guides.
 
+**Agent home.** A project whose parent folder records `agent_home: true` sits in the person's agent home (`memory.md` §Agent home): its guides form a third root, consulted after the project's and before the agent-global KB, listed by orientation; they never enter the project's `check`.
+
 ## Mechanical Enforcement
 
 The prompt is not enforcement. When the project needs repeatable guarantees:

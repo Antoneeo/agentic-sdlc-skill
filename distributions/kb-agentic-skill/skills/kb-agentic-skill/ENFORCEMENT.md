@@ -168,7 +168,9 @@ than `union` is respected. Session orientation does not run it: it stays zero-ex
 with Python, `npm i -g` (and every update) wires a SessionStart orient hook into
 the USER-level settings (`$CLAUDE_CONFIG_DIR/settings.json` when set, else
 `~/.claude/settings.json`), covering every project on the machine -- `orient` is
-fail-open, so projects without a docs root see nothing. The install itself is
+fail-open, so projects without a docs root see nothing -- except a folder
+holding projects that records no answer to whether it is the person's agent
+home, where `orient` asks once (`memory.md` §Agent home); it still writes nothing. The install itself is
 the consent: no question is asked. **Removing that hook entry is a standing
 opt-out**: a per-target marker (`<agentic-sdlc root>/orient-hook-wired`,
 default `~/.agentic-sdlc/`) remembers each settings file ever wired, and no

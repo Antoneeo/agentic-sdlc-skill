@@ -24,6 +24,8 @@ case in front of you, decide by the north star — both halves of it, in the sam
 Ingest **never touches the graph**. First the source enters the corpus; the graph is fed
 from the corpus, so everything is re-derivable when the rules improve.
 
+In a person's agent home (`memory.md` §Agent home), the documents folder it records (`documents:`) enters its corpus like any outside source, one file at a time, with `original_path:`.
+
 | What arrives | Where it lands |
 |---|---|
 | a file from the practitioner | `corpus/given/<name>-<hash8>.<ext>` — verbatim, **content-addressed with a raw-byte sha256**; a newer version is a new file whose sidecar says `supersedes: <old>` — never an overwrite |

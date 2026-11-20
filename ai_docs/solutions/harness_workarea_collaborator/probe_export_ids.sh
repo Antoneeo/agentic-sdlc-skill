@@ -1,5 +1,6 @@
 #!/bin/sh
-# F-101 probes on 1.57.0 (each line states the expected current result).
+# F-101 probes. Expected after F-101: [D] lists GUIDE_pricing.md; [E] F-AP-101 matched.
+# On 1.57.0 (the state they were written against): [D] none; [E] F-AP-101 None.
 # Usage: sh probe_export_ids.sh <validator: .../scripts/sdlc_check.py> <empty scratch dir>
 V="$1"; S="$2"
 # [D] export carries a topic but NOT a guide whose topics: names it (expected: no reference/ in bundle)

@@ -42,8 +42,14 @@ sdlc_check.py check                             # always, right after
    it, marked as theirs, and it cannot settle anything here until you confirm it. The
    question it had closed is open again here, with their decision beside the sources."*
 5. If the import was refused because the bundle carried more than knowledge: *"the
-   bundle also carried `<files>`, which are not knowledge — a vision, a guide, a
-   decision. Nothing was written. Ask the sender to export again from their project."*
+   bundle also carried `<files>`, which are not knowledge — a vision, a decision, a
+   workstream. Nothing was written. Ask the sender to export again from their project."*
+6. **Guides travel too (a module).** Before exporting, name the guides that would travel
+   (every guide in the router with no `personal:` key) and ask which are personal, then
+   record each answer with `record <guide> personal=true|false` — the user never edits
+   a file. Ask whether the receivers run this version or later; if not, export with
+   `--no-guides`. After importing, guides wait set aside (§3): orientation lists them,
+   and you ask about each, as `memory.md` §Agent home says.
    On the sending side, if `export` noted a cited file that is not a corpus file:
    *"`<file>` is cited directly; the other project will refuse the bundle until it is
    brought into the corpus. Shall I do that?"*
@@ -57,11 +63,16 @@ A directory mirroring the docs-root layout:
 
 ```
 <bundle>/
-  MANIFEST.md            kb_bundle: 1, source_project, topics, per-artifact sha256
+  MANIFEST.md            kb_bundle: 1 (2 when guides travel), source_project, topics, per-artifact sha256
   topics/<slug>.md
   corpus/given/<name>    + <name>.meta.md   (+ the .txt extraction, when there is one)
   corpus/notes/<name>.md
+  reference/GUIDE_<name>.md      version 2 only: a carried guide
+  reference/.sources/<name>      version 2 only: its snapshot
 ```
+
+A version-1 importer refuses a version-2 bundle, so a guide can never reach an older
+receiver in force; `--no-guides` writes version 1 for receivers not yet updated.
 
 The layout is mirrored **on purpose**. Claim `source` cells are docs-root-relative, so
 nothing is rewritten on import — and because `kb_claim_id` hashes
@@ -95,6 +106,11 @@ You choose topics; the export decides what must travel with them.
 If a conflict partner resolves to no row at all, the export **refuses**: exporting a
 broken set is worse than exporting nothing.
 
+- **Every guide not marked `personal: true`**, code guides included, with its snapshot or
+  the corpus artifact it was distilled from. Each is named in the output — a code guide
+  says the code it describes stays here; a personal one is named as not carried. A
+  module may carry guides alone, with no topic.
+
 A withdrawn artifact (`distillation.md` §1) never travels: it has no bytes, and its
 tombstone sidecar stays home.
 
@@ -117,6 +133,14 @@ and it refuses to let the bundle settle them either: a ruling arrives foreign (�
   with its reason: those files govern the receiver's agent, and authority does not
   cross (§4). Operating-system clutter (`.DS_Store`, `Thumbs.db`, `desktop.ini`, `._*`,
   `__MACOSX/`) is skipped with one note.
+- **Guides arrive set aside.** In a version-2 bundle, each guide and its snapshot land in
+  `reference/.imported/` (`.sources/` beneath it) with `imported_from:`, where no router,
+  check, hook or catalog reads them: they govern nothing. A name already in force, already
+  set aside, or discarded before from the same project is skipped and named. Only on the
+  person's yes, `imported promote <GUIDE_x.md>` puts one in force (it then governs everyone
+  on the project once committed); `imported discard` drops it and remembers the discard,
+  `imported undiscard` forgets it. A credential in a set-aside snapshot is still reported
+  by `check`.
 
 It refuses on: a missing or unmarked `MANIFEST.md`, or one from a newer version of the
 skill (update, then import again); a path that escapes the docs root; a file that is not

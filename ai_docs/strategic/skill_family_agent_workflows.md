@@ -424,7 +424,9 @@ L'export tira dentro anche la controparte di ogni set `CONTESTED` (la simmetria 
 imposta, mezzo set è un albero che non passa i suoi controlli) e **lo dichiara**.
 `import` è **additivo**: non sovrascrive mai un nodo, non cancella mai nulla, e
 calcola tutto prima di scrivere un byte. Scrive **solo conoscenza**: topic e file del
-corpus, piatti; un bundle che porta altro (una Vision, una guida, un HANDOFF) è rifiutato
+corpus, piatti, e in un modulo (bundle versione 2, F-101) le guide, che arrivano accantonate
+in `reference/.imported/` e non valgono finché la persona non dice sì a ciascuna
+(`imported promote`); un bundle che porta altro (una Vision, un HANDOFF) è rifiutato
 per intero, file per file con il motivo, e `graph`/`export` segnalano già alla fonte la
 claim che cita un file fuori dal corpus (F-102). Le claim già presenti si riconoscono
 **per id**, non confrontando testi, perché `kb_claim_id` esclude il testo: stesso

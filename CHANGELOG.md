@@ -5,6 +5,11 @@ Tutte le modifiche significative a questa skill saranno documentate in questo fi
 
 ## [Unreleased]
 
+### Added
+
+- **A personal agent that works across all your projects.** Keep your projects (each its own repository) and your documents in one folder, your *agent home*: the first session there explains what it is and asks you once; from then on each session lists every project with its open work, consults your own guides inside each project, and keeps each piece of work in the project it belongs to, offering to move it there when it is not. You never edit or move a file yourself: the agent asks, records your answer and does the work (`agent-home`, `record`, `unit-move`). Optional person prefix for unit ids (`F-AP-101`) so colleagues on one project never mint the same id. Update every member of a team before recording a prefix: older versions do not recognise prefixed ids (F-101).
+- **Modules share experience, not only knowledge.** `export` now also carries every guide not marked personal — asked before export — and can carry guides alone. On the receiving side they wait set aside and govern nothing until you say yes to each (`imported promote`, `discard`, `undiscard`). A module with guides is bundle version 2, which earlier versions refuse: ask receivers to update, or export with `--no-guides` (F-101).
+
 ### Changed
 
 - `import` writes only knowledge: topics and corpus files, each directly in its folder. A bundle that carries anything else (a Vision, a guide, a decision record, a workstream, a nested or index path) is refused whole, every such file named with its reason; operating-system clutter (`.DS_Store`, `Thumbs.db`, `__MACOSX/`) is skipped with a note, and a bundle from a newer version asks you to update. `graph` (so every `check`) warns on a claim whose source is not a corpus file, and `export` notes each such file, since a receiver refuses the bundle: bring the source into `corpus/given/` and re-cite it (the claim id changes). Never a failed run, `--strict` included. Earlier imports could write any file a bundle carried: if you imported a bundle from someone else, look anywhere under `ai_docs/`, `README.md` included, for files you did not write (F-102).
