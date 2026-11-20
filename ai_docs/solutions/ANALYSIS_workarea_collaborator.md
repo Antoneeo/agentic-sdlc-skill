@@ -2,10 +2,10 @@
 id: F-101
 feature: Agent home collaborator (many projects + KB folder)
 description: F-101 - a person's agent home folder holds several ai_docs projects and a KB folder; the agent orients over all of them from the agent home, keeps each unit in the project its work touches, exchanges modules that carry guides without letting them govern on arrival, and mints person-prefixed unit ids.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-11-20
-end_date:
+end_date: 2026-11-20
 domain: code
 ---
 # Feature Analysis: Agent home collaborator
@@ -659,7 +659,7 @@ committed before the next.
    id rule ×4.
 5. [x] Doctrine and derived documents, rulings r57–r62, Component Map, copies ×3, manifests,
    CHANGELOG ×4; harness probes updated.
-6. [ ] Probe `[H]` extended to the site, `recall` and `export`; batteries ×4,
+6. [x] Probe `[H]` extended to the site, `recall` and `export`; batteries ×4,
    `test_clients.js`, probes, `check`; E2E, MERGE_REVIEW; closure review.
 
 ## Test Strategy
@@ -716,3 +716,5 @@ without docs root writes the one-line `.agentic-sdlc-agent-home`, read there by 
 **2026-11-20 — Increment B; FS7 clarified.** Increment B implemented (`d2b714da`). Hand test: `export` from `projA` (guides, no topics) refused "no topics to export"; FS7 now lets a module carry guides alone, and a project with neither topics nor a carried guide is refused as before.
 
 **2026-11-20 — implementation, increments A–C and step 5.** A `757ca7e8`, id check fix `2af3112b`; B `d2b714da`, guides-only export `da74a2ef`; C `1074c5ba` (each with its `mark`). Step 5: `memory.md` §Agent home, `guides.md` §0, code `SKILL.md`, code and kb `templates.md`, kb `portability.md` §0–§3 and `distillation.md` §1, `ENFORCEMENT.md` §4 ×4, `scripts/lib.js` comment, rulings r57–r62, architecture rows, kb README, family workflows, CHANGELOG ×4, probe headers (post-change expectations; [Q] added). Deviations recorded in the commits: re-mint of an unprefixed id under a prefix starts the person's sequence at 001; `unit_prefix` error only in a declared agent home; dot-folders are never projects. Next: batteries, E2E, MERGE_REVIEW, code review against this design.
+
+**2026-11-20 — closure.** Closure code review (Opus, independent): FAIL (1 BLOCK: `unit-move` picked harness folders by substring; 5 WARN: router-less project lost agent-home guides, set-aside/promote/unit-move destinations not confined against links, a CRLF-dependent test, `kb_time_cycle` reading `.imported/`, missing AC6/AC8 tests), all fixed in `48595182`, then PASS on the scoped re-review with junction hand checks. Batteries code 745, kb 1098, mkt 761, course 751; `test_clients.js` 76/76; probes green. E2E script and merge brief written. Status COMPLETED; merge to main is the owner's.
