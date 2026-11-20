@@ -413,6 +413,15 @@ def kb_check_claims(root):
                                   "origin cannot be reopened is model knowledge"
                                   % (where, src))
                     continue
+                if not kb_corpus_file(posixpath.normpath(path_s.replace("\\", "/"))):
+                    # F-102: the source travels with the claim, and only corpus
+                    # files land in a receiving project.
+                    warnings.append("%s: source %r is not a corpus file -- every "
+                                    "source enters the corpus first (distillation.md "
+                                    "§1): bring it into corpus/given/ and cite it "
+                                    "there; for a guide, cite the given/ artifact it "
+                                    "was distilled from, or do not hold the statement "
+                                    "as a claim" % (where, src))
                 kb_check_locator(target, loc, where, errors, loc_cache)
             # --- provenance ---
             prov = row["prov"]
@@ -2271,19 +2280,78 @@ def kb_import_foreign_rulings(bundle, docs, topic_rels, written, project):
     return content, drop, report, errors
 
 
+# F-102: what a bundle may carry. Only knowledge travels (portability.md):
+# topics and corpus files, flat -- the layout every corpus reader assumes. The
+# paths match EXACTLY; case-folding and trailing dots/spaces are used only to
+# refuse, so no variant reaches a reader that matches exactly.
+_KB_NOT_KNOWLEDGE = ("is not knowledge -- only knowledge travels; visions, guides, "
+                     "decisions and workstreams stay in the project that wrote them")
+_KB_NOT_FLAT = ("is not a flat topic or corpus file -- topics and corpus are flat, "
+                "and indexes are regenerated, never imported")
+_KB_CLUTTER_NAMES = (".ds_store", "thumbs.db", "desktop.ini")
+
+
+def _kb_flat_name(rel, prefix):
+    """The file name when `rel` sits directly in `prefix`, written exactly."""
+    if not rel.startswith(prefix):
+        return None
+    name = rel[len(prefix):]
+    if not name or "/" in name or name != name.rstrip(". ") \
+            or name.lower() == "index.md":
+        return None
+    return name
+
+
+def kb_corpus_file(rel):
+    """True when `rel` is exactly corpus/given/<name> or corpus/notes/<name>.md."""
+    if _kb_flat_name(rel, "corpus/given/"):
+        return True
+    name = _kb_flat_name(rel, "corpus/notes/")
+    return bool(name) and name.endswith(".md")
+
+
+def kb_knowledge_path(rel):
+    """True when `rel` is a corpus file or exactly topics/<name>.md; never an index."""
+    if kb_corpus_file(rel):
+        return True
+    name = _kb_flat_name(rel, "topics/")
+    return bool(name) and name.endswith(".md")
+
+
+def kb_bundle_clutter(rel):
+    """Operating-system files a folder picks up in transit: skipped, never refused."""
+    parts = rel.split("/")
+    name = parts[-1]
+    return ("__MACOSX" in parts[:-1] or name.lower() in _KB_CLUTTER_NAMES
+            or name.startswith("._"))
+
+
+def kb_bundle_refusal(rel):
+    """None for a knowledge path, else the reason the bundle is refused."""
+    if kb_knowledge_path(rel):
+        return None
+    top = rel.split("/", 1)[0].rstrip(". ").lower()
+    return _KB_NOT_FLAT if top in ("topics", "corpus") else _KB_NOT_KNOWLEDGE
+
+
 def kb_import_plan(bundle, docs, report=None):
     """(writes, skipped_topics, dedup, errors) -- computed BEFORE anything is
     written, because an import that half-applies leaves a tree whose checks fail
     and whose owner cannot tell what landed. Each write is (rel, bytes, dst):
     the bytes are the bundle's, except where F-083 makes a foreign ruling land
     foreign (kb_import_foreign_rulings). `report`, when a dict, receives what
-    that conversion did."""
+    that conversion did, and the operating-system files skipped (F-102)."""
     errors, writes, skipped, dedup = [], [], [], []
     man = bundle / BUNDLE_MANIFEST
     if not man.is_file():
         return [], [], [], ["not a kb bundle: no %s in %s" % (BUNDLE_MANIFEST, bundle)]
     meta = sdlc_core.load_frontmatter(sdlc_core.read_text(man).splitlines()) or {}
-    if str(meta.get("kb_bundle", "")).strip() != "1":
+    version = str(meta.get("kb_bundle", "")).strip()
+    if re.fullmatch(r"[0-9]+", version) and int(version) > 1:
+        return [], [], [], ["%s declares 'kb_bundle: %s': written by a newer version "
+                            "of the skill -- update the skill, then import again"
+                            % (BUNDLE_MANIFEST, version)]
+    if version != "1":
         return [], [], [], ["%s carries no 'kb_bundle: 1'" % BUNDLE_MANIFEST]
 
     known_ids = set()
@@ -2293,7 +2361,7 @@ def kb_import_plan(bundle, docs, report=None):
             if r["id"]:
                 known_ids.add(r["id"])
 
-    entries, topic_rels, written = [], [], set()
+    entries, topic_rels, written, clutter = [], [], set(), []
     for p in sorted(bundle.rglob("*")):
         if not p.is_file() or p.name == BUNDLE_MANIFEST:
             continue
@@ -2303,6 +2371,13 @@ def kb_import_plan(bundle, docs, report=None):
             errors.append("bundle entry %r escapes the docs root — refusing the "
                           "whole import, not just this file" % rel)
             continue
+        if kb_bundle_clutter(rel):
+            clutter.append(rel)
+            continue
+        refusal = kb_bundle_refusal(rel)
+        if refusal:
+            errors.append("bundle entry %r %s" % (rel, refusal))
+            continue
         if rel.startswith("topics/"):
             topic_rels.append(rel)
             if dst.is_file():
@@ -2310,6 +2385,8 @@ def kb_import_plan(bundle, docs, report=None):
                 continue
             written.add(rel)
         entries.append((rel, p, dst))
+    if report is not None:
+        report["clutter"] = clutter
     for rel, p, _dst in entries:
         if rel.startswith("topics/"):
             for r in kb_parse_claims(sdlc_core.read_text(p))[0]:
@@ -3150,6 +3227,24 @@ def kb_cmd_export(args):
         # alternative -- dropping the partner rows -- ships a broken tree.
         print("     +%d topic(s) added to keep conflict sets whole: %s"
               % (len(added), ", ".join(sorted(added))))
+    # F-102: every shipped file an importer of this version refuses, named
+    # where it can be fixed, before it travels. Spelled as the import sees it.
+    def _as_imported(rel):
+        return posixpath.normpath(rel.replace("\\", "/"))
+    cited = set(_as_imported(rel) for _slug, (_p, _t, rows) in selected.items()
+                for r in rows if not _kb_is_declared(r)
+                for rel in kb_claim_sources(r))
+    refused = sorted(a for a in set(map(_as_imported, artifacts))
+                     if not kb_knowledge_path(a))
+    for rel in refused:
+        if rel in cited:
+            print("[note] %s is cited but is not a topic or corpus file: an importer "
+                  "of this version refuses the whole bundle -- bring it into "
+                  "corpus/given/ and re-cite it (distillation.md §1)" % rel)
+        elif not (rel.endswith(".meta.md") and rel[:-len(".meta.md")] in refused):
+            print("[note] %s travels with a cited file but is not a topic or corpus "
+                  "file: an importer of this version refuses the whole bundle -- "
+                  "move or remove it" % rel)
     return 0
 
 
@@ -3167,6 +3262,9 @@ def kb_cmd_import(args):
         print("[ERROR] nothing was written: an import that half-applies leaves a "
               "tree whose checks fail and whose owner cannot tell what landed.")
         return 1
+    if report.get("clutter"):
+        print("[note] %d operating-system file(s) skipped, never written: %s"
+              % (len(report["clutter"]), ", ".join(report["clutter"])))
     if args.dry_run:
         print("[ok] dry run: %d file(s) would be written" % len(writes))
     else:

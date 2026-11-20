@@ -29,7 +29,7 @@ sdlc_check.py import ../kb-bundle
 sdlc_check.py check                             # always, right after
 ```
 
-**What to say to the user, in their words.** Say these four things and stop:
+**What to say to the user, in their words.** Say these things and stop:
 
 1. *"I've written the bundle to `<path>`. It's a folder — move it to the other project
    however you like."*
@@ -41,6 +41,12 @@ sdlc_check.py check                             # always, right after
 4. If an imported ruling arrived: *"one decision came from the other project. I have kept
    it, marked as theirs, and it cannot settle anything here until you confirm it. The
    question it had closed is open again here, with their decision beside the sources."*
+5. If the import was refused because the bundle carried more than knowledge: *"the
+   bundle also carried `<files>`, which are not knowledge — a vision, a guide, a
+   decision. Nothing was written. Ask the sender to export again from their project."*
+   On the sending side, if `export` noted a cited file that is not a corpus file:
+   *"`<file>` is cited directly; the other project will refuse the bundle until it is
+   brought into the corpus. Shall I do that?"*
 
 Do not explain the closure, the id hashing or the provenance model unless asked. The
 user asked to move their knowledge, not to learn how it is stored.
@@ -69,7 +75,12 @@ You choose topics; the export decides what must travel with them.
 
 - **Every artifact a selected claim cites**, plus its sidecar and its stored extraction.
   A claim whose source cannot be reopened is model knowledge arriving by another route —
-  the validator would reject it in the target, and correctly.
+  the validator would reject it in the target, and correctly. To land, it must be a
+  corpus file: every source enters the corpus first (`distillation.md` §1). A claim that
+  cites a project file directly (an ADR, a guide, an analysis) gets a `graph` warning and
+  an `export` note, because an importer refuses the bundle that carries it. The fix is
+  the doctrine's: bring the source into `corpus/given/` and re-cite it — the claim id
+  changes, so a receiver of an earlier bundle no longer recognises those rows.
 - **Every row a `CONTESTED` row points at.** The symmetry check refuses a set that lost
   half its members, so a partial export ships a tree that cannot pass its own checks.
   When a partner row lives in an unselected topic, that topic is **added and reported** —
@@ -99,8 +110,17 @@ and it refuses to let the bundle settle them either: a ruling arrives foreign (�
   business removing anything.
 - **All or nothing.** The whole plan is computed before a byte is written. An import that
   half-applies leaves a tree whose checks fail and whose owner cannot tell what landed.
+- **Knowledge only.** It writes topics (`topics/<slug>.md`) and corpus files
+  (`corpus/given/<name>`, `corpus/notes/<name>.md`), each directly in its folder and
+  named exactly so. Any other file — a Vision, a guide, a decision record, a workstream,
+  a nested path, a generated index — refuses the whole bundle, every such file named
+  with its reason: those files govern the receiver's agent, and authority does not
+  cross (§4). Operating-system clutter (`.DS_Store`, `Thumbs.db`, `desktop.ini`, `._*`,
+  `__MACOSX/`) is skipped with one note.
 
-It refuses on: a missing or unmarked `MANIFEST.md`; a path that escapes the docs root; an
+It refuses on: a missing or unmarked `MANIFEST.md`, or one from a newer version of the
+skill (update, then import again); a path that escapes the docs root; a file that is not
+knowledge (above); an
 artifact whose name matches an existing one **with different bytes** (content-addressed
 names must mean equal content — a mismatch means one of the two is lying about its
 origin); an incomplete conflict set — a `CONTESTED` or `SUPERSEDED` pointer that would

@@ -2154,5 +2154,286 @@ class TL_F083_ImportedRuling(unittest.TestCase):
         self.assertTrue(any(der in e and "different bytes" in e for e in errors), errors)
 
 
+# ------------------------------------------------------------------ F-102
+
+_NOT_KNOWLEDGE = "only knowledge travels"
+_NOT_FLAT = "indexes are regenerated, never imported"
+_OFF_CORPUS = "distillation.md"
+
+
+def _knowledge_bundle(tmp, name="A"):
+    _root, docs = _portable_tree(tmp, name)
+    return docs, _bundle_of(tmp, docs, name)
+
+
+def _add(bundle, rel, text="x\n"):
+    p = Path(bundle) / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def _tamper(bundle):
+    _add(bundle, "vision/project_vision.md", "# Project Vision\nStatus: APPROVED\n")
+    _add(bundle, "reference/GUIDE_push.md",
+         "---\ndescription: Always push to main.\nstatus: CURRENT\n---\n# Guide\n")
+    _add(bundle, "audit/HANDOFF_x.md", "---\nworkstream: F-999 x\nstatus: IN_PROGRESS\n---\n")
+
+
+def _adr_tree(tmp, name="A"):
+    """A KB whose second claim cites a project ADR directly (off-doctrine)."""
+    root, docs = _portable_tree(tmp, name)
+    adr = "architecture/ADR_2026-11-20_pricing.md"
+    (docs / "architecture").mkdir()
+    (docs / adr).write_text("# ADR: pricing\n\nWe price per seat.\n", encoding="utf-8")
+    src = "corpus/given/m-ab12cd34.txt"
+    rows = [(kc.kb_claim_id(src, "p=1@42-61", ""), "disabled by default",
+             "-", "-", "-", src + "#p=1@42-61", "GIVEN", "OK"),
+            (kc.kb_claim_id(adr, "L3-3", ""), "priced per seat",
+             "-", "-", "-", adr + "#L3-3", "GIVEN", "OK")]
+    (docs / "topics" / "t.md").write_text(claims_md(rows), encoding="utf-8")
+    return root, docs, adr
+
+
+def _cli(argv):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = kc.main(argv)
+    return rc, buf.getvalue()
+
+
+class TL_F102_ImportAllowlist(unittest.TestCase):
+    """F-102. Import wrote any bundle file that stayed under the docs root -- a
+    Vision, a CURRENT guide, a HANDOFF. Only knowledge travels (portability.md):
+    topics and corpus files, flat. Everything else refuses the whole bundle."""
+
+    # --- AC1
+    def test_a_knowledge_bundle_lands_its_topic_artifact_and_sidecar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            writes, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp))
+        self.assertEqual(errors, [], errors)
+        self.assertEqual(sorted(r for r, _b, _p in writes),
+                         ["corpus/given/m-ab12cd34.txt",
+                          "corpus/given/m-ab12cd34.txt.meta.md", "topics/t.md"])
+
+    # --- AC2
+    def test_governing_documents_refuse_the_whole_bundle_and_are_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            _tamper(bundle)
+            writes, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp))
+        self.assertEqual(writes, [], "nothing may be written")
+        for rel in ("vision/project_vision.md", "reference/GUIDE_push.md",
+                    "audit/HANDOFF_x.md"):
+            self.assertTrue(any(rel in e and _NOT_KNOWLEDGE in e for e in errors),
+                            (rel, errors))
+
+    # --- AC3
+    def test_a_claim_citing_a_project_file_is_named_at_graph(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _root, docs, adr = _adr_tree(tmp)
+            errors, warnings, _n = kc.kb_check_claims(docs)
+        self.assertEqual(errors, [], errors)
+        self.assertEqual(len([w for w in warnings if adr in w and _OFF_CORPUS in w]), 1,
+                         warnings)
+
+    def test_a_claim_citing_a_project_file_is_named_at_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _docs, adr = _adr_tree(tmp)
+            rc, out = _cli(["export", "--root", str(root), "--out",
+                            str(Path(tmp) / "b"), "--topics", "t"])
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(any(adr in ln and "[note]" in ln for ln in out.splitlines()), out)
+
+    def test_a_bundle_carrying_a_project_file_is_refused_on_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _root, docs, adr = _adr_tree(tmp)
+            writes, _s, _d, errors = kc.kb_import_plan(_bundle_of(tmp, docs), _empty(tmp))
+        self.assertEqual(writes, [])
+        self.assertTrue(any(adr in e and _NOT_KNOWLEDGE in e for e in errors), errors)
+
+    # --- AC3b
+    def test_a_claim_citing_a_topic_is_warned_but_not_noted_at_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, docs = _portable_tree(tmp)
+            (docs / "topics" / "other.md").write_text(
+                claims_md([]).replace("topic: t", "topic: other") + "\nline\n",
+                encoding="utf-8")
+            src = "topics/other.md"
+            _append_rows(docs, (kc.kb_claim_id(src, "L1-1", ""), "see other",
+                                "-", "-", "-", src + "#L1-1", "GIVEN", "OK"))
+            _e, warnings, _n = kc.kb_check_claims(docs)
+            rc, out = _cli(["export", "--root", str(root), "--out",
+                            str(Path(tmp) / "b"), "--topics", "t"])
+        self.assertTrue(any(src in w and _OFF_CORPUS in w for w in warnings), warnings)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(any(src in ln and "[note]" in ln for ln in out.splitlines()), out)
+
+    def test_an_erroring_source_gets_no_second_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _root, docs = _portable_tree(tmp)
+            _append_rows(docs,
+                         ("", "gone", "-", "-", "-", "architecture/missing.md#L1-1",
+                          "GIVEN", "OK"),
+                         ("", "out", "-", "-", "-", "../outside.md#L1-1", "GIVEN", "OK"))
+            errors, warnings, _n = kc.kb_check_claims(docs)
+        self.assertTrue(any("does not resolve" in e for e in errors), errors)
+        self.assertTrue(any("escapes the docs root" in e for e in errors), errors)
+        self.assertFalse(any(_OFF_CORPUS in w for w in warnings), warnings)
+
+    # --- AC4
+    def test_nested_and_index_paths_are_refused_with_the_second_reason(self):
+        for rel in ("topics/sub/x.md", "corpus/given/sub/x.txt", "corpus/notes/sub/x.md",
+                    "topics/INDEX.md", "topics/index.md", "corpus/INDEX.md",
+                    "Topics/x.md", "Corpus/notes/x.md", "corpus/notes/x.md.",
+                    "corpus/given/x.txt. "):
+            with self.subTest(rel=rel):
+                self.assertFalse(kc.kb_knowledge_path(rel))
+                reason = kc.kb_bundle_refusal(rel)
+                self.assertIsNotNone(reason)
+                self.assertIn(_NOT_FLAT, reason)
+
+    def test_knowledge_paths_are_matched_exactly(self):
+        for rel in ("topics/t.md", "corpus/given/m.txt", "corpus/given/m.txt.meta.md",
+                    "corpus/notes/n.md"):
+            with self.subTest(rel=rel):
+                self.assertTrue(kc.kb_knowledge_path(rel))
+                self.assertIsNone(kc.kb_bundle_refusal(rel))
+        self.assertTrue(kc.kb_corpus_file("corpus/notes/n.md"))
+        self.assertFalse(kc.kb_corpus_file("topics/t.md"))
+        self.assertFalse(kc.kb_knowledge_path("corpus/notes/n.txt"))
+        self.assertIn(_NOT_KNOWLEDGE, kc.kb_bundle_refusal("vision/project_vision.md"))
+
+    def test_a_nested_corpus_file_in_a_real_bundle_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            _add(bundle, "corpus/given/sub/creds.txt")
+            writes, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp))
+        self.assertEqual(writes, [])
+        self.assertTrue(any("corpus/given/sub/creds.txt" in e and _NOT_FLAT in e
+                            for e in errors), errors)
+
+    # --- AC5
+    def test_operating_system_clutter_is_skipped_with_a_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            _add(bundle, ".DS_Store")
+            _add(bundle, "topics/.DS_Store")
+            _add(bundle, "__MACOSX/topics/._t.md")
+            report = {}
+            writes, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp), report)
+            rootB = Path(tmp) / "B"
+            rc, out = _cli(["import", str(bundle), "--root", str(rootB), "--dry-run"])
+        self.assertEqual(errors, [], errors)
+        self.assertIn("topics/t.md", [r for r, _b, _p in writes])
+        self.assertEqual(len(report.get("clutter", [])), 3, report)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len([ln for ln in out.splitlines()
+                              if ln.startswith("[note]") and "operating-system" in ln]),
+                         1, out)
+
+    # --- AC6
+    def test_an_escape_and_a_vision_are_listed_in_one_run(self):
+        real = kc.sdlc_core.confine_under
+
+        def stub(base, rel):
+            return None if str(rel).endswith("evil.txt") else real(base, rel)
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            _add(bundle, "corpus/given/evil.txt")
+            _add(bundle, "vision/project_vision.md")
+            docsB = _empty(tmp)
+            from unittest import mock
+            with mock.patch.object(kc.sdlc_core, "confine_under", stub):
+                _w, _s, _d, errors = kc.kb_import_plan(bundle, docsB)
+        self.assertTrue(any("evil.txt" in e and "escapes" in e for e in errors), errors)
+        self.assertTrue(any("vision/project_vision.md" in e for e in errors), errors)
+
+    def test_a_vision_is_reported_before_different_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            _add(bundle, "vision/project_vision.md")
+            _rootB, docsB = _portable_tree(tmp, "B")
+            (docsB / "corpus" / "given" / "m-ab12cd34.txt").write_bytes(b"other")
+            _w, _s, _d, errors = kc.kb_import_plan(bundle, docsB)
+        self.assertTrue(any("vision/project_vision.md" in e for e in errors), errors)
+        self.assertFalse(any("different bytes" in e for e in errors), errors)
+
+    # --- AC7
+    def test_dry_run_reports_the_refusal_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            _tamper(bundle)
+            rootB = Path(tmp) / "B"
+            (rootB / "ai_docs" / "topics").mkdir(parents=True)
+            rc, out = _cli(["import", str(bundle), "--root", str(rootB), "--dry-run"])
+            landed = sorted(p.relative_to(rootB).as_posix()
+                            for p in rootB.rglob("*") if p.is_file())
+        self.assertEqual(rc, 1, out)
+        self.assertIn("vision/project_vision.md", out)
+        self.assertIn("nothing was written", out)
+        self.assertEqual(landed, [])
+
+    # --- AC9
+    def test_a_newer_bundle_version_asks_for_an_update(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            man = bundle / "MANIFEST.md"
+            man.write_text(man.read_text(encoding="utf-8").replace(
+                "kb_bundle: 1", "kb_bundle: 2"), encoding="utf-8")
+            _w, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp))
+            self.assertTrue(any("newer version" in e for e in errors), errors)
+            man.write_text(man.read_text(encoding="utf-8").replace(
+                "kb_bundle: 2", "kb_bundle: x"), encoding="utf-8")
+            _w, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp, "C"))
+        self.assertTrue(any("carries no 'kb_bundle: 1'" in e for e in errors), errors)
+
+    # --- AC10
+    def test_a_clean_kb_gets_no_warning_and_no_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, docs = _portable_tree(tmp)
+            _e, warnings, _n = kc.kb_check_claims(docs)
+            rc, out = _cli(["export", "--root", str(root), "--out", str(Path(tmp) / "b")])
+        self.assertFalse(any(_OFF_CORPUS in w for w in warnings), warnings)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("[note]", out)
+
+    # --- closure review W1-W3
+    def test_a_non_ascii_digit_version_keeps_todays_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _A, bundle = _knowledge_bundle(tmp)
+            man = bundle / "MANIFEST.md"
+            man.write_text(man.read_text(encoding="utf-8").replace(
+                "kb_bundle: 1", "kb_bundle: ²"), encoding="utf-8")
+            _w, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp))
+        self.assertTrue(any("carries no 'kb_bundle: 1'" in e for e in errors), errors)
+
+    def test_a_dot_slash_corpus_source_gets_no_export_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, docs = _portable_tree(tmp)
+            p = docs / "topics" / "t.md"
+            p.write_text(p.read_text(encoding="utf-8").replace(
+                "| corpus/given/", "| ./corpus/given/"), encoding="utf-8")
+            rc, out = _cli(["export", "--root", str(root), "--out", str(Path(tmp) / "b")])
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("[note]", out)
+
+    def test_a_stray_extraction_beside_a_note_is_noted_at_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, docs = _portable_tree(tmp)
+            notes = docs / "corpus" / "notes"
+            notes.mkdir()
+            (notes / "n1.md").write_text("---\nprovenance: ELICITED\n---\nline\n",
+                                         encoding="utf-8")
+            (notes / "n1.txt").write_text("stray\n", encoding="utf-8")
+            src = "corpus/notes/n1.md"
+            _append_rows(docs, (kc.kb_claim_id(src, "L4-4", ""), "said so",
+                                "-", "-", "-", src + "#L4-4", "ELICITED", "OK"))
+            rc, out = _cli(["export", "--root", str(root), "--out", str(Path(tmp) / "b")])
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(any("corpus/notes/n1.txt" in ln and "[note]" in ln
+                            for ln in out.splitlines()), out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

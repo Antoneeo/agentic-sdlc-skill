@@ -3,6 +3,12 @@
 Every significant change to this skill is recorded here.
 
 
+## [Unreleased]
+
+### Changed
+
+- `import` writes only knowledge: topics and corpus files, each directly in its folder. A bundle that carries anything else (a Vision, a guide, a decision record, a workstream, a nested or index path) is refused whole, every such file named with its reason; operating-system clutter (`.DS_Store`, `Thumbs.db`, `__MACOSX/`) is skipped with a note, and a bundle from a newer version asks you to update. `graph` (so every `check`) warns on a claim whose source is not a corpus file, and `export` notes each such file, since a receiver refuses the bundle: bring the source into `corpus/given/` and re-cite it (the claim id changes). Never a failed run, `--strict` included. Earlier imports could write any file a bundle carried: if you imported a bundle from someone else, look anywhere under `ai_docs/`, `README.md` included, for files you did not write (F-102).
+
 ## [1.39.0] - 2026-11-17
 
 ### What's new
