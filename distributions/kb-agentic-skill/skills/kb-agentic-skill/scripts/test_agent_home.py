@@ -523,6 +523,53 @@ class OrientationInsideAProject(AgentHomeCase):
         self.assertEqual(self.cmd("orient", root=self.proj)[1], before)
 
 
+# ------------------------------------------------------------------- B: FS8, P6
+
+class SetAsideGuides(AgentHomeCase):
+    """Probe [H], extended (Action Plan step 6): a guide in reference/.imported/
+    reaches no reader of its content -- not the router, the catalog, check, the
+    site or recall; orient names its FILE only, as not in force, and asks."""
+
+    MARK = "MARK_H_9f3"
+
+    def setUp(self):
+        super().setUp()
+        self.proj = self.home / "projA"
+        aside = self.proj / "ai_docs" / "reference" / ".imported"
+        aside.mkdir(parents=True)
+        (aside / "GUIDE_mark.md").write_text(
+            "---\ndescription: %s.\nstatus: CURRENT\nsource_kind: document\n"
+            "imported_from: Z\n---\n# %s\n" % (self.MARK, self.MARK), encoding="utf-8")
+        (aside / "notes.txt").write_text("not a guide\n", encoding="utf-8")
+        run(self.tmp, "index", "--root", str(self.proj))
+
+    def test_orient_names_the_file_only_and_asks(self):
+        rc, out = self.cmd("orient", root=self.proj)
+        self.assertEqual(rc, 0)
+        self.assertNotIn(self.MARK, out)
+        lines = [l for l in out.splitlines() if "GUIDE_mark.md" in l]
+        self.assertEqual(len(lines), 1, out)
+        for word in ("not in force", "imported promote", "imported discard"):
+            self.assertIn(word, lines[0])
+        self.assertNotIn("notes.txt", out)
+
+    def test_no_reader_sees_its_content(self):
+        for argv in (("check",), ("recall", self.MARK)):
+            self.assertNotIn(self.MARK, self.cmd(*argv, root=self.proj)[1], argv)
+        for p in (self.proj / "ai_docs").rglob("INDEX.md"):
+            self.assertNotIn(self.MARK, p.read_text(encoding="utf-8"), p)
+        import docs_site
+        with patch.dict(os.environ, _env(self.tmp)), redirect_stdout(StringIO()):
+            docs_site.main(["--root", str(self.proj)])
+        for p in self.proj.rglob("*"):
+            if p.is_file() and ".imported" not in p.parts:
+                self.assertNotIn(self.MARK.encode(), p.read_bytes(), p)
+
+    def test_p3_nothing_set_aside_nothing_printed(self):
+        shutil.rmtree(self.proj / "ai_docs" / "reference" / ".imported")
+        self.assertNotIn("not in force", self.cmd("orient", root=self.proj)[1])
+
+
 # ------------------------------------------------------------------- P2, P3, P7
 
 class Preserved(unittest.TestCase):

@@ -2380,11 +2380,11 @@ class TL_F102_ImportAllowlist(unittest.TestCase):
             _A, bundle = _knowledge_bundle(tmp)
             man = bundle / "MANIFEST.md"
             man.write_text(man.read_text(encoding="utf-8").replace(
-                "kb_bundle: 1", "kb_bundle: 2"), encoding="utf-8")
+                "kb_bundle: 1", "kb_bundle: 3"), encoding="utf-8")  # F-101: 2 carries guides
             _w, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp))
             self.assertTrue(any("newer version" in e for e in errors), errors)
             man.write_text(man.read_text(encoding="utf-8").replace(
-                "kb_bundle: 2", "kb_bundle: x"), encoding="utf-8")
+                "kb_bundle: 3", "kb_bundle: x"), encoding="utf-8")
             _w, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp, "C"))
         self.assertTrue(any("carries no 'kb_bundle: 1'" in e for e in errors), errors)
 
@@ -2433,6 +2433,272 @@ class TL_F102_ImportAllowlist(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertTrue(any("corpus/notes/n1.txt" in ln and "[note]" in ln
                             for ln in out.splitlines()), out)
+
+
+# ------------------------------------------------------------------ F-101 B
+# A module: knowledge plus every guide that is not personal. A carried guide
+# lands SET ASIDE in reference/.imported/, governing nothing until the person
+# says yes and the agent runs `imported promote` (FS7, FS8; AC5, AC6, AC8).
+
+def _guide(docs, name, body="", **keys):
+    meta = {"description": "When to consult %s." % name, "status": "CURRENT",
+            "source_kind": "document"}
+    meta.update(keys)
+    (docs / "reference").mkdir(parents=True, exist_ok=True)
+    (docs / "reference" / name).write_text(
+        "---\n" + "".join("%s: %s\n" % kv for kv in meta.items()) + "---\n# Guide\n" + body,
+        encoding="utf-8")
+
+
+def _module_tree(tmp, name="A"):
+    """_portable_tree plus five guides: a document guide on a snapshot whose
+    `topics:` names nothing exported, a code guide on a snapshot, a guide
+    distilled from a corpus artifact no claim cites, one with no source, and a
+    personal one."""
+    root, docs = _portable_tree(tmp, name)
+    src = docs / "reference" / ".sources"
+    src.mkdir(parents=True)
+    (src / "doc-snap.md").write_text("the doc snapshot\n", encoding="utf-8")
+    (src / "code-snap.md").write_text("def f(): pass\n", encoding="utf-8")
+    (docs / "corpus" / "given" / "k-1.txt").write_text("kb source\n", encoding="utf-8")
+    _guide(docs, "GUIDE_doc.md", topics="[nothing-exported]",
+           distilled_from="ai_docs/reference/.sources/doc-snap.md")
+    _guide(docs, "GUIDE_code.md", source_kind="code",
+           distilled_from="ai_docs/reference/.sources/code-snap.md")
+    _guide(docs, "GUIDE_kb.md", distilled_from="ai_docs/corpus/given/k-1.txt")
+    _guide(docs, "GUIDE_alone.md")
+    _guide(docs, "GUIDE_mine.md", personal="true")
+    return root, docs
+
+
+def _export(root, out, *extra):
+    return _cli(["export", "--root", str(root), "--out", str(out), *extra])
+
+
+def _manifest(bundle):
+    return kc.load_frontmatter((Path(bundle) / "MANIFEST.md").read_text(
+        encoding="utf-8").splitlines())
+
+
+def _imported(docs, *argv):
+    return _cli(["imported", *argv, "--root", str(docs.parent)])
+
+
+class TL_F101_ModuleExport(unittest.TestCase):
+
+    def test_ac5_every_non_personal_guide_travels_named_in_the_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _docs = _module_tree(tmp)
+            out = Path(tmp) / "b"
+            rc, text = _export(root, out, "--topics", "t")
+            self.assertEqual(rc, 0, text)
+            self.assertEqual(_manifest(out).get("kb_bundle"), "2")
+            for g in ("GUIDE_doc.md", "GUIDE_code.md", "GUIDE_kb.md", "GUIDE_alone.md"):
+                self.assertTrue((out / "reference" / g).is_file(), g)
+                self.assertTrue(any(g in ln for ln in text.splitlines()), (g, text))
+            self.assertFalse((out / "reference" / "GUIDE_mine.md").exists())
+            for rel in ("reference/.sources/doc-snap.md", "reference/.sources/code-snap.md",
+                        "corpus/given/k-1.txt"):
+                self.assertTrue((out / rel).is_file(), rel)
+            line = {g: next(ln for ln in text.splitlines() if g in ln)
+                    for g in ("GUIDE_code.md", "GUIDE_alone.md", "GUIDE_mine.md")}
+            self.assertIn("stays here", line["GUIDE_code.md"])
+            self.assertIn("travels alone", line["GUIDE_alone.md"])
+            self.assertIn("personal", line["GUIDE_mine.md"])
+            self.assertIn("not carried", line["GUIDE_mine.md"])
+            self.assertIn("guides: 4", text)
+
+    def test_ac5_no_guides_is_todays_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _docs = _module_tree(tmp)
+            out = Path(tmp) / "b"
+            rc, text = _export(root, out, "--topics", "t", "--no-guides")
+            self.assertEqual(rc, 0, text)
+            self.assertEqual(_manifest(out).get("kb_bundle"), "1")
+            self.assertFalse((out / "reference").exists())
+
+    def test_ac8_a_kb_without_guides_exports_as_before(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _docs = _portable_tree(tmp)
+            out = Path(tmp) / "b"
+            rc, text = _export(root, out, "--topics", "t")
+            self.assertEqual(rc, 0, text)
+            self.assertEqual(_manifest(out).get("kb_bundle"), "1")
+            self.assertNotIn("guide", text.lower())
+            self.assertEqual(text.splitlines()[1].strip(), "topics: 1, artifacts: 2")
+
+    def test_p4_closure_is_unchanged_by_guides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _root, docs = _module_tree(tmp)
+            selected, artifacts, added, errors = kc.kb_export_closure(docs, ["t"])
+        self.assertEqual((sorted(selected), added, errors), (["t"], [], []))
+        self.assertEqual(sorted(artifacts), ["corpus/given/m-ab12cd34.txt",
+                                             "corpus/given/m-ab12cd34.txt.meta.md"])
+
+
+class TL_F101_ModuleImport(unittest.TestCase):
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        root, _docs = _module_tree(self.tmp)
+        self.bundle = self.tmp / "bundle"
+        rc, text = _export(root, self.bundle, "--topics", "t")
+        assert rc == 0, text
+        self.docs = _empty(self.tmp)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def imp(self, bundle=None):
+        return _cli(["import", str(bundle or self.bundle), "--root", str(self.docs.parent)])
+
+    def test_ac6_guides_land_set_aside_with_their_origin(self):
+        rc, text = self.imp()
+        self.assertEqual(rc, 0, text)
+        aside = self.docs / "reference" / ".imported"
+        doc = (aside / "GUIDE_doc.md").read_text(encoding="utf-8")
+        self.assertIn("imported_from: A", doc)
+        self.assertIn("not in this project",
+                      (aside / "GUIDE_code.md").read_text(encoding="utf-8"))
+        self.assertTrue((aside / ".sources" / "doc-snap.md").is_file())
+        self.assertTrue((self.docs / "corpus" / "given" / "k-1.txt").is_file())
+        self.assertEqual(sorted((self.docs / "reference").glob("GUIDE_*.md")), [])
+        self.assertIn("set aside", text)
+        self.assertIn("ask the person", text)
+
+    def test_ac6_no_reader_sees_a_set_aside_guide(self):
+        self.imp()
+        _cli(["index", "--root", str(self.docs.parent)])
+        self.assertEqual(kc.list_guides(self.docs.parent), [])
+        for rel in ("reference/INDEX.md", "memory/INDEX.md"):
+            p = self.docs / rel
+            if p.is_file():
+                self.assertNotIn("GUIDE_doc", p.read_text(encoding="utf-8"), rel)
+        _rc, check = _cli(["check", "--root", str(self.docs.parent)])
+        self.assertNotIn("When to consult GUIDE_doc", check)
+        _rc, orient = _cli(["orient", "--root", str(self.docs.parent)])
+        line = [ln for ln in orient.splitlines() if "GUIDE_doc.md" in ln]
+        self.assertEqual(len(line), 1, orient)
+        self.assertIn("not in force", line[0])
+        self.assertNotIn("When to consult", orient)
+        _rc, rec = _cli(["recall", "consult", "--root", str(self.docs.parent)])
+        self.assertNotIn("GUIDE_doc", rec)
+        out = self.tmp / "again"
+        _export(self.docs.parent, out, "--topics", "t")
+        self.assertFalse((out / "reference").exists())
+
+    def test_ac6_orient_names_set_aside_guides_before_any_index(self):
+        self.imp()
+        _rc, orient = _cli(["orient", "--root", str(self.docs.parent)])
+        self.assertEqual(len([ln for ln in orient.splitlines() if "GUIDE_doc.md" in ln]), 1,
+                         orient)
+
+    def test_ac6_credential_in_a_set_aside_snapshot_is_reported(self):
+        self.imp()
+        (self.docs / "reference" / ".imported" / ".sources" / "doc-snap.md").write_text(
+            "password = hunter2s3cret\n", encoding="utf-8")
+        _rc, check = _cli(["check", "--root", str(self.docs.parent)])
+        self.assertTrue(any(ln.startswith("[ERROR]") and "doc-snap.md" in ln
+                            for ln in check.splitlines()), check)
+
+    def test_ac6_promote_puts_it_in_force(self):
+        self.imp()
+        rc, text = _imported(self.docs, "promote", "GUIDE_doc.md")
+        self.assertEqual(rc, 0, text)
+        ref = self.docs / "reference"
+        self.assertIn("imported_from: A", (ref / "GUIDE_doc.md").read_text(encoding="utf-8"))
+        self.assertTrue((ref / ".sources" / "doc-snap.md").is_file())
+        self.assertFalse((ref / ".imported" / "GUIDE_doc.md").exists())
+        self.assertIn("GUIDE_doc.md", (ref / "INDEX.md").read_text(encoding="utf-8"))
+
+    def test_ac6_discard_records_and_reimport_skips_then_undiscard(self):
+        self.imp()
+        rc, text = _imported(self.docs, "discard", "GUIDE_code.md")
+        self.assertEqual(rc, 0, text)
+        aside = self.docs / "reference" / ".imported"
+        self.assertFalse((aside / "GUIDE_code.md").exists())
+        self.assertFalse((aside / ".sources" / "code-snap.md").exists())
+        record = (aside / "DISCARDED.md").read_text(encoding="utf-8")
+        self.assertIn("GUIDE_code.md", record)
+        self.assertIn("A", record)
+        rc, text = self.imp()
+        self.assertEqual(rc, 0, text)
+        self.assertFalse((aside / "GUIDE_code.md").exists())
+        self.assertTrue(any("GUIDE_code.md" in ln and "discarded before" in ln
+                            for ln in text.splitlines()), text)
+        rc, text = _imported(self.docs, "undiscard", "GUIDE_code.md")
+        self.assertEqual(rc, 0, text)
+        self.assertNotIn("GUIDE_code.md", (aside / "DISCARDED.md").read_text(encoding="utf-8"))
+        self.imp()
+        self.assertTrue((aside / "GUIDE_code.md").is_file())
+        rc, _text = _imported(self.docs, "undiscard", "GUIDE_code.md")
+        self.assertEqual(rc, 2)
+
+    def test_ac6_a_discard_from_another_project_does_not_skip(self):
+        self.imp()
+        _imported(self.docs, "discard", "GUIDE_code.md")
+        root_c, _d = _module_tree(self.tmp, "C")
+        other = self.tmp / "bundle-c"
+        _export(root_c, other, "--topics", "t")
+        rc, text = self.imp(other)
+        self.assertEqual(rc, 0, text)
+        self.assertTrue((self.docs / "reference" / ".imported" / "GUIDE_code.md").is_file())
+
+    def test_ac6_refusals(self):
+        self.imp()
+        ref = self.docs / "reference"
+        before = sorted(p.as_posix() for p in self.docs.rglob("*"))
+        for argv in (("promote", "../x"), ("promote", str(ref / ".imported" / "GUIDE_doc.md")),
+                     ("discard", "GUIDE_none.md"), ("promote", ".sources"),
+                     ("discard", "../GUIDE_doc.md")):
+            with self.subTest(argv):
+                rc, _t = _imported(self.docs, *argv)
+                self.assertEqual(rc, 2)
+                self.assertEqual(sorted(p.as_posix() for p in self.docs.rglob("*")), before)
+        (ref / "GUIDE_doc.md").write_text("---\nstatus: CURRENT\n---\n# mine\n",
+                                          encoding="utf-8")
+        rc, text = _imported(self.docs, "promote", "GUIDE_doc.md")
+        self.assertEqual(rc, 2, text)
+        self.assertIn("GUIDE_doc.md", text)
+        self.assertEqual((ref / "GUIDE_doc.md").read_text(encoding="utf-8"),
+                         "---\nstatus: CURRENT\n---\n# mine\n")
+
+    def test_ac6_a_guide_already_present_is_untouched_and_named(self):
+        ref = self.docs / "reference"
+        ref.mkdir(parents=True)
+        (ref / "GUIDE_doc.md").write_text("# mine\n", encoding="utf-8")
+        rc, text = self.imp()
+        self.assertEqual(rc, 0, text)
+        self.assertEqual((ref / "GUIDE_doc.md").read_text(encoding="utf-8"), "# mine\n")
+        self.assertFalse((ref / ".imported" / "GUIDE_doc.md").exists())
+        self.assertTrue(any("GUIDE_doc.md" in ln and "skipped" in ln
+                            for ln in text.splitlines()), text)
+
+    def test_p5_a_newer_bundle_and_a_v1_bundle_with_a_guide_are_refused(self):
+        man = self.bundle / "MANIFEST.md"
+        man.write_text(man.read_text(encoding="utf-8").replace("kb_bundle: 2", "kb_bundle: 3"),
+                       encoding="utf-8")
+        _w, _s, _d, errors = kc.kb_import_plan(self.bundle, self.docs)
+        self.assertTrue(any("newer version" in e for e in errors), errors)
+        man.write_text(man.read_text(encoding="utf-8").replace("kb_bundle: 3", "kb_bundle: 1"),
+                       encoding="utf-8")
+        writes, _s, _d, errors = kc.kb_import_plan(self.bundle, self.docs)
+        self.assertEqual(writes, [])
+        self.assertTrue(any("reference/GUIDE_doc.md" in e and _NOT_KNOWLEDGE in e
+                            for e in errors), errors)
+
+    def test_p5_only_flat_guide_paths_travel_in_v2(self):
+        _add(self.bundle, "reference/sub/GUIDE_x.md")
+        _add(self.bundle, "reference/.imported/GUIDE_y.md")
+        writes, _s, _d, errors = kc.kb_import_plan(self.bundle, self.docs)
+        self.assertEqual(writes, [])
+        self.assertTrue(any("reference/sub/GUIDE_x.md" in e for e in errors), errors)
+        self.assertTrue(any("reference/.imported/GUIDE_y.md" in e for e in errors), errors)
+
+    def test_imported_is_named_in_help(self):
+        _rc, text = _cli(["--help"])
+        self.assertIn("imported", text)
 
 
 if __name__ == "__main__":

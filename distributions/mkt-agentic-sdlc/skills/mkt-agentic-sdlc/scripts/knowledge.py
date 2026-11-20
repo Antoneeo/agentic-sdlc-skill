@@ -1544,6 +1544,19 @@ def kb_credential_errors(root, docs):
                 "redact into a new snapshot (its name changes) and update %s's "
                 "distilled_from, source_hash and markers, or declare "
                 "`credential_scan: reviewed -- <reason>` in the guide" % rel))
+    # F-101 FS8: set-aside guides are not listed as guides, so their snapshots
+    # get a walk of their own -- a colleague's secret is caught before promotion.
+    aside = docs / KB_SET_ASIDE / ".sources"
+    if aside.is_dir() and _memory_safe(docs, aside):
+        for p in sorted(aside.iterdir()):
+            if not p.is_file() or p.is_symlink():
+                continue
+            found = kb_credential_findings(p)
+            if found:
+                errors.append(_kb_cred_message(
+                    "%s/.sources/%s" % (KB_SET_ASIDE, p.name), found,
+                    "a set-aside snapshot from another project: discard its guide "
+                    "(`imported discard`) or ask the sender for a redacted module"))
     return errors
 
 
@@ -1928,10 +1941,13 @@ def kb_export_closure(docs, slugs):
     return selected, artifacts, added, errors
 
 
-def kb_bundle_write(docs, out, selected, artifacts, project):
+def kb_bundle_write(docs, out, selected, artifacts, project, guides=None):
     """Write the bundle. Mirrors the docs-root layout; no path is rewritten.
     Returns whether a not-yet-honored mark was dropped (F-080) -- a yes/no,
-    never a count: a count of dropped marks is a count of claims by the mark."""
+    never a count: a count of dropped marks is a count of claims by the mark.
+    `guides` (F-101, kb_guide_selection's carried list): each guide, with the
+    snapshot or corpus artifact it rests on; any guide makes the bundle
+    version 2, so an importer that cannot set guides aside refuses it."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "topics").mkdir(exist_ok=True)
     dropped = False
@@ -1940,17 +1956,23 @@ def kb_bundle_write(docs, out, selected, artifacts, project):
         dropped = dropped or d
         text = kb_drop_declarations(text)
         (out / "topics" / p.name).write_text(text, encoding="utf-8")
-    for rel in artifacts:
+    carried = ["reference/" + g["name"] for g in guides or ()]
+    carried += [rel for g in guides or () for rel in g["files"] if rel not in artifacts]
+    for rel in list(artifacts) + carried:
         dst = out / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes((docs / rel).read_bytes())
-    lines = ["---", "kb_bundle: 1", "source_project: %s" % project,
+    lines = ["---", "kb_bundle: %d" % (KB_BUNDLE_GUIDES if guides else 1),
+             "source_project: %s" % project,
              "topics: [%s]" % ", ".join(sorted(selected)),
-             "artifacts: %d" % len(artifacts), "---",
+             "artifacts: %d" % len(artifacts)]
+    if guides:
+        lines.append("guides: [%s]" % ", ".join(g["name"] for g in guides))
+    lines += ["---",
              "# KB bundle", "",
              "Import with `sdlc_check.py import <this directory>`. Additive: it "
              "never overwrites a node and never deletes anything.", ""]
-    for rel in artifacts:
+    for rel in list(artifacts) + carried:
         lines.append("- `%s` sha256:%s" % (rel, kb_sha256_bytes(docs / rel)))
     (out / BUNDLE_MANIFEST).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return dropped
@@ -2288,6 +2310,8 @@ _KB_NOT_KNOWLEDGE = ("is not knowledge -- only knowledge travels; visions, guide
 _KB_NOT_FLAT = ("is not a flat topic or corpus file -- topics and corpus are flat, "
                 "and indexes are regenerated, never imported")
 _KB_CLUTTER_NAMES = (".ds_store", "thumbs.db", "desktop.ini")
+_KB_NOT_FLAT_GUIDE = ("is not a flat guide or snapshot -- a module carries exactly "
+                      "reference/GUIDE_<name>.md and reference/.sources/<name>")
 
 
 def _kb_flat_name(rel, prefix):
@@ -2309,12 +2333,27 @@ def kb_corpus_file(rel):
     return bool(name) and name.endswith(".md")
 
 
-def kb_knowledge_path(rel):
-    """True when `rel` is a corpus file or exactly topics/<name>.md; never an index."""
+def kb_knowledge_path(rel, version=1):
+    """True when `rel` is a corpus file or exactly topics/<name>.md; never an index.
+    From bundle version 2 (F-101) also exactly reference/GUIDE_<name>.md and
+    reference/.sources/<name> -- which an import sets aside, never in force."""
     if kb_corpus_file(rel):
         return True
     name = _kb_flat_name(rel, "topics/")
-    return bool(name) and name.endswith(".md")
+    if bool(name) and name.endswith(".md"):
+        return True
+    return version >= KB_BUNDLE_GUIDES and bool(kb_bundle_guide(rel) or kb_bundle_snapshot(rel))
+
+
+def kb_bundle_guide(rel):
+    """The guide file name when `rel` is exactly reference/GUIDE_<name>.md."""
+    name = _kb_flat_name(rel, "reference/")
+    return name if name and sdlc_core.SET_ASIDE_NAME_RE.fullmatch(name) else None
+
+
+def kb_bundle_snapshot(rel):
+    """The snapshot file name when `rel` is exactly reference/.sources/<name>."""
+    return _kb_flat_name(rel, "reference/.sources/")
 
 
 def kb_bundle_clutter(rel):
@@ -2325,11 +2364,13 @@ def kb_bundle_clutter(rel):
             or name.startswith("._"))
 
 
-def kb_bundle_refusal(rel):
+def kb_bundle_refusal(rel, version=1):
     """None for a knowledge path, else the reason the bundle is refused."""
-    if kb_knowledge_path(rel):
+    if kb_knowledge_path(rel, version):
         return None
     top = rel.split("/", 1)[0].rstrip(". ").lower()
+    if top == "reference" and version >= KB_BUNDLE_GUIDES:
+        return _KB_NOT_FLAT_GUIDE
     return _KB_NOT_FLAT if top in ("topics", "corpus") else _KB_NOT_KNOWLEDGE
 
 
@@ -2346,12 +2387,13 @@ def kb_import_plan(bundle, docs, report=None):
         return [], [], [], ["not a kb bundle: no %s in %s" % (BUNDLE_MANIFEST, bundle)]
     meta = sdlc_core.load_frontmatter(sdlc_core.read_text(man).splitlines()) or {}
     version = str(meta.get("kb_bundle", "")).strip()
-    if re.fullmatch(r"[0-9]+", version) and int(version) > 1:
+    if re.fullmatch(r"[0-9]+", version) and int(version) > KB_BUNDLE_GUIDES:
         return [], [], [], ["%s declares 'kb_bundle: %s': written by a newer version "
                             "of the skill -- update the skill, then import again"
                             % (BUNDLE_MANIFEST, version)]
-    if version != "1":
+    if version not in ("1", str(KB_BUNDLE_GUIDES)):
         return [], [], [], ["%s carries no 'kb_bundle: 1'" % BUNDLE_MANIFEST]
+    ver = int(version)
 
     known_ids = set()
     target = kb_collect_topics(docs)
@@ -2361,6 +2403,7 @@ def kb_import_plan(bundle, docs, report=None):
                 known_ids.add(r["id"])
 
     entries, topic_rels, written, clutter = [], [], set(), []
+    guide_files, snapshot_files = {}, {}
     for p in sorted(bundle.rglob("*")):
         if not p.is_file() or p.name == BUNDLE_MANIFEST:
             continue
@@ -2373,9 +2416,15 @@ def kb_import_plan(bundle, docs, report=None):
         if kb_bundle_clutter(rel):
             clutter.append(rel)
             continue
-        refusal = kb_bundle_refusal(rel)
+        refusal = kb_bundle_refusal(rel, ver)
         if refusal:
             errors.append("bundle entry %r %s" % (rel, refusal))
+            continue
+        if kb_bundle_guide(rel):
+            guide_files[kb_bundle_guide(rel)] = p
+            continue
+        if kb_bundle_snapshot(rel):
+            snapshot_files[kb_bundle_snapshot(rel)] = p
             continue
         if rel.startswith("topics/"):
             topic_rels.append(rel)
@@ -2417,6 +2466,14 @@ def kb_import_plan(bundle, docs, report=None):
             continue
         writes.append((rel, data, dst))
 
+    if errors:
+        return [], skipped, [], errors
+    aside, guide_report = kb_set_aside_plan(
+        docs, guide_files, snapshot_files, str(meta.get("source_project", "")).strip())
+    writes += aside
+    if report is not None:
+        report.update(guide_report)
+
     for rel, data, _dst in writes:
         if not rel.startswith("topics/"):
             continue
@@ -2425,6 +2482,209 @@ def kb_import_plan(bundle, docs, report=None):
             if r["id"] and r["id"] in known_ids:
                 dedup.append(r["id"])
     return writes, skipped, dedup, errors
+
+
+# ------------------------------------------------------- modules (F-101 B)
+# A module is a bundle that also carries the project's guides -- every one not
+# marked `personal: true`, code guides included -- each with the snapshot or the
+# corpus artifact it rests on. Knowledge crosses, authority does not
+# (portability.md par.4): a carried guide lands SET ASIDE in reference/.imported/
+# with its origin recorded, and governs nothing until the person says yes to it
+# and the agent runs `imported promote`.
+KB_BUNDLE_GUIDES = 2                       # the bundle version that carries guides
+KB_SET_ASIDE = "/".join(sdlc_core.SET_ASIDE_PARTS)
+KB_DISCARDED = "DISCARDED.md"
+_KB_DISCARDED_RE = re.compile(r"^- `(GUIDE_[A-Za-z0-9_-]+\.md)` from (.+?)\s*$")
+KB_CODE_NOT_HERE = "the code this guide describes is not in this project"
+
+
+def _kb_guide_source(docs, meta):
+    """(kind, [docs-relative files]) of what a guide rests on: ("snapshot",
+    [reference/.sources/x]), ("corpus", [artifact, its sidecar if any]), or
+    (None, []) when its `distilled_from:` is neither."""
+    df = kb_unquote(meta.get("distilled_from"))
+    target = sdlc_core.confine_under(docs.parent, df) if df else None
+    try:
+        if target is None or not target.is_file() or not _memory_safe(docs, target):
+            return None, []
+        rel = target.resolve().relative_to(docs.resolve()).as_posix()
+    except (OSError, ValueError):
+        return None, []
+    if kb_bundle_snapshot(rel):
+        return "snapshot", [rel]
+    if kb_corpus_file(rel) and not rel.endswith(".meta.md"):
+        side = rel + ".meta.md"
+        return "corpus", [rel] + ([side] if (docs / side).is_file() else [])
+    return None, []
+
+
+def kb_guide_selection(docs):
+    """(carried, skipped) for an export (F-101 FS7): every guide of the project's
+    router, flat reference/GUIDE_*.md, that is not `personal: true`. carried:
+    [{"name", "kind" (code|document), "source" (snapshot|corpus|None),
+    "files"}]; skipped: [(name, reason)]."""
+    carried, skipped = [], []
+    ref = docs / "reference"
+    if not ref.is_dir() or not _memory_safe(docs, ref):
+        return carried, skipped
+    for p in sorted(ref.glob("GUIDE_*.md")):
+        if not p.is_file() or not _memory_safe(docs, p):
+            continue
+        meta = sdlc_core.load_frontmatter(sdlc_core.read_text(p).splitlines()) or {}
+        if kb_unquote(meta.get("personal")).lower() == "true":
+            skipped.append((p.name, "marked personal"))
+            continue
+        source, files = _kb_guide_source(docs, meta)
+        kind = "code" if kb_unquote(meta.get("source_kind")).lower() == "code" else "document"
+        carried.append({"name": p.name, "kind": kind, "source": source, "files": files})
+    return carried, skipped
+
+
+def kb_discarded(docs):
+    """[(name, project)] recorded in reference/.imported/DISCARDED.md -- exact
+    names and projects, compared for equality, never joined as paths (T12)."""
+    p = docs / KB_SET_ASIDE / KB_DISCARDED
+    if not p.is_file() or p.is_symlink():
+        return []
+    out = []
+    for line in sdlc_core.read_text(p).splitlines():
+        m = _KB_DISCARDED_RE.match(line)
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def _kb_snapshot_of(meta):
+    """The snapshot file name a guide's `distilled_from:` names under
+    reference/.sources/, or None."""
+    df = kb_unquote(meta.get("distilled_from")).replace("\\", "/")
+    head, _, name = df.rpartition("/")
+    return name if name and head.endswith("reference/.sources") else None
+
+
+def kb_set_aside_plan(docs, guide_files, snapshot_files, project):
+    """(writes, report) for the guides of a version-2 bundle (F-101 FS8). Each
+    lands in reference/.imported/ with `imported_from:` (and, for a code guide,
+    that its code is not here); its snapshot in reference/.imported/.sources/.
+    A guide already in force, already set aside, or discarded before from the
+    same project is skipped and named, never overwritten; so is its snapshot."""
+    aside = docs / KB_SET_ASIDE
+    discarded = set(kb_discarded(docs))
+    origin = project or "unknown"
+    writes, report = [], {"guides": [], "guides_skipped": []}
+    skip_snaps = set()
+    for name in sorted(guide_files):
+        data = guide_files[name].read_bytes()
+        meta = sdlc_core.load_frontmatter(sdlc_core.bom_text(data)[1].splitlines()) or {}
+        why = None
+        if (docs / "reference" / name).exists():
+            why = "a guide of that name is in force here"
+        elif (aside / name).exists():
+            why = "a guide of that name is already set aside"
+        elif (name, origin) in discarded:
+            why = "discarded before (imported undiscard %s to take it again)" % name
+        if why:
+            report["guides_skipped"].append((name, why))
+            skip_snaps.add(_kb_snapshot_of(meta))
+            continue
+        keys = {"imported_from": origin}
+        if kb_unquote(meta.get("source_kind")).lower() == "code":
+            keys["imported_note"] = KB_CODE_NOT_HERE
+        try:
+            data = sdlc_core.frontmatter_with_keys(data, keys)
+        except ValueError as exc:
+            report["guides_skipped"].append((name, "unreadable frontmatter: %s" % exc))
+            skip_snaps.add(_kb_snapshot_of(meta))
+            continue
+        writes.append(("%s/%s" % (KB_SET_ASIDE, name), data, aside / name))
+        report["guides"].append(name)
+    for name in sorted(snapshot_files):
+        if name in skip_snaps:
+            continue
+        data = snapshot_files[name].read_bytes()
+        dst = aside / ".sources" / name
+        if dst.exists():
+            if not dst.is_file() or kb_sha256_bytes(dst) != hashlib.sha256(data).hexdigest():
+                report["guides_skipped"].append(
+                    (".sources/" + name, "a set-aside snapshot of that name differs"))
+            continue
+        writes.append(("%s/.sources/%s" % (KB_SET_ASIDE, name), data, dst))
+    return writes, report
+
+
+def kb_cmd_imported(root, docs, action, name):
+    """`imported promote|discard|undiscard <GUIDE_x.md>` (F-101 FS8), run by the
+    agent on the person's answer for that guide. `name` is matched against the
+    set-aside listing (or DISCARDED.md), never joined as a path. Exit 2 with the
+    reason, nothing changed, on a name not there or, for promote, in force."""
+    aside = docs / KB_SET_ASIDE
+
+    def refuse(msg):
+        print("[ERROR] imported %s: %s -- nothing changed." % (action, msg))
+        return 2
+    record = aside / KB_DISCARDED
+    if action == "undiscard":
+        if name not in {n for n, _p in kb_discarded(docs)}:
+            return refuse("%r is not in %s/%s" % (name, KB_SET_ASIDE, KB_DISCARDED))
+        bom, text = sdlc_core.bom_text(record.read_bytes())
+        nl = "\r\n" if "\r\n" in text else "\n"
+        kept = [ln for ln in text.split(nl)
+                if not (_KB_DISCARDED_RE.match(ln)
+                        and _KB_DISCARDED_RE.match(ln).group(1) == name)]
+        record.write_bytes(bom + nl.join(kept).encode("utf-8"))
+        print("[ok] %s removed from %s/%s: the next import sets it aside again"
+              % (name, KB_SET_ASIDE, KB_DISCARDED))
+        return 0
+    listing = sdlc_core.set_aside_guides(root, docs.name)
+    if name not in listing:
+        return refuse("%r is not a set-aside guide (set aside: %s)"
+                      % (name, ", ".join(listing) or "none"))
+    src = aside / name
+    meta = sdlc_core.load_frontmatter(sdlc_core.read_text(src).splitlines()) or {}
+    snap = _kb_snapshot_of(meta)
+    snap_src = aside / ".sources" / snap if snap else None
+    if snap_src is not None and not (snap_src.is_file() and not snap_src.is_symlink()):
+        snap_src = None
+    if action == "promote":
+        dst = docs / "reference" / name
+        if dst.exists():
+            return refuse("%s is already in force in reference/: it is never overwritten"
+                          % name)
+        sdst = docs / "reference" / ".sources" / snap if snap_src else None
+        if sdst is not None and sdst.exists() and (
+                not sdst.is_file() or kb_sha256_bytes(sdst) != kb_sha256_bytes(snap_src)):
+            return refuse("reference/.sources/%s exists with different bytes" % snap)
+        dst.write_bytes(src.read_bytes())
+        src.unlink()
+        if sdst is not None:
+            if not sdst.exists():
+                sdst.parent.mkdir(parents=True, exist_ok=True)
+                sdst.write_bytes(snap_src.read_bytes())
+            snap_src.unlink()
+        with sdlc_core._docs_dir_as(docs.name):
+            (docs / "reference" / "INDEX.md").write_text(
+                sdlc_core.build_guide_index(root), encoding="utf-8")
+        print("[ok] reference/%s is in force%s; the guide router is regenerated. "
+              "Once committed it governs everyone on the project." %
+              (name, " (snapshot in reference/.sources/%s)" % snap if sdst is not None else ""))
+        return 0
+    origin = kb_unquote(meta.get("imported_from")) or "unknown"
+    src.unlink()
+    if snap_src is not None:
+        snap_src.unlink()
+    line = "- `%s` from %s" % (name, origin)
+    if record.is_file():
+        bom, text = sdlc_core.bom_text(record.read_bytes())
+        nl = "\r\n" if "\r\n" in text else "\n"
+        record.write_bytes(bom + (text.rstrip("\r\n") + nl + line + nl).encode("utf-8"))
+    else:
+        record.write_text("# Discarded imported guides\n\nWritten by `imported discard`: "
+                          "a later import of the same guide from the same project skips "
+                          "it. `imported undiscard <name>` removes a line.\n\n%s\n" % line,
+                          encoding="utf-8")
+    print("[ok] %s and its snapshot deleted (the bundle still holds them); recorded in "
+          "%s/%s as discarded from %s" % (name, KB_SET_ASIDE, KB_DISCARDED, origin))
+    return 0
 
 
 # ------------------------------------------------------------------ commands
@@ -2546,7 +2806,7 @@ def kb_validate_surface(docs, full=False):
 
 INTERCEPTED = {"index", "validate", "check", "graph", "corpus", "claim-id",
                "anchor", "export", "import", "stale", "recall", "adopt",
-               "inventory"}
+               "inventory", "imported"}
 
 
 def _kb_root(args):
@@ -3199,9 +3459,29 @@ def kb_cmd_export(args):
     if errors:
         return 1
     out = Path(args.out)
-    dropped = kb_bundle_write(docs, out, selected, artifacts, root.name)
+    carried, not_carried = kb_guide_selection(docs)
+    if getattr(args, "no_guides", False):
+        not_carried = [(g["name"], "--no-guides: today's bundle version, for receivers "
+                                   "not yet updated") for g in carried] + not_carried
+        carried = []
+    dropped = kb_bundle_write(docs, out, selected, artifacts, root.name, guides=carried)
     print("[ok] bundle written: %s" % out)
     print("     topics: %d, artifacts: %d" % (len(selected), len(artifacts)))
+    # F-101 FS7: the exporter sees every guide that leaves, and every one that stays.
+    for g in carried:
+        how = {"snapshot": "with its snapshot",
+               "corpus": "with the corpus artifact it was distilled from"}.get(
+            g["source"], "-- travels alone: its source is neither a snapshot nor a "
+                         "corpus artifact")
+        code = " -- the code it describes stays here" if g["kind"] == "code" else ""
+        print("     guide %s: carried %s%s" % (g["name"], how, code))
+    for name, why in not_carried:
+        print("     guide %s: not carried -- %s" % (name, why))
+    if carried or not_carried:
+        print("     guides: %d (bundle version %d)%s"
+              % (len(carried), KB_BUNDLE_GUIDES if carried else 1,
+                 "; the receiver's agent sets them aside and asks before any is in force"
+                 if carried else ""))
     if dropped:
         print("     not-yet-honored markers dropped: they describe this "
               "project's code")
@@ -3257,6 +3537,11 @@ def kb_cmd_import(args):
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
         print("[ok] imported %d file(s) into %s" % (len(writes), docs))
+    if report.get("guides"):
+        print("     guides: %d set aside in %s/, not in force: ask the person about "
+              "each (%s)" % (len(report["guides"]), KB_SET_ASIDE, ", ".join(report["guides"])))
+    for name, why in report.get("guides_skipped", []):
+        print("[note] guide %s skipped: %s -- nothing overwritten" % (name, why))
     if report.get("converted"):
         # portability.md §0 point 4: the agent must be able to tell the user
         print("     %d ruling(s) arrive as IMPORTED: each rests on a renamed copy of "
@@ -3501,8 +3786,14 @@ shared project memory -- also available:
                               docs, expired windows, superseded chains
   claim-id <path> <locator>   compute a claim id (--fill to fill a whole table)
   anchor <path> <phrase>      resolve a phrase to a verified locator span
-  export --out <dir>          bundle a subgraph WITH the bytes its claims cite
-  import <dir>                merge a bundle in additively (never overwrites)
+  export --out <dir>          bundle a subgraph WITH the bytes its claims cite,
+                              and every guide not marked personal (--no-guides:
+                              knowledge only, for receivers not yet updated)
+  import <dir>                merge a bundle in additively (never overwrites);
+                              its guides land set aside, not in force
+  imported promote|discard|undiscard <GUIDE_x.md>
+                              on the person's answer: put a set-aside guide in
+                              force, drop it, or forget that it was dropped
   adopt                       dry run: document guides resting on .sources/
                               snapshots, and what moving them into corpus/given/
                               involves (writes nothing; portability.md par.6)
@@ -3570,6 +3861,7 @@ def main(argv=None):
     p = sub.add_parser("export")
     p.add_argument("--out", required=True)
     p.add_argument("--topics")
+    p.add_argument("--no-guides", dest="no_guides", action="store_true")
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     p = sub.add_parser("import")
@@ -3582,6 +3874,11 @@ def main(argv=None):
     p.add_argument("--docs-dir")
     p = sub.add_parser("inventory")
     p.add_argument("path")
+    p.add_argument("--root")
+    p.add_argument("--docs-dir")
+    p = sub.add_parser("imported")
+    p.add_argument("action", choices=("promote", "discard", "undiscard"))
+    p.add_argument("name")
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     args = ap.parse_args(argv)
@@ -3613,6 +3910,8 @@ def main(argv=None):
         return kb_cmd_adopt(root, docs)
     if args.cmd == "inventory":
         return kb_cmd_inventory(root, docs, args.path)
+    if args.cmd == "imported":
+        return kb_cmd_imported(root, docs, args.action, args.name)
     if args.cmd == "validate":
         return kb_cmd_validate(root, docs, strict=args.strict, hybrid=args.hybrid)
     return kb_cmd_check(root, docs, strict=args.strict, hybrid=args.hybrid)
