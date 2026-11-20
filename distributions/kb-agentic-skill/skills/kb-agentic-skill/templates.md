@@ -310,7 +310,7 @@ Context (agent): "the question it answered, quoted"
 
 ## ai_docs/solutions/ANALYSIS_[feature_name].md
 
-The frontmatter is the source of truth for the feature state (the `features_history.md` index is generated from it). Choose a new unit's `id:` **after fetching**, as the first id free on every branch and tag the checkout can see: `check` names an open L3 unit whose id another ref uses for a different analysis.
+The frontmatter is the source of truth for the feature state (the `features_history.md` index is generated from it). Choose a new unit's `id:` **after fetching**, as the first id free on every branch and tag the checkout can see: `check` names an open L3 unit whose id another ref uses for a different analysis. Inside a project of an agent home that records a person prefix (`unit_prefix:`, written by `agent-home yes --prefix`), the id takes the form `K-<prefix>-<number>` (e.g. `K-AP-101`), numbered in that person's own sequence after fetching; the prefix is a namespace, never an owner. Colleagues on older versions do not recognise prefixed ids: every member updates before a prefix is recorded.
 
 ```markdown
 ---

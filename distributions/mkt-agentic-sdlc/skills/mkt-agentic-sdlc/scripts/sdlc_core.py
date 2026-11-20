@@ -1441,7 +1441,11 @@ _LABEL_SEP = re.compile(r"^(?:\*\*)?\s*(?:[—–:-])?\s*")
 _REQUEST_HEADING = re.compile(r"^### (R\d+) [—–-] (" + _ISO + r") [—–-] (.+)$")
 _ADR_BODY_DATE = re.compile(r"^\**Date:\**\s*(" + _ISO + r")\b", re.M)
 _ADR_NAME_DATE = re.compile(r"^ADR_(" + _ISO + r")_", re.I)
-UNIT_ID_RE = re.compile(r"\b([A-Z]-\d{3,})\b")
+# F-101 FS9: an optional person prefix of 2-4 capitals (`F-AP-101`) -- a
+# namespace for where a number was minted, never an owner (r61). Every id the
+# unprefixed form matched is matched with the same capture (P1); a course risk
+# id (`C-1`) has fewer than three digits and stays outside, as before.
+UNIT_ID_RE = re.compile(r"\b([A-Z]-(?:[A-Z]{2,4}-)?\d{3,})\b")
 
 
 def _entry_label(bold, rest):
@@ -1653,7 +1657,7 @@ def ids_on_other_refs(root, max_refs=ID_SCAN_MAX_REFS):
 
 def _leading_unit_id(value):
     """The unit id a `workstream:` value opens with (`F-001 Login` -> F-001)."""
-    m = re.match(r"\s*([A-Z]-\d{3,})(?![\w-])", str(value or ""))
+    m = re.match(r"\s*([A-Z]-(?:[A-Z]{2,4}-)?\d{3,})(?![\w-])", str(value or ""))
     return m.group(1) if m else None
 
 
@@ -2301,6 +2305,7 @@ def cmd_validate(root, strict=False, hybrid=False):
     ask = agent_home_ask_line(root, docs_dir())
     try:
         warnings.extend(agent_home_placement_warnings(root))
+        errors.extend(agent_home_prefix_errors(root))
     except Exception:
         pass
     for a in advisories:
@@ -4678,6 +4683,39 @@ def agent_home_projects(root):
     return out
 
 
+def agent_home_prefix(root):
+    """The person prefix the agent home at `root` records (`unit_prefix:`), or
+    None when none is recorded or it is malformed (a malformed one is a `check`
+    error, never shown)."""
+    raw = str(agent_home_meta(root).get("unit_prefix") or "").strip().strip("'\"")
+    return raw if AGENT_HOME_PREFIX_RE.fullmatch(raw) else None
+
+
+def agent_home_id_line(root):
+    """FS5/FS9: inside a project of an agent home that records a prefix, the
+    unit id form to use; None otherwise."""
+    home = agent_home_of(root)
+    prefix = agent_home_prefix(home) if home is not None else None
+    if not prefix:
+        return None
+    letter = DOMAINS[project_default_domain(root)]["id_prefix"][0]
+    return (f"[unit ids] The person's prefix is {prefix}: a new unit's id here takes the "
+            f"form `{letter}-{prefix}-<number>` (e.g. `{letter}-{prefix}-101`), the first "
+            "number free in this person's own sequence, chosen after fetching. The prefix "
+            "is a namespace, never an owner.")
+
+
+def agent_home_prefix_errors(root):
+    """FS9: a malformed `unit_prefix:` in a declared agent home's README."""
+    if agent_home_decl(root, docs_dir()) is not True:
+        return []
+    raw = str(agent_home_meta(root, docs_dir()).get("unit_prefix") or "").strip().strip("'\"")
+    if raw and not AGENT_HOME_PREFIX_RE.fullmatch(raw):
+        return [f"README.md: unit_prefix '{raw}' is not 2-4 capital letters A-Z -- re-record "
+                "the person's answer with `agent-home yes --prefix XX`"]
+    return []
+
+
 def agent_home_of(project_root):
     """The parent folder of `project_root` when it declares `agent_home: true`;
     never further up (T3)."""
@@ -5083,7 +5121,7 @@ def cmd_unit_move(root, analysis, project):
             return refuse(f"{project}/{pname}/{rel} already exists")
 
     old = str(meta.get("id") or "").strip().strip("'\"")
-    m = re.fullmatch(r"([A-Z])-(\d{3,})", old)
+    m = re.fullmatch(r"([A-Z])-(?:([A-Z]{2,4})-)?(\d{3,})", old)
     if not m:
         return refuse(f"unit id '{old}' is not recognised")
     with _docs_dir_as(pname):
@@ -5098,8 +5136,17 @@ def cmd_unit_move(root, analysis, project):
     used |= on_refs
     new = old
     if old in used:
-        nums = [int(u.split("-", 1)[1]) for u in used if re.fullmatch(m.group(1) + r"-\d+", u)]
-        new = f"{m.group(1)}-{max(nums + [int(m.group(2))]) + 1:0{max(3, len(m.group(2)))}d}"
+        # the next number free in the same form -- the agent home's prefix when
+        # one is recorded (each person numbers in their own sequence, FS9)
+        prefix = agent_home_prefix(root)
+        stem = f"{m.group(1)}-{prefix}-" if prefix else f"{m.group(1)}-"
+        nums = [int(u[len(stem):]) for u in used
+                if u.startswith(stem) and u[len(stem):].isdigit()]
+        same = old.startswith(stem) and old[len(stem):].isdigit()
+        if same:
+            nums.append(int(m.group(3)))
+        width = max(3, len(m.group(3))) if same else 3
+        new = f"{stem}{max(nums, default=0) + 1:0{width}d}"
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     reminted = (f"; id {old} was used in this project or on its refs, re-minted as {new}"
@@ -5196,6 +5243,12 @@ def cmd_orient(args):
             head.append("[agent home] " + ask)
         if aside_line:
             head.append(aside_line)
+        try:
+            id_line = agent_home_id_line(root)
+        except Exception:
+            id_line = None
+        if id_line:
+            head.append(id_line)
 
         tail = ["", "## Read on demand"]
         for rel, what in ((readme_rel, "the curated must-reads, in order"),

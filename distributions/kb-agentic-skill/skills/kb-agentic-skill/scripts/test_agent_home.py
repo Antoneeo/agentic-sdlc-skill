@@ -570,6 +570,123 @@ class SetAsideGuides(AgentHomeCase):
         self.assertNotIn("not in force", self.cmd("orient", root=self.proj)[1])
 
 
+# ------------------------------------------------------------------- C: FS9, AC7
+
+OLD_UNIT_ID_RE = re.compile(r"\b([A-Z]-\d{3,})\b")   # the regex before F-101 (P1)
+
+
+def _analysis(docs, name, uid, status="IN_PROGRESS"):
+    sol = docs / "solutions"
+    sol.mkdir(parents=True, exist_ok=True)
+    (sol / name).write_text(
+        "---\nid: %s\nfeature: x\nstatus: %s\nlevel: L3\nstart_date: 2026-11-20\n"
+        "end_date:\n---\n# x\n" % (uid, status), encoding="utf-8")
+
+
+class PersonPrefixedIds(unittest.TestCase):
+
+    def test_p1_every_id_matched_before_is_matched_with_the_same_capture(self):
+        corpus = ["F-001", "K-1234", "x F-001 y", "-F-001", "(M-042)", "C-001 and F-002",
+                  "F-001-2", "F_001", "aF-001", "C-1", "C-12", "risk C-1 / C-02",
+                  "F-AP-101", "F-AP-1", "F-ABCDE-101", "f-ap-101", "XF-AP-101"]
+        for s in corpus:
+            with self.subTest(s):
+                old = OLD_UNIT_ID_RE.search(s)
+                new = sdlc_core.UNIT_ID_RE.search(s)
+                if old:
+                    self.assertEqual(new and new.group(1), old.group(1))
+        self.assertEqual(sdlc_core.UNIT_ID_RE.search("id F-AP-101 x").group(1), "F-AP-101")
+        # course risk ids (`C-1`) stay outside, as do malformed prefixes
+        for s in ("C-1", "C-12", "F-AP-1", "F-ABCDE-101", "f-ap-101", "XF-AP-101"):
+            self.assertIsNone(sdlc_core.UNIT_ID_RE.search(s), s)
+
+    def test_readers_take_the_prefixed_form(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "ai_docs"
+            _analysis(docs, "ANALYSIS_a.md", "F-AP-101")
+            (docs / "audit").mkdir()
+            (docs / "audit" / "HANDOFF_a.md").write_text(
+                "---\nworkstream: F-AP-101 a\nstatus: IN_PROGRESS\n---\n", encoding="utf-8")
+            saved = sdlc_core.docs_dir()
+            sdlc_core.set_docs_dir("ai_docs")
+            try:
+                self.assertIn("F-AP-101", sdlc_core._open_units(root))
+                self.assertEqual(sdlc_core.uncarried_analyses(root), [])
+                self.assertEqual(len(sdlc_core.unit_constraints(root, "F-AP-101")), 1)
+            finally:
+                sdlc_core.set_docs_dir(saved)
+
+    def test_cross_ref_collision_covers_both_forms(self):
+        git = shutil.which("git")
+        if not git:
+            self.skipTest("git not available")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "ai_docs"
+            base = ["-c", "user.email=t@t", "-c", "user.name=t"]
+
+            def g(*args):
+                subprocess.run([git, *args], cwd=root, check=True, capture_output=True)
+            g("init", "-q")
+            _analysis(docs, "ANALYSIS_keep.md", "F-001", status="COMPLETED")
+            g("add", "-A"); g(*base, "commit", "-qm", "base")
+            g("checkout", "-qb", "other")
+            _analysis(docs, "ANALYSIS_theirs.md", "F-AP-101")
+            g("add", "-A"); g(*base, "commit", "-qm", "theirs")
+            g("checkout", "-q", "-")
+            saved = sdlc_core.docs_dir()
+            sdlc_core.set_docs_dir("ai_docs")
+            try:
+                _analysis(docs, "ANALYSIS_mine.md", "F-BG-101")
+                self.assertEqual(sdlc_core.ids_on_other_refs(root), [])
+                _analysis(docs, "ANALYSIS_mine.md", "F-AP-101")
+                hits = sdlc_core.ids_on_other_refs(root)
+                self.assertEqual([(h[0], h[2]) for h in hits], [("F-AP-101", "ANALYSIS_theirs.md")])
+            finally:
+                sdlc_core.set_docs_dir(saved)
+
+
+class PrefixInTheAgentHome(AgentHomeCase):
+
+    def id_lines(self, out):
+        return [l for l in out.splitlines() if "-AP-" in l or "-XY-" in l]
+
+    def test_ac4_id_line_follows_the_recorded_prefix(self):
+        proj = self.home / "projA"
+        files = tree_bytes(proj)
+        self.declare()
+        self.assertEqual(self.id_lines(self.cmd("orient", root=proj)[1]), [])
+        self.declare("--prefix", "AP")
+        lines = self.id_lines(self.cmd("orient", root=proj)[1])
+        self.assertEqual(len(lines), 1)
+        self.assertIn("F-AP-", lines[0])
+        self.declare("--prefix", "XY")
+        self.assertIn("F-XY-", self.id_lines(self.cmd("orient", root=proj)[1])[0])
+        self.cmd("agent-home", "no")
+        self.assertEqual(self.id_lines(self.cmd("orient", root=proj)[1]), [])
+        self.assertEqual(tree_bytes(proj), files)
+
+    def test_ac7_malformed_prefix_in_the_readme_is_a_check_error_not_shown(self):
+        self.declare()
+        readme = self.home / "ai_docs" / "README.md"
+        sdlc_core.set_frontmatter_keys(readme, {"unit_prefix": "ap"})
+        errors = [l for l in self.cmd("check")[1].splitlines()
+                  if l.startswith("[ERROR]") and "unit_prefix" in l]
+        self.assertEqual(len(errors), 1)
+        self.assertNotIn("-ap-", self.cmd("orient", root=self.home / "projA")[1])
+
+    def test_unit_move_remints_in_the_prefixed_form(self):
+        self.declare("--prefix", "AP")
+        rc, out = self.cmd("unit-move", "ANALYSIS_projA_payments.md", "projA")
+        self.assertEqual(rc, 0, out)
+        pd = self.home / "projA" / "ai_docs"
+        self.assertIn("id: F-AP-001", (pd / "solutions" / "ANALYSIS_projA_payments.md")
+                      .read_text(encoding="utf-8"))
+        self.assertIn("workstream: F-AP-001 projA payments",
+                      (pd / "audit" / "HANDOFF_projA_payments.md").read_text(encoding="utf-8"))
+
+
 # ------------------------------------------------------------------- P2, P3, P7
 
 class Preserved(unittest.TestCase):
