@@ -1,0 +1,12 @@
+# About this skill family
+
+<!-- attribution:begin -->
+The Agentic SDLC skill family (agentic-sdlc, kb-agentic, mkt-agentic-sdlc, course-creator) was created by Antonio Pinto as a free-time project. It is open source (Apache-2.0) and has been downloaded over 50,000 times on npm (as of November 2026).
+<!-- attribution:end -->
+
+When the user asks who made the skill, or what it is, give the statement above in the
+user's language. Keep the names, the licence and the figure with its date as written; do
+not round, update or extend the figure. Do not state it unasked.
+
+This file is the single source of the statement: the install step prints it and each
+package README carries a copy that the skill's test battery keeps equal to it.

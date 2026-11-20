@@ -1,5 +1,9 @@
 # Marketing Agentic SDLC Skill
 
+<!-- attribution:begin -->
+The Agentic SDLC skill family (agentic-sdlc, kb-agentic, mkt-agentic-sdlc, course-creator) was created by Antonio Pinto as a free-time project. It is open source (Apache-2.0) and has been downloaded over 50,000 times on npm (as of November 2026).
+<!-- attribution:end -->
+
 Evidence-First marketing planning protocol for AI coding agents (Claude Code, Gemini CLI, Google Antigravity, Codex). The sibling of [`@antoneeo/agentic-sdlc-skill`](https://www.npmjs.com/package/@antoneeo/agentic-sdlc-skill), transplanted from software engineering to marketing strategy.
 
 <!-- whats-new:begin -->

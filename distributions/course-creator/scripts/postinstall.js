@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-const { CLIENTS, clientDetected, skillTarget, installOwned,
+const { CLIENTS, clientDetected, skillTarget, installOwned, SKILL_SOURCE, attributionStatement,
   wireGlobalOrientHook, detectPython } = require('./lib');
 
 for (const client of CLIENTS) {
@@ -14,3 +14,5 @@ for (const client of CLIENTS) {
   }
 }
 console.log('Initialize a project with course-creator-init.');
+const statement = attributionStatement(SKILL_SOURCE);
+if (statement) console.log('\n' + statement);

@@ -4,6 +4,8 @@ status: CURRENT
 ---
 # Existing Features
 
+- [103] **Author attribution**: The four skills state who made them — Antonio Pinto, a free-time project, open source (Apache-2.0), over 50,000 npm downloads as of November 2026. The install step prints it, each package README shows it, and the agent gives it in the user's language when asked who made the skill, never unasked. One shared `ABOUT.md` is the single source; the invariant battery keeps the README copy equal to it.
+
 - [061] **Evidence-driven debugging**: Bug analysis starts with local incident evidence and a proportionate register of hypotheses ordered by likelihood and verification cost. Evidence-backed causal questioning supports intermittent incidents; clean Poka-Yoke correction carries the owner's exact design check, valid-behavior protection and regression verification. Implemented locally; behavioral comparison and closure evidence are in `solutions/ANALYSIS_evidence_driven_debugging.md`.
 
 - [058] **Course Creator**: A fourth Standalone lens creates courses for specified learner profiles through a prerequisite graph and progressive, sourced explanations. Its course validator checks structural trace and safe references; independent simulated learners diagnose confusing passages, while real learner evidence governs any efficacy claim. An instructor-led course ships with `INSTRUCTOR_GUIDE.md`, whose delivery package and in-text course version the validator checks (F-086). The installable package lives under `distributions/course-creator/`.

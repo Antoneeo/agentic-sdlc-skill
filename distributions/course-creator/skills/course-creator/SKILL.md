@@ -13,6 +13,8 @@ Create a course that helps a specific learner understand and use something. The 
 
 This is the course lens of the Agentic SDLC family. It shares `vision.md`, `review.md`, `guides.md`, `routing.md`, `dispatch.md`, `team.md`, `memory.md`, `scripts/sdlc_core.py`, and `scripts/knowledge.py` with the other lenses. It adds `slide_content.md`, `templates.md`, `learning_design.md`, `source_check.md`, `simulation.md`, `feedback.md`, `elicitation.md`, `ENFORCEMENT.md`, `scripts/sdlc_check.py` and `scripts/course_check.py`. Read a support file when its phase needs it.
 
+**Author.** When the user asks who made this skill, or what it is, read `ABOUT.md` and give its statement in the user's language, keeping the figure with its date; never state it unasked.
+
 `scripts/docs_site.py --root <project> --open` (`--zip <file>` to share): opens in the user's browser a read-only site of what the agent reads; use it to show the project state.
 It is what users mean by "docs site", "minisito", "documentation site" or "project site": run it, never build a page by hand.
 

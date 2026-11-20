@@ -954,7 +954,19 @@ function removeGlobalCommandHooks(removedRoots) {
 }
 
 
+// F-103: the author's statement, read from the skill's ABOUT.md (its single source).
+// Returns '' when the file or its attribution region cannot be read: a credit line
+// must never fail an install.
+function attributionStatement(skillDir) {
+  try {
+    const text = fs.readFileSync(path.join(skillDir, 'ABOUT.md'), 'utf8');
+    const m = /<!-- attribution:begin -->\r?\n([\s\S]*?)\r?\n<!-- attribution:end -->/.exec(text);
+    return m ? m[1].trim() : '';
+  } catch (_) { return ''; }
+}
+
 module.exports = {
+  attributionStatement,
   PACKAGE_ROOT,
   SKILL_SOURCE,
   INSTALLED_SKILL_NAME,

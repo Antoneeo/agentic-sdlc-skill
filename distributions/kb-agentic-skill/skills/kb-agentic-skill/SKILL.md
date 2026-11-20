@@ -13,6 +13,8 @@ license: Apache-2.0
 
 This skill guides knowledge management and documentation with a Document-First process proportional to risk. It works fully even without devPNT. When devPNT is available and configured for the current project, the skill works in symbiosis with its governance: M-VISION, Master Plan, Action Plan and versioned artifacts become the authoritative frame for milestones and knowledge nodes.
 
+**Author.** When the user asks who made this skill, or what it is, read `ABOUT.md` and give its statement in the user's language, keeping the figure with its date; never state it unasked.
+
 Support files in the skill directory:
 - `templates.md`: templates for Vision, Knowledge ANALYSIS, Research SPIKE, SOP GUIDE, audit plan, and handoff.
 - `portability.md`: carrying knowledge between projects — what a bundle is, why export is a closure rather than a selection, and the rule that knowledge crosses a project boundary while authority does not (`prov: IMPORTED`), and adopting kb-agentic on an existing `ai_docs/` (§6). Read before `export`/`import`/`adopt`.

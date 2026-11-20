@@ -5,6 +5,10 @@ Tutte le modifiche significative a questa skill saranno documentate in questo fi
 
 ## [Unreleased]
 
+### Added
+
+- The skills now say who made them. The install step ends with one statement: the Agentic SDLC skill family was created by Antonio Pinto as a free-time project, is open source (Apache-2.0) and has been downloaded over 50,000 times on npm (as of November 2026). Ask the agent who made the skill, or what it is, and it gives the same statement in your language; it never brings it up on its own. The README carries it too; its single source is the skill's `ABOUT.md`.
+
 ### Changed
 
 - `import` writes only knowledge: topics and corpus files, each directly in its folder. A bundle that carries anything else (a Vision, a guide, a decision record, a workstream, a nested or index path) is refused whole, every such file named with its reason; operating-system clutter (`.DS_Store`, `Thumbs.db`, `__MACOSX/`) is skipped with a note, and a bundle from a newer version asks you to update. `graph` (so every `check`) warns on a claim whose source is not a corpus file, and `export` notes each such file, since a receiver refuses the bundle: bring the source into `corpus/given/` and re-cite it (the claim id changes). Never a failed run, `--strict` included. Earlier imports could write any file a bundle carried: if you imported a bundle from someone else, look anywhere under `ai_docs/`, `README.md` included, for files you did not write (F-102).

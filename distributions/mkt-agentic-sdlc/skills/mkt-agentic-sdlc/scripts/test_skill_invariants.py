@@ -102,6 +102,48 @@ class SharedProfileInvariants(unittest.TestCase):
                       "the profile and SKILL.md disagree about which skill this is")
 
 
+ATTRIBUTION_RE = re.compile(r"<!-- attribution:begin -->\n(.*?)\n<!-- attribution:end -->", re.S)
+
+
+def attribution(text):
+    """The statement between the attribution bounds, whitespace-normalized, or None."""
+    m = ATTRIBUTION_RE.search(text.replace("\r\n", "\n"))
+    return " ".join(m.group(1).split()) if m else None
+
+
+class AuthorAttribution(unittest.TestCase):
+    """F-103: the family credits its author from one source, ABOUT.md (shared).
+
+    The agent states it only when asked (the SKILL.md line), the install step prints it
+    (postinstall.js, tested in test_clients.js) and the package README carries it; every
+    copy is checked against the source here, so a reword cannot leave one behind."""
+
+    def test_the_source_carries_the_statement(self):
+        statement = attribution(read("ABOUT.md"))
+        self.assertIsNotNone(statement, "ABOUT.md has no attribution:begin/end region")
+        for fact in ("created by Antonio Pinto", "free-time project", "open source",
+                     "Apache-2.0", "downloaded over 50,000 times on npm (as of November 2026)"):
+            self.assertIn(fact, statement, f"the attribution statement lost: {fact}")
+
+    def test_skill_md_sends_the_agent_to_the_source_only_when_asked(self):
+        line = [ln for ln in read("SKILL.md").splitlines() if ln.startswith("**Author.**")]
+        self.assertEqual(len(line), 1, "SKILL.md must carry exactly one **Author.** line")
+        for part in ("`ABOUT.md`", "who made", "user's language", "date", "never"):
+            self.assertIn(part, line[0], f"the **Author.** line lost: {part}")
+
+    def test_the_package_readme_and_files_carry_it(self):
+        import json
+        pkg = SKILL_DIR.parents[1] / "package.json"
+        if not pkg.is_file():
+            self.skipTest("no package.json beside this skill (installed copy)")
+        self.assertEqual(attribution(sc.read_text(pkg.parent / "README.md")),
+                         attribution(read("ABOUT.md")),
+                         "the README attribution differs from ABOUT.md (copy it from there)")
+        listed = set(json.loads(sc.read_text(pkg)).get("files", []))
+        self.assertIn("skills/%s/ABOUT.md" % SKILL_DIR.name, listed,
+                      "ABOUT.md is not in package.json `files`: the package would not ship it")
+
+
 class ShippedLicense(unittest.TestCase):
     """F-055: the package says Apache-2.0 and carries the terms that say it.
 

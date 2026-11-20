@@ -77,3 +77,20 @@ test('a symlinked ownership marker cannot redirect install or uninstall', (t) =>
       JSON.stringify({ skill: 'course-creator', files: {} }));
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 });
+
+test('F-103: the install step shows who made the skill, read from ABOUT.md', () => {
+  const statement = lib.attributionStatement(lib.SKILL_SOURCE);
+  assert.match(statement, /created by Antonio Pinto/);
+  assert.equal(lib.attributionStatement(path.join(os.tmpdir(), 'f103-no-such-skill')), '');
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'course-f103-'));
+  const home = path.join(temp, 'home');
+  fs.mkdirSync(home);
+  const env = { ...process.env, HOME: home, USERPROFILE: home,
+    CLAUDE_CONFIG_DIR: path.join(home, '.claude'), AGENTIC_SDLC_KB_ROOT: path.join(home, 'kbroot') };
+  for (const k of ['GEMINI_HOME', 'CODEX_HOME', 'ANTIGRAVITY_HOME']) delete env[k];
+  try {
+    const out = execFileSync(process.execPath, [path.join(__dirname, 'postinstall.js')],
+      { env, encoding: 'utf8' });
+    assert.ok(out.includes(statement), 'the install output carries the ABOUT.md statement');
+  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+});

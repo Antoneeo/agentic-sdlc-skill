@@ -1,5 +1,9 @@
 # Agentic SDLC Skill for Claude Code, Gemini CLI, Google Antigravity & Codex
 
+<!-- attribution:begin -->
+The Agentic SDLC skill family (agentic-sdlc, kb-agentic, mkt-agentic-sdlc, course-creator) was created by Antonio Pinto as a free-time project. It is open source (Apache-2.0) and has been downloaded over 50,000 times on npm (as of November 2026).
+<!-- attribution:end -->
+
 `agentic-sdlc` is a Documentation-First SDLC protocol for AI coding agents. It supports Claude Code, Codex, Gemini CLI, Google Antigravity 2.0, Cursor/Windsurf-style project instructions, and optional devPNT governance.
 
 <!-- whats-new:begin -->
