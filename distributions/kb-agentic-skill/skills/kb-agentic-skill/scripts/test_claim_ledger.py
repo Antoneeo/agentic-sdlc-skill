@@ -2527,6 +2527,38 @@ class TL_F101_ModuleExport(unittest.TestCase):
             self.assertNotIn("guide", text.lower())
             self.assertEqual(text.splitlines()[1].strip(), "topics: 1, artifacts: 2")
 
+    def test_a_guides_only_module_exports_without_topics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, docs = _module_tree(tmp)
+            for p in (docs / "topics").glob("*.md"):
+                p.unlink()
+            out = Path(tmp) / "b"
+            rc, text = _export(root, out)
+            self.assertEqual(rc, 0, text)
+            self.assertEqual(_manifest(out).get("kb_bundle"), "2")
+            self.assertIn("topics: 0", text)
+            self.assertTrue((out / "reference" / "GUIDE_doc.md").is_file())
+            docs_b = _empty(tmp)
+            rc, text = _cli(["import", str(out), "--root", str(docs_b.parent)])
+            self.assertEqual(rc, 0, text)
+            self.assertTrue((docs_b / "reference" / ".imported" / "GUIDE_doc.md").is_file())
+
+    def test_no_topics_and_nothing_carried_still_refuses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, docs = _module_tree(tmp)
+            for p in (docs / "topics").glob("*.md"):
+                p.unlink()
+            rc, text = _export(root, Path(tmp) / "b", "--no-guides")
+            self.assertEqual(rc, 2, text)
+            self.assertIn("no topics to export", text)
+            for g in list((docs / "reference").glob("GUIDE_*.md")):
+                if g.name != "GUIDE_mine.md":
+                    g.unlink()
+            rc, text = _export(root, Path(tmp) / "c")
+            self.assertEqual(rc, 2, text)
+            self.assertIn("no topics to export", text)
+            self.assertFalse((Path(tmp) / "c").exists())
+
     def test_p4_closure_is_unchanged_by_guides(self):
         with tempfile.TemporaryDirectory() as tmp:
             _root, docs = _module_tree(tmp)

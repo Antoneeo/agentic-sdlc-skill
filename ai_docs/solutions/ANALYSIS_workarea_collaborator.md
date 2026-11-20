@@ -222,7 +222,9 @@ Trace: UC1, UC2, UC7 → Solo developer; UC3 → Practitioner; UC4–UC6 → Tea
   is named as not carried. A bundle carrying at least one
   guide declares the next bundle version, so an importer that cannot set guides aside
   refuses it instead of putting them in force; an option exports without guides, in today's
-  version, for receivers not yet updated. Before exporting, the agent names to the person
+  version, for receivers not yet updated. A module may carry guides alone: with no topic
+  to export, `export` proceeds when at least one guide is carried (version 2, no topics)
+  and refuses as before when none is, `--no-guides` included. Before exporting, the agent names to the person
   the guides that would travel (every guide in the project's router not marked personal) and
   asks whether any is personal and whether the receivers run this version or later; it
   records the answer for every guide asked about with `sdlc_check.py record`
@@ -710,3 +712,5 @@ without docs root writes the one-line `.agentic-sdlc-agent-home`, read there by 
 **2026-11-20 — owner R17–R20.** The owner framed the folder as the boundary of a personal agent's memory (R18) and confirmed experience, knowledge and method already exist as guides, graph and skill (R19): no new capability, no Vision amendment. The term became **agent home** (R20): keys `agent_home:`, command `agent-home`, marker `.agentic-sdlc-agent-home`, `placement: agent-home`, `memory.md` §Agent home, which now explains the framing and where a guide goes. File names keep the old word. Next: owner's design approval.
 
 **2026-11-20 — Increment A; FS4 clarified.** Increment A implemented (`757ca7e8`). Smoke test: `unit-move` kept `F-001` while `projA`'s workstream `F-001 Login` (no ANALYSIS) used it; FS4 now says an id is used by an ANALYSIS `id:` or a workstream `workstream:`, in the working tree or on a fetched ref, and the fixture case re-mints `F-002`.
+
+**2026-11-20 — Increment B; FS7 clarified.** Increment B implemented (`d2b714da`). Hand test: `export` from `projA` (guides, no topics) refused "no topics to export"; FS7 now lets a module carry guides alone, and a project with neither topics nor a carried guide is refused as before.

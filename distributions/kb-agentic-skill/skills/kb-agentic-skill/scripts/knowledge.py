@@ -3450,7 +3450,9 @@ def kb_cmd_export(args):
     root, docs = _kb_root(args)
     slugs = ([s.strip() for s in args.topics.split(",") if s.strip()]
              if args.topics else sorted(kb_collect_topics(docs)))
-    if not slugs:
+    # F-101: a module may carry guides alone (R6, R11); with no topics and no
+    # guide to carry, export still refuses as before.
+    if not slugs and (getattr(args, "no_guides", False) or not kb_guide_selection(docs)[0]):
         print("[ERROR] no topics to export")
         return 2
     selected, artifacts, added, errors = kb_export_closure(docs, slugs)
