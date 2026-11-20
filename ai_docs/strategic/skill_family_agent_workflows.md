@@ -423,7 +423,10 @@ un'altra strada, e il validator del progetto di destinazione la rifiuterebbe.
 L'export tira dentro anche la controparte di ogni set `CONTESTED` (la simmetria è
 imposta, mezzo set è un albero che non passa i suoi controlli) e **lo dichiara**.
 `import` è **additivo**: non sovrascrive mai un nodo, non cancella mai nulla, e
-calcola tutto prima di scrivere un byte. Le claim già presenti si riconoscono
+calcola tutto prima di scrivere un byte. Scrive **solo conoscenza**: topic e file del
+corpus, piatti; un bundle che porta altro (una Vision, una guida, un HANDOFF) è rifiutato
+per intero, file per file con il motivo, e `graph`/`export` segnalano già alla fonte la
+claim che cita un file fuori dal corpus (F-102). Le claim già presenti si riconoscono
 **per id**, non confrontando testi, perché `kb_claim_id` esclude il testo: stesso
 artefatto content-addressed allo stesso span = stesso id in qualunque progetto.
 La conoscenza attraversa il confine di progetto, **l'autorità no**: `import` fa
