@@ -82,6 +82,21 @@ def tree_bytes(root):
             for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def make_dir_link(link, target):
+    """A directory link (symlink, or a junction on Windows); False when this
+    machine can make neither."""
+    try:
+        os.symlink(target, link, target_is_directory=True)
+        return True
+    except (OSError, NotImplementedError):
+        pass
+    if os.name == "nt":
+        r = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                           capture_output=True)
+        return r.returncode == 0 and Path(link).exists()
+    return False
+
+
 def ask_lines(out):
     return [line for line in out.splitlines() if "agent-home yes" in line]
 
@@ -305,11 +320,7 @@ class OrientationFromAnAgentHome(AgentHomeCase):
         outside = self.tmp / "outside"
         (outside / "ai_docs").mkdir(parents=True)
         (outside / "ai_docs" / "README.md").write_text("# O\n", encoding="utf-8")
-        linked = True
-        try:
-            os.symlink(outside, self.home / "projL", target_is_directory=True)
-        except (OSError, NotImplementedError):
-            linked = False
+        linked = make_dir_link(self.home / "projL", outside)
         self.declare()
         names = [n for n, _ in sdlc_core.agent_home_projects(self.home)]
         self.assertEqual(names, ["projA", "projB", "projC"])
@@ -341,10 +352,12 @@ class UnitLivesWhereItsWorkLives(AgentHomeCase):
         self.declare()
         path = self.home / "ai_docs" / "solutions" / self.ANALYSIS
         before = path.read_bytes()
+        nl = b"\r\n" if b"\r\n" in before else b"\n"   # a CRLF checkout included (W3)
         rc, out = self.cmd("record", "solutions/" + self.ANALYSIS, "placement=agent-home")
         self.assertEqual(rc, 0, out)
         self.assertEqual(path.read_bytes(),
-                         before.replace(b"end_date:\n", b"end_date:\nplacement: agent-home\n"))
+                         before.replace(b"end_date:" + nl,
+                                        b"end_date:" + nl + b"placement: agent-home" + nl))
         self.assertEqual(self.placement_warnings(self.cmd("check")[1]), [])
 
     def test_record_refuses_other_keys_values_and_files(self):
@@ -476,6 +489,40 @@ class UnitLivesWhereItsWorkLives(AgentHomeCase):
                 self.assertEqual(rc, 2, out)
                 self.assertEqual(tree_bytes(self.home), before)
 
+    def test_b1_harness_folders_are_matched_as_whole_names(self):
+        sol = self.home / "ai_docs" / "solutions"
+        for name in ("harness_projA", "harness_projA_payments"):
+            (sol / name).mkdir()
+            (sol / name / "probe.sh").write_text("echo %s\n" % name, encoding="utf-8")
+        a = sol / self.ANALYSIS
+        a.write_text(a.read_text(encoding="utf-8") +
+                     "\nProbes: `harness_projA_payments/probe.sh`.\n", encoding="utf-8")
+        (self.home / "ai_docs" / "audit" / "HANDOFF_projA.md").write_text(
+            "---\nworkstream: F-009 other\nstatus: IN_PROGRESS\ndetails: x\n---\n",
+            encoding="utf-8")
+        self.declare()
+        rc, out = self.cmd("unit-move", self.ANALYSIS, "projA")
+        self.assertEqual(rc, 0, out)
+        self.assertTrue((self.home / "projA" / "ai_docs" / "solutions" /
+                         "harness_projA_payments" / "probe.sh").is_file())
+        self.assertTrue((sol / "harness_projA" / "probe.sh").is_file(), out)
+        self.assertTrue((self.home / "ai_docs" / "audit" / "HANDOFF_projA.md").is_file(), out)
+
+    def test_w2_a_linked_destination_refuses_the_whole_move(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        audit = self.home / "projA" / "ai_docs" / "audit"
+        shutil.rmtree(audit)
+        if not make_dir_link(audit, outside):
+            self.skipTest("this machine can make neither a directory symlink nor a junction")
+        self.declare()
+        before = tree_bytes(self.home / "ai_docs")
+        rc, out = self.cmd("unit-move", self.ANALYSIS, "projA")
+        self.assertEqual(rc, 2, out)
+        self.assertEqual(tree_bytes(self.home / "ai_docs"), before)
+        self.assertEqual(list(outside.iterdir()), [])
+        self.assertFalse((self.home / "projA" / "ai_docs" / "solutions" / self.ANALYSIS).exists())
+
     def test_unit_move_refused_outside_a_declared_agent_home(self):
         before = tree_bytes(self.home)
         rc, out = self.cmd("unit-move", self.ANALYSIS, "projB")
@@ -512,6 +559,16 @@ class OrientationInsideAProject(AgentHomeCase):
         self.assertIn("GUIDE_home_only.md", router)
         self.assertLess(router.index(rows[0]), router.index("GUIDE_home_only.md"))
         self.assertEqual(tree_bytes(self.proj), files)
+
+    def test_w1_project_without_a_router_still_lists_the_agent_home_guides(self):
+        proj = self.home / "projB"           # README only: no reference/INDEX.md
+        self.declare()
+        rc, out = self.cmd("orient", root=proj)
+        self.assertEqual(rc, 0)
+        router = self.router(out)
+        self.assertIn("GUIDE_personal_style.md", router)
+        self.assertIn("GUIDE_home_only.md", router)
+        self.assertNotIn("overridden", router)
 
     def test_p3_no_declared_home_no_change(self):
         before = self.cmd("orient", root=self.proj)[1]
@@ -564,6 +621,25 @@ class SetAsideGuides(AgentHomeCase):
         for p in self.proj.rglob("*"):
             if p.is_file() and ".imported" not in p.parts:
                 self.assertNotIn(self.MARK.encode(), p.read_bytes(), p)
+
+    def test_w5_the_verdict_hook_never_names_or_requires_a_set_aside_guide(self):
+        import json
+        transcript = self.tmp / "t.jsonl"
+        target = str(self.proj / "src" / "app.py")
+
+        def verdict(text):
+            transcript.write_text(json.dumps({"type": "assistant", "message": {
+                "role": "assistant", "content": [{"type": "text", "text": text}]}}) + "\n",
+                encoding="utf-8")
+            payload = {"tool_name": "Edit", "transcript_path": str(transcript),
+                       "tool_input": {"file_path": target}}
+            with patch.dict(os.environ, _env(self.tmp)):
+                return sdlc_core.verdict_reason(payload, root=self.proj, docs_name="ai_docs")
+        # projA's own guide is in force; the set-aside one is named, never read
+        self.assertIsNone(verdict("Level: L2 · router: `GUIDE_mark.md` -> read"))
+        # a project whose only guide is set aside has no guides for the hook
+        (self.proj / "ai_docs" / "reference" / "GUIDE_personal_style.md").unlink()
+        self.assertIsNone(verdict("I will just edit it."))
 
     def test_p3_nothing_set_aside_nothing_printed(self):
         shutil.rmtree(self.proj / "ai_docs" / "reference" / ".imported")
@@ -719,6 +795,45 @@ class Preserved(unittest.TestCase):
         expected = baseline.split(marker, 1)[1].split("\n===== ", 1)[0]
         actual = g.run_corpus().split("===== orient (rc=0) =====\n", 1)[1].split("\n===== ", 1)[0]
         self.assertEqual(actual, expected)
+
+    def test_ac8_an_agent_global_kb_changes_nothing(self):
+        if not GOLDEN_BASELINE.is_file():
+            self.skipTest("this distribution carries no golden corpus")
+        import test_golden_regression as g
+        with tempfile.TemporaryDirectory() as tmp:
+            kb = Path(tmp).resolve() / "agentic-sdlc"
+            ref = kb / "ai_docs" / "reference"
+            ref.mkdir(parents=True)
+            (kb / "ai_docs" / "README.md").write_text("# KB\n", encoding="utf-8")
+            (ref / "GUIDE_global_only.md").write_text(
+                "---\ndescription: d.\nstatus: CURRENT\nsource_kind: document\n---\n# G\n",
+                encoding="utf-8")
+            (kb / "ai_docs" / "topics").mkdir()
+            (kb / "ai_docs" / "topics" / "t.md").write_text(
+                "---\ntopic: t\ndescription: d\nparents: []\nstatus: CURRENT\n---\n",
+                encoding="utf-8")
+            with patch.dict(os.environ, {"AGENTIC_SDLC_KB_ROOT": str(kb)}):
+                actual = g.run_corpus()
+            baseline = GOLDEN_BASELINE.read_text(encoding="utf-8")
+            labels = [l for l in ("orient (rc=0)", "check (rc=")
+                      if "===== " + l in baseline]
+            self.assertTrue(labels or "===== " in baseline, "golden corpus unreadable")
+            for label in labels:
+                pick = lambda t: t.split("===== " + label, 1)[1].split("\n===== ", 1)[0]
+                self.assertEqual(pick(actual), pick(baseline), label)
+            # the KB itself: no agent home question, no new finding
+            for argv in (("orient",), ("check",)):
+                out = run(tmp, *argv, "--root", str(kb))[1]
+                self.assertNotIn("agent-home", out, argv)
+                self.assertNotIn("agent home", out, argv)
+            # export: the same lines as without guides, plus FS7's guide lines
+            rc, with_g = run(tmp, "export", "--root", str(kb), "--out", str(Path(tmp) / "b1"))
+            (ref / "GUIDE_global_only.md").unlink()
+            rc2, without = run(tmp, "export", "--root", str(kb), "--out", str(Path(tmp) / "b2"))
+            self.assertEqual((rc, rc2), (0, 0), with_g + without)
+            strip = lambda t: [l.replace("b1", "B").replace("b2", "B") for l in t.splitlines()
+                               if "guide" not in l.lower()]
+            self.assertEqual(strip(with_g), strip(without))
 
     def test_p7_foreign_note_bytes(self):
         for nl in (b"\n", b"\r\n"):

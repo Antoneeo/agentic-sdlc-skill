@@ -2568,6 +2568,27 @@ class TL_F101_ModuleExport(unittest.TestCase):
                                              "corpus/given/m-ab12cd34.txt.meta.md"])
 
 
+class TL_F101_TimeCycleSkipsSetAside(unittest.TestCase):
+    """W4 (P6): the time cycle reads no dot-folder -- a set-aside guide citing a
+    superseded id is not a living document of this project."""
+
+    def test_a_set_aside_guide_is_not_cited(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _root, docs, a, _b, _rid = _ruling_tree(tmp)
+            aside = docs / "reference" / ".imported"
+            aside.mkdir(parents=True)
+            (aside / "GUIDE_x.md").write_text(
+                "---\ndescription: d\nstatus: CURRENT\n---\nrests on %s\n" % a,
+                encoding="utf-8")
+            cycle = kc.kb_time_cycle(docs)
+            self.assertEqual([c for c in cycle["cited"] if ".imported" in c[0]], [])
+            (docs / "reference" / "GUIDE_x.md").write_text(
+                "---\ndescription: d\nstatus: CURRENT\n---\nrests on %s\n" % a,
+                encoding="utf-8")
+            cycle = kc.kb_time_cycle(docs)
+            self.assertTrue(any(c[0] == "reference/GUIDE_x.md" for c in cycle["cited"]), cycle)
+
+
 class TL_F101_ModuleImport(unittest.TestCase):
 
     def setUp(self):
@@ -2727,6 +2748,42 @@ class TL_F101_ModuleImport(unittest.TestCase):
         self.assertEqual(writes, [])
         self.assertTrue(any("reference/sub/GUIDE_x.md" in e for e in errors), errors)
         self.assertTrue(any("reference/.imported/GUIDE_y.md" in e for e in errors), errors)
+
+    def _link(self, link, target):
+        import subprocess
+        try:
+            os.symlink(target, link, target_is_directory=True)
+            return True
+        except (OSError, NotImplementedError):
+            pass
+        if os.name == "nt":
+            r = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                               capture_output=True)
+            return r.returncode == 0 and Path(link).exists()
+        return False
+
+    def test_w2_a_linked_set_aside_folder_refuses_the_whole_import(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        (self.docs / "reference").mkdir(parents=True)
+        if not self._link(self.docs / "reference" / ".imported", outside):
+            self.skipTest("this machine can make neither a directory symlink nor a junction")
+        rc, text = self.imp()
+        self.assertEqual(rc, 1, text)
+        self.assertEqual(list(outside.iterdir()), [])
+        self.assertFalse((self.docs / "topics" / "t.md").exists(), "nothing may be written")
+
+    def test_w2_promote_through_a_linked_target_is_refused(self):
+        self.imp()
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        if not self._link(self.docs / "reference" / ".sources", outside):
+            self.skipTest("this machine can make neither a directory symlink nor a junction")
+        rc, text = _imported(self.docs, "promote", "GUIDE_doc.md")
+        self.assertEqual(rc, 2, text)
+        self.assertEqual(list(outside.iterdir()), [])
+        self.assertTrue((self.docs / "reference" / ".imported" / "GUIDE_doc.md").is_file())
+        self.assertFalse((self.docs / "reference" / "GUIDE_doc.md").exists())
 
     def test_imported_is_named_in_help(self):
         _rc, text = _cli(["--help"])

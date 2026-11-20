@@ -542,6 +542,29 @@ def _memory_safe(docs, path):
         return False
 
 
+def confined_no_links(base, path):
+    """True when `path` (built as base/<rel>) resolves inside `base` and nothing on
+    the way below `base` -- `path` itself or a folder above it -- is a link or a
+    junction (F-101 T4: every destination a write or a move reaches). A path not
+    yet created is judged by the part that exists. `base` itself is not judged."""
+    try:
+        base, path = Path(base), Path(path)
+        path.resolve().relative_to(base.resolve())
+        for p in (path, *path.parents):
+            if p == base:
+                return True
+            if p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction()):
+                return False
+        return False
+    except (OSError, ValueError, RuntimeError):
+        return False
+
+
+def names_token(text, name):
+    """True when `text` names `name` as a whole token, not inside a longer name."""
+    return bool(re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", text or ""))
+
+
 def read_text(path):
     # utf-8-sig: strips a leading BOM (files authored on Windows) so the
     # frontmatter '---' on line 0 stays recognizable; reads plain utf-8 otherwise.
@@ -5106,17 +5129,20 @@ def cmd_unit_move(root, analysis, project):
     naming = set(requests_naming(root, aname))
     if req.is_dir():
         moves += [("audit/requests/" + r.name, r) for r in sorted(req.glob("REQUEST_*.md"))
-                  if r in naming or r.name in a_text]
+                  if r in naming or names_token(a_text, r.name)]
     moves += [("audit/" + h.name, h) for h, hm in list_workstreams(root)
-              if aname in str(hm.get("details") or "") or h.name in a_text]
+              if names_token(str(hm.get("details") or ""), aname) or names_token(a_text, h.name)]
     sol = hdocs / "solutions"
     moves += [("solutions/" + pl.name, pl) for pl in sorted(sol.glob("PLAN_*.md"))
-              if aname in read_text(pl) or pl.name in a_text]
+              if names_token(read_text(pl), aname) or names_token(a_text, pl.name)]
     moves += [("solutions/" + hd.name, hd) for hd in sorted(sol.glob("harness_*"))
-              if hd.is_dir() and hd.name in a_text]
+              if hd.is_dir() and names_token(a_text, hd.name)]
     for rel, src in moves:
         if not _memory_safe(hdocs, src):
             return refuse(f"{hname}/{rel} is a link")
+        if confine_under(pdocs, rel) is None or not confined_no_links(pdocs, pdocs / rel):
+            return refuse(f"{project}/{pname}/{rel} reaches outside the project's docs root "
+                          "(a link or junction on the way)")
         if (pdocs / rel).exists():
             return refuse(f"{project}/{pname}/{rel} already exists")
 
@@ -5291,7 +5317,9 @@ def cmd_orient(args):
         blocks = []
         if router_rel in docs or home_guides:
             blocks.append(("## Guide router (reference/INDEX.md) -- read a matching guide whole, every line, before acting",
-                           fitted(router_rel, lambda t: _orient_router_lines(t) + home_guides),
+                           lambda room: orient_fit(
+                               (_orient_router_lines(docs[router_rel].strip())
+                                if router_rel in docs else []) + home_guides, room, router_rel),
                            ORIENT_ROUTER_CHARS))
         if handoff_rel in docs:
             blocks.append(("## Workstream registry (audit/handoff.md)",

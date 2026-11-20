@@ -1709,6 +1709,8 @@ def kb_time_cycle(docs):
         rel = p.relative_to(docs).as_posix()
         if rel.startswith("corpus/given/"):
             continue
+        if any(part.startswith(".") for part in rel.split("/")[:-1]):
+            continue  # F-101 P6: a dot-folder (reference/.imported/) is no living document
         try:
             text = sdlc_core.read_text(p)
         except Exception:
@@ -2470,6 +2472,13 @@ def kb_import_plan(bundle, docs, report=None):
         return [], skipped, [], errors
     aside, guide_report = kb_set_aside_plan(
         docs, guide_files, snapshot_files, str(meta.get("source_project", "")).strip())
+    escaping = [rel for rel, _data, dst in aside
+                if sdlc_core.confine_under(docs, rel) is None
+                or not sdlc_core.confined_no_links(docs, dst)]
+    if escaping:
+        return [], skipped, [], ["set-aside destination %r reaches outside the docs root "
+                                 "(a link or junction on the way) -- refusing the whole "
+                                 "import, not just this file" % rel for rel in escaping]
     writes += aside
     if report is not None:
         report.update(guide_report)
@@ -2626,6 +2635,9 @@ def kb_cmd_imported(root, docs, action, name):
     if action == "undiscard":
         if name not in {n for n, _p in kb_discarded(docs)}:
             return refuse("%r is not in %s/%s" % (name, KB_SET_ASIDE, KB_DISCARDED))
+        if not sdlc_core.confined_no_links(docs, record):
+            return refuse("%s/%s reaches outside the docs root (a link or junction on "
+                          "the way)" % (KB_SET_ASIDE, KB_DISCARDED))
         bom, text = sdlc_core.bom_text(record.read_bytes())
         nl = "\r\n" if "\r\n" in text else "\n"
         kept = [ln for ln in text.split(nl)
@@ -2640,13 +2652,24 @@ def kb_cmd_imported(root, docs, action, name):
         return refuse("%r is not a set-aside guide (set aside: %s)"
                       % (name, ", ".join(listing) or "none"))
     src = aside / name
+    if not sdlc_core.confined_no_links(docs, src):
+        return refuse("%s/%s reaches outside the docs root (a link or junction on the way)"
+                      % (KB_SET_ASIDE, name))
     meta = sdlc_core.load_frontmatter(sdlc_core.read_text(src).splitlines()) or {}
     snap = _kb_snapshot_of(meta)
     snap_src = aside / ".sources" / snap if snap else None
     if snap_src is not None and not (snap_src.is_file() and not snap_src.is_symlink()):
         snap_src = None
+    if snap_src is not None and not sdlc_core.confined_no_links(docs, snap_src):
+        return refuse("%s/.sources/%s reaches outside the docs root (a link or junction on "
+                      "the way)" % (KB_SET_ASIDE, snap))
     if action == "promote":
         dst = docs / "reference" / name
+        targets = [dst] + ([docs / "reference" / ".sources" / snap] if snap_src else [])
+        for target in targets:
+            if not sdlc_core.confined_no_links(docs, target):
+                return refuse("%s reaches outside the docs root (a link or junction on "
+                              "the way)" % target.relative_to(docs).as_posix())
         if dst.exists():
             return refuse("%s is already in force in reference/: it is never overwritten"
                           % name)
@@ -2669,6 +2692,9 @@ def kb_cmd_imported(root, docs, action, name):
               (name, " (snapshot in reference/.sources/%s)" % snap if sdst is not None else ""))
         return 0
     origin = kb_unquote(meta.get("imported_from")) or "unknown"
+    if not sdlc_core.confined_no_links(docs, record):
+        return refuse("%s/%s reaches outside the docs root (a link or junction on the way)"
+                      % (KB_SET_ASIDE, KB_DISCARDED))
     src.unlink()
     if snap_src is not None:
         snap_src.unlink()
