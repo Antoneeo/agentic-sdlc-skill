@@ -381,6 +381,7 @@ class UnitLivesWhereItsWorkLives(AgentHomeCase):
     def test_unit_move_moves_rewrites_and_commits_nothing(self):
         git = shutil.which("git")
         proj = self.home / "projA"
+        (proj / "ai_docs" / "audit" / "HANDOFF_login.md").unlink()   # F-001 free: kept
         if git:
             for args in (["init", "-q"], ["add", "-A"],
                          ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "base"]):
@@ -411,6 +412,38 @@ class UnitLivesWhereItsWorkLives(AgentHomeCase):
             self.assertEqual(subprocess.run([git, "rev-parse", "HEAD"], cwd=proj,
                                             capture_output=True, text=True).stdout, head)
             self.assertIn("branch", out)
+
+    def test_unit_move_remints_an_id_a_workstream_uses(self):
+        # the fixture as committed: projA's HANDOFF_login.md declares `F-001 Login`
+        self.declare()
+        rc, out = self.cmd("unit-move", self.ANALYSIS, "projA")
+        self.assertEqual(rc, 0, out)
+        pd = self.home / "projA" / "ai_docs"
+        self.assertIn("id: F-002", (pd / "solutions" / self.ANALYSIS).read_text(encoding="utf-8"))
+        self.assertIn("workstream: F-002 projA payments",
+                      (pd / "audit" / "HANDOFF_projA_payments.md").read_text(encoding="utf-8"))
+        self.assertIn("re-minted", out)
+
+    def test_unit_move_remints_an_id_used_on_another_ref(self):
+        git = shutil.which("git")
+        if not git:
+            self.skipTest("git not available")
+        proj = self.home / "projA"
+        (proj / "ai_docs" / "audit" / "HANDOFF_login.md").unlink()
+        sol = proj / "ai_docs" / "solutions"
+        sol.mkdir(parents=True)
+        base = ["-c", "user.email=t@t", "-c", "user.name=t"]
+        for args in (["init", "-q"], ["add", "-A"], [*base, "commit", "-qm", "base"],
+                     ["checkout", "-qb", "other"]):
+            subprocess.run([git, *args], cwd=proj, check=True, capture_output=True)
+        (proj / "ai_docs" / "audit" / "HANDOFF_x.md").write_text(
+            "---\nworkstream: F-001 X\nstatus: IN_PROGRESS\n---\n", encoding="utf-8")
+        for args in (["add", "-A"], [*base, "commit", "-qm", "x"], ["checkout", "-q", "-"]):
+            subprocess.run([git, *args], cwd=proj, check=True, capture_output=True)
+        self.declare()
+        rc, out = self.cmd("unit-move", self.ANALYSIS, "projA")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("id: F-002", (sol / self.ANALYSIS).read_text(encoding="utf-8"))
 
     def test_unit_move_remints_a_taken_id(self):
         sol = self.home / "projA" / "ai_docs" / "solutions"

@@ -187,8 +187,9 @@ Trace: UC1, UC2, UC7 → Solo developer; UC3 → Practitioner; UC4–UC6 → Tea
   unit's files (the ANALYSIS; the request record, the HANDOFF workstream file, the plan file
   and harness folder that name it or are named by it) into the same subfolders of the
   project's docs root; rewrites the Impact paths from agent-home-relative to project-relative
-  (drops the leading `<project>/`); keeps the unit's id when no ANALYSIS in the project's
-  working tree uses it and `ids_on_other_refs` finds it on no fetched ref, otherwise takes
+  (drops the leading `<project>/`); keeps the unit's id when no ANALYSIS `id:` or workstream
+  `workstream:` in the project's working tree uses it and no fetched ref does either
+  (`ids_on_refs`), otherwise takes
   the next number free in both, in the same form (with the agent home's prefix when one is
   recorded), and rewrites the id in the moved files; leaves the agent home's REVIEW_LOG rows
   where they are and appends to the moved ANALYSIS's diary one line naming that log;
@@ -707,3 +708,5 @@ without docs root writes the one-line `.agentic-sdlc-agent-home`, read there by 
 `check` (FS1, AC1, flow 0, r58, T12, Test Strategy). Next: owner's design approval.
 
 **2026-11-20 — owner R17–R20.** The owner framed the folder as the boundary of a personal agent's memory (R18) and confirmed experience, knowledge and method already exist as guides, graph and skill (R19): no new capability, no Vision amendment. The term became **agent home** (R20): keys `agent_home:`, command `agent-home`, marker `.agentic-sdlc-agent-home`, `placement: agent-home`, `memory.md` §Agent home, which now explains the framing and where a guide goes. File names keep the old word. Next: owner's design approval.
+
+**2026-11-20 — Increment A; FS4 clarified.** Increment A implemented (`757ca7e8`). Smoke test: `unit-move` kept `F-001` while `projA`'s workstream `F-001 Login` (no ANALYSIS) used it; FS4 now says an id is used by an ANALYSIS `id:` or a workstream `workstream:`, in the working tree or on a fetched ref, and the fixture case re-mints `F-002`.

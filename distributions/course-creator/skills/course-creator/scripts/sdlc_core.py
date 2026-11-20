@@ -1645,14 +1645,21 @@ def ids_on_other_refs(root, max_refs=ID_SCAN_MAX_REFS):
                   for (fid, theirs), refs_ in found.items())
 
 
+def _leading_unit_id(value):
+    """The unit id a `workstream:` value opens with (`F-001 Login` -> F-001)."""
+    m = re.match(r"\s*([A-Z]-\d{3,})(?![\w-])", str(value or ""))
+    return m.group(1) if m else None
+
+
 def ids_on_refs(root, max_refs=ID_SCAN_MAX_REFS):
-    """{unit id} declared by an ANALYSIS or request record on any other ref
-    (heads, remotes, tags) of the repository holding `root`, as fresh as the
-    last fetch (F-101 unit-move: an id is kept only when no ref uses it). set()
+    """{unit id} used on any other ref (heads, remotes, tags) of the repository
+    holding `root`, as fresh as the last fetch: an ANALYSIS's or request
+    record's `id:`/`unit:`, or the id a workstream file's `workstream:` opens
+    with (F-101 unit-move: an id is kept only when no ref uses it). set()
     without git; None when the scan was skipped or failed."""
     if not git_available(root):
         return set()
-    per = _ref_unit_frontmatter(root, max_refs)
+    per = _ref_unit_frontmatter(root, max_refs, workstreams=True)
     if per is None:
         return None
     out = set()
@@ -1660,14 +1667,18 @@ def ids_on_refs(root, max_refs=ID_SCAN_MAX_REFS):
         m = UNIT_ID_RE.search(kv.get("id") or kv.get("unit") or "")
         if m:
             out.add(m.group(1))
+        wid = _leading_unit_id(kv.get("workstream"))
+        if wid:
+            out.add(wid)
     return out
 
 
-def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS):
+def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS, workstreams=False):
     """{(ref, path): {key: value}} -- the `id:`, `unit:` and `analysis:` lines of
     the frontmatter of every ANALYSIS and request record on the refs other than
-    HEAD's commit. One `git grep` per batch of refs, fixed arguments only (T8).
-    {} with no other ref; None above `max_refs` refs or when git fails."""
+    HEAD's commit; with `workstreams`, also the `workstream:` line of every
+    audit/HANDOFF_*.md. One `git grep` per batch of refs, fixed arguments only
+    (T8). {} with no other ref; None above `max_refs` refs or when git fails."""
     try:
         head = (_git_out(root, "rev-parse", "HEAD") or "").strip()
         listing = _git_out(root, "for-each-ref",
@@ -1701,8 +1712,10 @@ def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS):
         for i in range(0, len(refs), ID_SCAN_REFS_PER_CALL):   # command-line length
             r = subprocess.run(
                 ["git", "-c", "core.quotePath=false", "grep", "-z", "-n", "-I", "-E",
-                 r"^(id|unit|analysis):|^---\s*$", *refs[i:i + ID_SCAN_REFS_PER_CALL],
-                 "--", f"{docs}/solutions/ANALYSIS_*.md", f"{docs}/audit/requests/REQUEST_*.md"],
+                 (r"^(id|unit|analysis|workstream):|^---\s*$" if workstreams
+                  else r"^(id|unit|analysis):|^---\s*$"), *refs[i:i + ID_SCAN_REFS_PER_CALL],
+                 "--", f"{docs}/solutions/ANALYSIS_*.md", f"{docs}/audit/requests/REQUEST_*.md",
+                 *([f"{docs}/audit/HANDOFF_*.md"] if workstreams else [])],
                 cwd=str(root), capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=60)
             if r.returncode not in (0, 1):                     # 1 = no match
@@ -5024,6 +5037,8 @@ def cmd_unit_move(root, analysis, project):
     with _docs_dir_as(pname):
         used = {mm.group(1) for _p, pm, _t in list_analyses(where)
                 for mm in [UNIT_ID_RE.search(str(pm.get("id") or ""))] if mm}
+        used |= {w for _p, wm in list_workstreams(where)
+                 for w in [_leading_unit_id(wm.get("workstream"))] if w}
         on_refs = ids_on_refs(where)
     if on_refs is None:
         return refuse("the project's other refs could not be read (git failed or timed "
@@ -5035,7 +5050,8 @@ def cmd_unit_move(root, analysis, project):
         new = f"{m.group(1)}-{max(nums + [int(m.group(2))]) + 1:0{max(3, len(m.group(2)))}d}"
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    reminted = f"; id {old} was taken in this project, re-minted as {new}" if new != old else ""
+    reminted = (f"; id {old} was used in this project or on its refs, re-minted as {new}"
+                if new != old else "")
     diary = (f"- {today} — moved here from the agent home `{root.name}` by `unit-move`"
              f"{reminted}. Its review rows stay in the agent home's log, "
              f"`../{hname}/audit/reviews/REVIEW_LOG.md`.")
@@ -5060,7 +5076,7 @@ def cmd_unit_move(root, analysis, project):
             dst.write_bytes(data)
             src.unlink()
         print(f"[ok] moved {hname}/{rel} -> {project}/{pname}/{rel}")
-    print(f"[ok] unit id {new}" + (f" (re-minted: {old} is taken in {project})"
+    print(f"[ok] unit id {new}" + (f" (re-minted: {old} is used by an ANALYSIS or a workstream in {project} or on its refs)"
                                    if new != old else " kept (free in the project and on its refs)"))
     for where_, name_ in ((root, hname), (where, pname)):
         try:
