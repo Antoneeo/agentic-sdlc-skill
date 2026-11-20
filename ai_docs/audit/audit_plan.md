@@ -10,4 +10,4 @@ States: PENDING (to analyze) | ANALYZED (analyzed, with reference) | SKIPPED (wi
 | scripts/ | ANALYZED | ca55d1d82b00 |  |
 | distributions/ | ANALYZED | ca55d1d82b00 | same duty as the row above, per distribution: doctrine changed here means `strategic/skill_family_agent_workflows.md` and that distribution's `README.md` are stale until refreshed. `stale` fires on this row at the first doctrine edit — that is the prompt |
 | ai_docs/ | SKIPPED | - | the docs root is governance, not an analyzable area: `validate` checks it, and since 2026-10-19 `stale` ignores it and `mark` refuses it. |
-| skills/ | ANALYZED | 110ea65e69e5 |  |
+| skills/ | ANALYZED | 776ff07b1d15 |  |
