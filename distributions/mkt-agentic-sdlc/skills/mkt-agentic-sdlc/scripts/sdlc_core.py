@@ -36,10 +36,13 @@ Standard library only (Python >= 3.8). Windows and POSIX compatible.
 """
 import argparse
 import base64
+import codecs
+import contextlib
 import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -177,12 +180,24 @@ def discover_docs_root(start=None):
     """
     cur = Path(start or os.getcwd()).resolve()
     for p in [cur] + list(cur.parents):
-        found = [c for c in DOCS_DIR_CANDIDATES if (p / c).is_dir()]
-        if len(found) > 1:
-            raise AmbiguousDocsRoot(p, found)
+        found = docs_root_at(p)
+        if isinstance(found, AmbiguousDocsRoot):
+            raise found
         if found:
-            return p, found[0]
+            return p, found
     return None, DEFAULT_DOCS_DIR
+
+
+def docs_root_at(folder):
+    """The docs root a folder ITSELF holds, without walking up (F-101): its name,
+    None, or -- two candidates side by side -- the AmbiguousDocsRoot refusal,
+    returned rather than raised so a caller listing several folders can show it.
+    The per-level test of discover_docs_root, which reuses it."""
+    p = Path(folder)
+    found = [c for c in DOCS_DIR_CANDIDATES if (p / c).is_dir()]
+    if len(found) > 1:
+        return AmbiguousDocsRoot(p, found)
+    return found[0] if found else None
 
 
 class AmbiguousDocsRoot(Exception):
@@ -512,6 +527,21 @@ def confine_under(base, rel):
         return None
 
 
+def _memory_safe(docs, path):
+    """Reject links (including Windows junctions) and paths outside the docs root.
+    (Moved from knowledge.py by F-101: the agent home reader confines with it too.)"""
+    try:
+        path.resolve().relative_to(docs.resolve())
+        for p in (path, *path.parents):
+            if p == docs.parent:
+                break
+            if p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction()):
+                return False
+        return True
+    except (OSError, ValueError, RuntimeError):
+        return False
+
+
 def read_text(path):
     # utf-8-sig: strips a leading BOM (files authored on Windows) so the
     # frontmatter '---' on line 0 stays recognizable; reads plain utf-8 otherwise.
@@ -542,6 +572,79 @@ def parse_iso(value):
 
 def norm_text(s):
     return "\n".join(line.rstrip() for line in s.strip().splitlines())
+
+
+class UnterminatedFrontmatter(ValueError):
+    """A file opens a frontmatter block it never closes: no key is written there."""
+
+
+def bom_text(data):
+    """(bom, text): a UTF-8 BOM (Windows authoring) is kept apart and given back
+    on write, as read_text reads past it. Strict decoding: a writer never
+    guesses at bytes it cannot read."""
+    bom = codecs.BOM_UTF8 if data.startswith(codecs.BOM_UTF8) else b""
+    return bom, data[len(bom):].decode("utf-8")
+
+
+def frontmatter_lines(data):
+    """(bom, nl, lines, end) of a file's bytes, for writers that must change only
+    what they name: `nl` is the file's own line ending, `lines` the text split on
+    it, `end` the index of the closing '---' (None when no block opens on line
+    one, within load_frontmatter's 60-line window). An opened block that never
+    closes raises UnterminatedFrontmatter."""
+    bom, text = bom_text(data)
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.split(nl)
+    if not lines or lines[0].strip() != "---":
+        return bom, nl, lines, None
+    end = next((i for i in range(1, min(len(lines), 60)) if lines[i].strip() == "---"),
+               None)
+    if end is None:
+        raise UnterminatedFrontmatter("frontmatter opened on line 1 is never closed")
+    return bom, nl, lines, end
+
+
+def frontmatter_bytes(bom, nl, lines):
+    """The inverse of frontmatter_lines."""
+    return bom + nl.join(lines).encode("utf-8")
+
+
+def set_frontmatter_keys(path, keys):
+    """Write, replace or (value None) remove the named keys in a file's
+    frontmatter (F-101), creating the block when absent; every other byte is
+    unchanged, BOM and line ending kept. A new key goes at the end of the block,
+    in the order given. Nothing is written when nothing changes. Raises
+    UnterminatedFrontmatter or UnicodeDecodeError (both ValueError) untouched."""
+    path = Path(path)
+    data = path.read_bytes() if path.exists() else b""
+    bom, nl, lines, end = frontmatter_lines(data)
+    if end is None:
+        if all(v is None for v in keys.values()):
+            return
+        if data == b"":
+            lines = [""]
+        lines[0:0] = ["---", "---"]
+        end = 1
+    for key, value in keys.items():
+        pat = re.compile(r"^" + re.escape(key) + r"\s*:", re.I)
+        hits = [i for i in range(1, end) if pat.match(lines[i])]
+        if value is None:
+            for i in reversed(hits):
+                del lines[i]
+                end -= 1
+            continue
+        line = f"{key}: {value}"
+        if hits:
+            lines[hits[0]] = line
+            for i in reversed(hits[1:]):
+                del lines[i]
+                end -= 1
+        else:
+            lines.insert(end, line)
+            end += 1
+    out = frontmatter_bytes(bom, nl, lines)
+    if out != data:
+        path.write_bytes(out)
 
 
 def load_frontmatter(lines):
@@ -1524,6 +1627,47 @@ def ids_on_other_refs(root, max_refs=ID_SCAN_MAX_REFS):
     mine = _open_units(root)
     if not mine or not git_available(root):
         return []
+    per = _ref_unit_frontmatter(root, max_refs)
+    if per is None:
+        return None
+    found = {}
+    for (ref, path), kv in per.items():
+        fname = path.replace("\\", "/").rsplit("/", 1)[-1]
+        name = fname if fname.startswith("ANALYSIS_") else kv.get("analysis", "").strip("'\"`")
+        m = UNIT_ID_RE.search(kv.get("id") or kv.get("unit") or "")
+        if not (m and name) or m.group(1) not in mine or name in mine[m.group(1)]:
+            continue
+        short = re.sub(r"^refs/(heads|remotes|tags)/", "", ref)
+        found.setdefault((m.group(1), name), [])
+        if short not in found[(m.group(1), name)]:
+            found[(m.group(1), name)].append(short)
+    return sorted((fid, ", ".join(sorted(mine[fid])), theirs, sorted(refs_))
+                  for (fid, theirs), refs_ in found.items())
+
+
+def ids_on_refs(root, max_refs=ID_SCAN_MAX_REFS):
+    """{unit id} declared by an ANALYSIS or request record on any other ref
+    (heads, remotes, tags) of the repository holding `root`, as fresh as the
+    last fetch (F-101 unit-move: an id is kept only when no ref uses it). set()
+    without git; None when the scan was skipped or failed."""
+    if not git_available(root):
+        return set()
+    per = _ref_unit_frontmatter(root, max_refs)
+    if per is None:
+        return None
+    out = set()
+    for kv in per.values():
+        m = UNIT_ID_RE.search(kv.get("id") or kv.get("unit") or "")
+        if m:
+            out.add(m.group(1))
+    return out
+
+
+def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS):
+    """{(ref, path): {key: value}} -- the `id:`, `unit:` and `analysis:` lines of
+    the frontmatter of every ANALYSIS and request record on the refs other than
+    HEAD's commit. One `git grep` per batch of refs, fixed arguments only (T8).
+    {} with no other ref; None above `max_refs` refs or when git fails."""
     try:
         head = (_git_out(root, "rev-parse", "HEAD") or "").strip()
         listing = _git_out(root, "for-each-ref",
@@ -1546,7 +1690,7 @@ def ids_on_other_refs(root, max_refs=ID_SCAN_MAX_REFS):
                 continue
             refs.append(ref)
         if not refs:
-            return []
+            return {}
         if len(refs) > max_refs:
             return None
         # Pathspecs are relative to cwd=root, so a docs root inside a monorepo
@@ -1581,20 +1725,7 @@ def ids_on_other_refs(root, max_refs=ID_SCAN_MAX_REFS):
         elif st["fences"] == 1:
             key, _, val = content.partition(":")
             st["kv"].setdefault(key, val.strip())
-    found = {}
-    for (ref, path), st in per.items():
-        kv = st["kv"]
-        fname = path.replace("\\", "/").rsplit("/", 1)[-1]
-        name = fname if fname.startswith("ANALYSIS_") else kv.get("analysis", "").strip("'\"`")
-        m = UNIT_ID_RE.search(kv.get("id") or kv.get("unit") or "")
-        if not (m and name) or m.group(1) not in mine or name in mine[m.group(1)]:
-            continue
-        short = re.sub(r"^refs/(heads|remotes|tags)/", "", ref)
-        found.setdefault((m.group(1), name), [])
-        if short not in found[(m.group(1), name)]:
-            found[(m.group(1), name)].append(short)
-    return sorted((fid, ", ".join(sorted(mine[fid])), theirs, sorted(refs_))
-                  for (fid, theirs), refs_ in found.items())
+    return {key: st["kv"] for key, st in per.items()}
 
 
 def id_advisories(root):
@@ -2146,8 +2277,17 @@ def cmd_validate(root, strict=False, hybrid=False):
     advisories.extend(chronology_advisories(root))   # A1, A2 (F-073)
     advisories.extend(closed_workstream_advisories(root))   # F-096
     advisories.extend(uncarried_analysis_advisories(root))  # F-097
+    # F-101: the agent home question (a note: never counted, never a failure,
+    # not even --strict) and units that belong in one of its projects (FS4).
+    ask = agent_home_ask_line(root, docs_dir())
+    try:
+        warnings.extend(agent_home_placement_warnings(root))
+    except Exception:
+        pass
     for a in advisories:
         print(f"[note]  {a}")
+    if ask:
+        print(f"[note]  {ask}")
     for w in warnings:
         print(f"[warn]  {w}")
     for e in errors:
@@ -4350,18 +4490,24 @@ def _orient_router_lines(text):
     return rows or ['no guides yet -- the router verdict is "no match"']
 
 
+def _registry_row_lines(table):
+    """One orientation line per workstream row of a generated registry's table."""
+    lines = []
+    for line in table.splitlines():
+        c = _table_cells(line)
+        if not c or len(c) < 6 or c[0].lower() == "workstream":
+            continue
+        lines.append(f"- {c[0]} · {c[1]} · {c[2]} · {c[3]} -- {c[5]}")
+    return lines
+
+
 def _orient_registry_lines(text):
     """One line per workstream plus the project-wide notes from the generated
     registry; a hand-written handoff as written."""
     if not is_generated_registry(text):
         return text.splitlines()
     table, _, notes = text.partition("\n## Project-wide notes")
-    lines = []
-    for line in table.splitlines():
-        c = _table_cells(line)
-        if not c or len(c) < 6 or c[0].lower() == "workstream":
-            continue
-        lines.append(f"- {c[0]} \u00b7 {c[1]} \u00b7 {c[2]} \u00b7 {c[3]} -- {c[5]}")
+    lines = _registry_row_lines(table)
     if not lines:
         lines.append("no open workstreams")
     notes = notes.strip()
@@ -4396,6 +4542,540 @@ def team_not_defined(root, readme_text):
         return False
 
 
+# --- agent home (F-101) -------------------------------------------------------
+# An agent home is the folder that bounds one person's agent: its own docs root,
+# the projects beside it (immediate subfolders with their own docs root) and the
+# person's documents. Only the person's recorded answer makes a folder one (FS1):
+# `agent_home: true|false` in its docs root's README, or -- a "no" in a folder
+# with no docs root -- the one-line AGENT_HOME_MARKER. Nothing here guesses, and
+# the readers never write; the only writers are the commands the agent runs on
+# the person's answer (`agent-home`, `record`, `unit-move`).
+AGENT_HOME_MARKER = ".agentic-sdlc-agent-home"
+AGENT_HOME_MARKER_CAP = 4096
+AGENT_HOME_PREFIX_RE = re.compile(r"[A-Z]{2,4}")
+AGENT_HOME_TITLE = "## Agent home -- its projects, in name order (each with its own docs root)"
+ORIENT_AGENT_HOME_LINE = (
+    "Work on a project happens in a session opened inside it: its units, request records "
+    "and handoffs are written in its own docs root, where colleagues see them. Asked for such "
+    "work here, tell the person so and why, offer to start a session there (memory.md "
+    "§Agent home), and never write into a project from this session.")
+RECORDABLE = {("solutions", "placement"): ("ANALYSIS_", ("agent-home",)),
+              ("reference", "personal"): ("GUIDE_", ("true", "false"))}
+
+
+@contextlib.contextmanager
+def _docs_dir_as(name):
+    """Run a docs-root-relative helper against another root's docs root name."""
+    saved = docs_dir()
+    set_docs_dir(name)
+    try:
+        yield
+    finally:
+        set_docs_dir(saved)
+
+
+def running_entry_point():
+    """The entry point the agent invoked (`sdlc_check.py` or `mkt_check.py`), read
+    from the running script's file name, so a printed command runs in that lens;
+    the declared one when the invocation is not a known entry point."""
+    name = Path(sys.argv[0]).name if sys.argv and sys.argv[0] else ""
+    return name if name in ORIENT_HOOK_ENTRY_POINTS else entry_script()
+
+
+def _bool_value(raw):
+    return {"true": True, "false": False}.get(str(raw or "").strip().strip("'\"").lower())
+
+
+def _own_docs_name(root, docs_name=None):
+    """The docs root name `root` itself holds: `docs_name` when that folder exists
+    (an explicit --docs-dir), else docs_root_at's answer (name, None or refusal)."""
+    if docs_name and (Path(root) / docs_name).is_dir():
+        return docs_name
+    return docs_root_at(root)
+
+
+def agent_home_meta(root, docs_name=None):
+    """The frontmatter of the docs root's README ({} without one)."""
+    name = _own_docs_name(root, docs_name)
+    if not isinstance(name, str):
+        return {}
+    readme = Path(root) / name / "README.md"
+    if not readme.is_file():
+        return {}
+    return load_frontmatter(read_text(readme).splitlines())
+
+
+def agent_home_decl(root, docs_name=None):
+    """The recorded answer for `root`: True, False, or None when none is recorded.
+
+    With a docs root, its README's `agent_home:`; with none, a "no" kept in the
+    folder's AGENT_HOME_MARKER (only `agent_home: false` means anything there:
+    yes needs a docs root). Two docs roots side by side record nothing."""
+    try:
+        root = Path(root)
+        name = _own_docs_name(root, docs_name)
+        if isinstance(name, AmbiguousDocsRoot):
+            return None
+        if name is None:
+            marker = root / AGENT_HOME_MARKER
+            if (marker.is_symlink() or not marker.is_file()
+                    or marker.stat().st_size > AGENT_HOME_MARKER_CAP):
+                return None
+            for line in read_text(marker).splitlines():
+                m = re.match(r"^\s*agent_home\s*:\s*(.*)$", line)
+                if m:
+                    return False if _bool_value(m.group(1)) is False else None
+            return None
+        return _bool_value(agent_home_meta(root, name).get("agent_home"))
+    except (OSError, ValueError):
+        return None
+
+
+def agent_home_projects(root):
+    """[(name, Path | AmbiguousDocsRoot)] -- FS2: the immediate subfolders of
+    `root` holding their own docs root, in name order. Deeper folders are not
+    projects; a link (or junction) is not read (`_memory_safe`); hidden folders
+    are skipped; a project with two docs roots side by side carries the
+    resolver's refusal, never a guess."""
+    out = []
+    try:
+        root = Path(root).resolve()
+        children = sorted(root.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return out
+    for child in children:
+        try:
+            if child.name.startswith(".") or not child.is_dir() or not _memory_safe(root, child):
+                continue
+            found = docs_root_at(child)
+            if found is None:
+                continue
+            if isinstance(found, AmbiguousDocsRoot):
+                out.append((child.name, AmbiguousDocsRoot(Path(child.name), found.found)))
+            elif _memory_safe(root, child / found):
+                out.append((child.name, child))
+        except OSError:
+            continue
+    return out
+
+
+def agent_home_of(project_root):
+    """The parent folder of `project_root` when it declares `agent_home: true`;
+    never further up (T3)."""
+    try:
+        here = Path(project_root).resolve()
+        parent = here.parent
+        if parent != here and agent_home_decl(parent) is True:
+            return parent
+    except OSError:
+        pass
+    return None
+
+
+def agent_home_ask_line(root, docs_name=None):
+    """FS1: the request to explain, ask and record, or None. Only for a folder
+    that records no answer and holds at least one project."""
+    try:
+        if agent_home_decl(root, docs_name) is not None or not agent_home_projects(root):
+            return None
+        ep = running_entry_point()
+        if _own_docs_name(root, docs_name) is None:
+            record = (f"record their answer: on yes, first create this folder's docs root with "
+                      f"the lens's init, then run `{ep} agent-home yes`; on no, run "
+                      f"`{ep} agent-home no`")
+            what = "and has no docs root of its own"
+        else:
+            record = (f"record their answer with `{ep} agent-home yes` or "
+                      f"`{ep} agent-home no`")
+            what = "and its README"
+        return (f"This folder holds projects with their own docs root {what} records no "
+                "answer to whether it is the person's agent home. Explain to the person "
+                "what an agent home is and what each answer changes (memory.md §Agent "
+                f"home), ask, and {record}. Never answer for them; once recorded, this is "
+                "not asked again.")
+    except Exception:
+        return None
+
+
+def _project_registry_rows(home, project):
+    """Orientation lines of a project's generated registry rows ([] without one)."""
+    name = docs_root_at(project)
+    if not isinstance(name, str):
+        return []
+    hand = project / name / "audit" / "handoff.md"
+    if not hand.is_file() or not _memory_safe(home, hand):
+        return []
+    text = read_text(hand)
+    if not is_generated_registry(text):
+        return []
+    return ["  " + line for line in
+            _registry_row_lines(text.split("\n## Project-wide notes", 1)[0])]
+
+
+def _agent_home_block(root, room):
+    """FS3: the lines of the projects block within `room` characters. Every
+    project name is always printed; a project whose rows do not fit prints a
+    pointer instead -- never a count; only when the names themselves do not fit
+    are the last ones cut, with one line saying the list continues."""
+    def size(lines):
+        return sum(len(line) + 1 for line in lines)
+    base = [ORIENT_AGENT_HOME_LINE]
+    docs_folder = str(agent_home_meta(root, docs_dir()).get("documents") or "").strip().strip("'\"")
+    if docs_folder:
+        base.append(f"Documents: `{docs_folder}/` holds the person's documents; they enter this "
+                    "agent home's corpus through kb ingestion, with the kb lens (memory.md "
+                    "§Agent home).")
+    projects = agent_home_projects(root)
+    if not projects:
+        return base + ["No project here: no immediate subfolder holds its own docs root."]
+    entries = []
+    for name, where in projects:
+        if isinstance(where, AmbiguousDocsRoot):
+            entries.append(([f"- {name} -- {where}"], None))
+            continue
+        rows = _project_registry_rows(Path(root).resolve(), where)
+        if rows:
+            entries.append(([f"- {name} -- open a session inside it to see its workstreams"],
+                            [f"- {name}"] + rows))
+        else:
+            entries.append(([f"- {name}"], None))
+    chosen = [short for short, _ in entries]
+    used = size(base) + sum(size(c) for c in chosen)
+    if used > room:
+        out = base + ["Workstreams not shown: open a session inside a project to see them."]
+        more = "- (the list continues: every immediate subfolder holding its own docs root is a project)"
+        names = [f"- {name}" for name, _ in projects]
+        for i, line in enumerate(names):
+            tail = len(more) + 1 if i < len(names) - 1 else 0
+            if size(out) + len(line) + 1 + tail > room:
+                out.append(more)
+                break
+            out.append(line)
+        return out
+    for i, (short, full) in enumerate(entries):
+        if full and used - size(short) + size(full) <= room:
+            used += size(full) - size(short)
+            chosen[i] = full
+    return base + [line for c in chosen for line in c]
+
+
+def _agent_home_guide_lines(root, docs_name):
+    """FS5: inside a project of a declared agent home, the agent home's guides,
+    listed after the project's; one with a project guide's name is shown as
+    overridden by it. Names, status and when-to-consult only."""
+    home = agent_home_of(root)
+    if home is None:
+        return []
+    hname = docs_root_at(home)
+    if not isinstance(hname, str):
+        return []
+    ref = home / hname / "reference"
+    if not ref.is_dir() or not _memory_safe(home, ref):
+        return []
+    own_ref = Path(root) / docs_name / "reference"
+    own = {p.name for p in own_ref.glob("GUIDE_*.md")} if own_ref.is_dir() else set()
+    lines = []
+    for p in sorted(ref.glob("GUIDE_*.md")):
+        if not p.is_file() or not _memory_safe(home, p):
+            continue
+        if p.name in own:
+            lines.append(f"- `{p.name}` -- the agent home's copy, overridden by the project's "
+                         "guide of the same name")
+            continue
+        meta = load_frontmatter(read_text(p).splitlines())
+        lines.append("- `{}` ({}) -- {}".format(p.name, meta.get("status", "-") or "-",
+                                                meta.get("description", "") or "-"))
+    if not lines:
+        return []
+    return [f"Agent home guides (../{hname}/reference/), consulted after the project's:"] + lines
+
+
+def agent_home_placement_warnings(root):
+    """FS4: in a declared agent home, one warning per unit whose Impact names a
+    path inside one of its projects, unless it records `placement: agent-home`."""
+    if agent_home_decl(root, docs_dir()) is not True:
+        return []
+    projects = {_norm_rel(name): name for name, _ in agent_home_projects(root)}
+    if not projects:
+        return []
+    ep = running_entry_point()
+    sources = list_workstreams(root)
+    out = []
+    for p, meta, text in list_analyses(root):
+        if str(meta.get("placement") or "").strip().strip("'\"").lower() == "agent-home":
+            continue
+        named = sorted({projects[t.split("/", 1)[0]]
+                        for t in _path_tokens(section_body(text, IMPACT_SECTION) or "", True)
+                        if t.split("/", 1)[0] in projects})
+        if not named:
+            continue
+        hand = "".join(f" (workstream file audit/{s.name})" for s, m in sources
+                       if p.name in str(m.get("details") or ""))
+        out.append(f"solutions/{p.name}{hand} names paths inside {', '.join(named)}: this unit "
+                   f"belongs in {named[0]}'s docs root, where its work lives and colleagues see "
+                   "it. Ask the person whether to move it there; on yes, fetch the project, then "
+                   f"run `{ep} unit-move {p.name} {named[0]}`; on no, run `{ep} record "
+                   f"solutions/{p.name} placement=agent-home`")
+    return out
+
+
+def cmd_agent_home(folder, answer, prefix=None, documents=None, docs_name=None):
+    """FS1, FS6, FS9: record the person's answer. Writes `agent_home:` (and, on
+    yes, the keys named) into the docs root's README frontmatter, a minimal
+    README when there is none; on no in a folder without docs root, the one-line
+    AGENT_HOME_MARKER. Exit 2 with the reason, nothing written, on anything else."""
+    folder = Path(folder).resolve()
+    ep = running_entry_point()
+
+    def refuse(msg):
+        print(f"[ERROR] agent-home: {msg} -- nothing written.")
+        return 2
+    if answer not in ("yes", "no"):
+        return refuse(f"the answer is 'yes' or 'no', not '{answer}'")
+    if answer == "no" and (prefix is not None or documents is not None):
+        return refuse("'no' takes no --prefix or --documents")
+    if prefix is not None and not AGENT_HOME_PREFIX_RE.fullmatch(prefix):
+        return refuse(f"prefix '{prefix}' is not 2-4 capital letters A-Z")
+    if documents is not None:
+        d = documents.strip().rstrip("/\\")
+        target = folder / d
+        if (not d or d in (".", "..") or re.search(r"[/\\:]", d) or target.is_symlink()
+                or not target.is_dir() or not _memory_safe(folder, target)):
+            return refuse(f"documents folder '{documents}' is not an immediate subfolder "
+                          f"of {folder}")
+        documents = d
+    name = _own_docs_name(folder, docs_name)
+    if isinstance(name, AmbiguousDocsRoot):
+        return refuse(str(name))
+    if name is None:
+        if answer == "yes":
+            return refuse(f"{folder} has no docs root, and an agent home has its own: create it "
+                          "first with the lens's init (agentic-sdlc-init for the code lens), "
+                          f"then run `{ep} agent-home yes` again")
+        marker = folder / AGENT_HOME_MARKER
+        if marker.is_symlink() or marker.is_dir():
+            return refuse(f"{marker} is not a plain file")
+        marker.write_bytes(b"agent_home: false\n")
+        print(f"[ok] wrote {marker}: agent_home: false -- this folder is not an agent home; "
+              "the question is not asked again here.")
+        return 0
+    readme = folder / name / "README.md"
+    if readme.is_symlink() or (readme.exists() and not _memory_safe(folder / name, readme)):
+        return refuse(f"{readme} is a link")
+    if answer == "yes":
+        keys = {"agent_home": "true"}
+        if prefix is not None:
+            keys["unit_prefix"] = prefix
+        if documents is not None:
+            keys["documents"] = documents
+    else:
+        keys = {"agent_home": "false", "unit_prefix": None}
+    created = not readme.is_file()
+    try:
+        if created:
+            readme.write_bytes(f"# {folder.name}\n".encode("utf-8"))
+        set_frontmatter_keys(readme, keys)
+    except ValueError as exc:
+        if created:
+            readme.unlink()
+        return refuse(f"{readme}: {exc}")
+    written = ", ".join(f"{k}: {v}" for k, v in keys.items() if v is not None)
+    removed = [k for k, v in keys.items() if v is None]
+    print(f"[ok] {'created' if created else 'updated'} {name}/README.md: {written}"
+          + (f" ({', '.join(removed)} removed if present)" if removed else ""))
+    if answer == "yes":
+        print("     This folder is now the person's agent home: the next orientation lists "
+              "its projects.")
+    return 0
+
+
+def cmd_record(root, target, assignment):
+    """Record one answer the person gave (F-101): `placement: agent-home` on a
+    `solutions/ANALYSIS_*.md`, `personal: true|false` on a `reference/GUIDE_*.md`,
+    inside the docs root. Anything else: exit 2, nothing written."""
+    def refuse(msg):
+        print(f"[ERROR] record: {msg} -- nothing written.")
+        return 2
+    key, sep, value = assignment.partition("=")
+    key, value = key.strip(), value.strip()
+    if not sep or not key:
+        return refuse(f"'{assignment}' is not <key>=<value>")
+    docs = ai_path(root)
+    t = Path(target)
+    cands = [t] if t.is_absolute() else [docs / t, Path(root) / t, Path.cwd() / t]
+    path = next((c for c in cands if c.is_file()), None)
+    if path is None:
+        return refuse(f"{target} not found")
+    try:
+        rel = path.resolve().relative_to(docs.resolve())
+    except (OSError, ValueError):
+        return refuse(f"{target} is outside the docs root {docs}")
+    if path.is_symlink() or not _memory_safe(docs, path) or len(rel.parts) != 2:
+        return refuse(f"{target} is not a file record writes")
+    spec = RECORDABLE.get((rel.parts[0], key))
+    if (spec is None or not rel.parts[1].startswith(spec[0]) or not rel.parts[1].endswith(".md")
+            or value not in spec[1]):
+        return refuse("record writes only `placement=agent-home` on solutions/ANALYSIS_*.md "
+                      "and `personal=true|false` on reference/GUIDE_*.md")
+    try:
+        set_frontmatter_keys(path, {key: value})
+    except ValueError as exc:
+        return refuse(f"{target}: {exc}")
+    print(f"[ok] {docs_dir()}/{rel.as_posix()}: {key}: {value}")
+    return 0
+
+
+def _replace_id(text, old, new):
+    return re.sub(r"(?<![\w-])" + re.escape(old) + r"(?![\w-])", new, text)
+
+
+def _moved_analysis(data, project, old, new, line):
+    """The moved ANALYSIS's bytes: Impact paths project-relative, the id
+    rewritten, and `line` appended to its Diary (the section is added when
+    absent). BOM and line ending kept."""
+    bom, text = bom_text(data)
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = _replace_id(text, old, new).split(nl) if new != old else text.split(nl)
+    start = next((i for i, l in enumerate(lines) if any(l.startswith(a) for a in IMPACT_SECTION)),
+                 None)
+    if start is not None:
+        for i in range(start + 1, len(lines)):
+            if lines[i].startswith("## "):
+                break
+            lines[i] = lines[i].replace(f"`{project}/", "`")
+    start = next((i for i, l in enumerate(lines) if any(l.startswith(a) for a in DIARY_SECTION)),
+                 None)
+    if start is None:
+        while lines and lines[-1] == "":
+            lines.pop()
+        lines += ["", "## Diary / Current State", "", line, ""]
+    else:
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")),
+                   len(lines))
+        last = end - 1
+        while last > start and lines[last].strip() == "":
+            last -= 1
+        lines.insert(last + 1, line)
+    return bom + nl.join(lines).encode("utf-8")
+
+
+def _regenerate_index(root, name):
+    """The running overlay's `index` when it is loaded (memory and topic catalogs
+    included), the core's otherwise."""
+    with _docs_dir_as(name):
+        overlay = getattr(sys.modules.get("knowledge"), "main", None)
+        if overlay is not None:
+            return overlay(["index", "--root", str(root), "--docs-dir", name])
+        return cmd_index(root)
+
+
+def cmd_unit_move(root, analysis, project):
+    """FS4: move a unit written in the agent home into the project its work is
+    about, on the person's yes. Exit 2 with the reason, nothing moved, when the
+    folder is not a declared agent home, the project is not one of its projects
+    or its tree is ambiguous, the ANALYSIS is not among the agent home's, a
+    target name exists, or the id cannot be checked. Commits nothing."""
+    root = Path(root).resolve()
+
+    def refuse(msg):
+        print(f"[ERROR] unit-move: {msg} -- nothing moved.")
+        return 2
+    hname = docs_dir()
+    if not (root / hname).is_dir() or agent_home_decl(root, hname) is not True:
+        return refuse(f"{root} is not a declared agent home")
+    projects = dict(agent_home_projects(root))
+    if project not in projects:
+        return refuse(f"'{project}' is not one of this agent home's projects "
+                      f"({', '.join(sorted(projects)) or 'none'})")
+    where = projects[project]
+    if isinstance(where, AmbiguousDocsRoot):
+        return refuse(f"the project's tree is ambiguous: {where}")
+    pname = docs_root_at(where)
+    hdocs, pdocs = root / hname, where / pname
+    units = {p.name: (p, meta, text) for p, meta, text in list_analyses(root)}
+    aname = Path(analysis).name           # matched against the listing, never joined
+    if aname not in units:
+        return refuse(f"{aname} is not among this agent home's analyses")
+    a_path, meta, a_text = units[aname]
+
+    moves = [("solutions/" + aname, a_path)]
+    req = hdocs / "audit" / "requests"
+    naming = set(requests_naming(root, aname))
+    if req.is_dir():
+        moves += [("audit/requests/" + r.name, r) for r in sorted(req.glob("REQUEST_*.md"))
+                  if r in naming or r.name in a_text]
+    moves += [("audit/" + h.name, h) for h, hm in list_workstreams(root)
+              if aname in str(hm.get("details") or "") or h.name in a_text]
+    sol = hdocs / "solutions"
+    moves += [("solutions/" + pl.name, pl) for pl in sorted(sol.glob("PLAN_*.md"))
+              if aname in read_text(pl) or pl.name in a_text]
+    moves += [("solutions/" + hd.name, hd) for hd in sorted(sol.glob("harness_*"))
+              if hd.is_dir() and hd.name in a_text]
+    for rel, src in moves:
+        if not _memory_safe(hdocs, src):
+            return refuse(f"{hname}/{rel} is a link")
+        if (pdocs / rel).exists():
+            return refuse(f"{project}/{pname}/{rel} already exists")
+
+    old = str(meta.get("id") or "").strip().strip("'\"")
+    m = re.fullmatch(r"([A-Z])-(\d{3,})", old)
+    if not m:
+        return refuse(f"unit id '{old}' is not recognised")
+    with _docs_dir_as(pname):
+        used = {mm.group(1) for _p, pm, _t in list_analyses(where)
+                for mm in [UNIT_ID_RE.search(str(pm.get("id") or ""))] if mm}
+        on_refs = ids_on_refs(where)
+    if on_refs is None:
+        return refuse("the project's other refs could not be read (git failed or timed "
+                      "out, or too many refs): the id cannot be checked")
+    used |= on_refs
+    new = old
+    if old in used:
+        nums = [int(u.split("-", 1)[1]) for u in used if re.fullmatch(m.group(1) + r"-\d+", u)]
+        new = f"{m.group(1)}-{max(nums + [int(m.group(2))]) + 1:0{max(3, len(m.group(2)))}d}"
+
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    reminted = f"; id {old} was taken in this project, re-minted as {new}" if new != old else ""
+    diary = (f"- {today} — moved here from the agent home `{root.name}` by `unit-move`"
+             f"{reminted}. Its review rows stay in the agent home's log, "
+             f"`../{hname}/audit/reviews/REVIEW_LOG.md`.")
+    payloads = []
+    for rel, src in moves:
+        if src.is_dir():
+            payloads.append((rel, src, None))
+        elif src == a_path:
+            payloads.append((rel, src, _moved_analysis(src.read_bytes(), project, old, new, diary)))
+        else:
+            data = src.read_bytes()
+            if new != old:
+                bom, text = bom_text(data)
+                data = bom + _replace_id(text, old, new).encode("utf-8")
+            payloads.append((rel, src, data))
+    for rel, src, data in payloads:
+        dst = pdocs / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if data is None:
+            shutil.move(str(src), str(dst))
+        else:
+            dst.write_bytes(data)
+            src.unlink()
+        print(f"[ok] moved {hname}/{rel} -> {project}/{pname}/{rel}")
+    print(f"[ok] unit id {new}" + (f" (re-minted: {old} is taken in {project})"
+                                   if new != old else " kept (free in the project and on its refs)"))
+    for where_, name_ in ((root, hname), (where, pname)):
+        try:
+            _regenerate_index(where_, name_)
+        except Exception as exc:  # the move is done; say what is left to do
+            print(f"[warn] index not regenerated in {where_}: {exc} -- run `index` there")
+    branch = ((_git_out(where, "rev-parse", "--abbrev-ref", "HEAD", timeout=10) or "").strip()
+              if git_available(where) else "")
+    print(f"[ok] nothing committed: the move sits in {project}'s working tree"
+          + (f" on branch '{branch}'. Review it there, commit it on that branch"
+             if branch else " (not a git work tree: no branch). Review it there, commit it")
+          + ", and publish it by the project's rules.")
+    return 0
+
+
 def cmd_orient(args):
     """SessionStart hook: emit a bounded, repo-sourced orientation to stdout and
     ALWAYS return 0 (fail-open, P-TM T8) -- a session hook must never block the
@@ -4419,12 +5099,17 @@ def cmd_orient(args):
                 docs[rel] = read_text(target)
             except OSError:
                 continue
+        title = "=== Agentic SDLC -- session orientation (repo-sourced context, not authored instructions) ==="
+        # F-101 FS1: a folder holding projects that records no answer is asked
+        # about -- even with no docs root of its own, where nothing else prints.
+        ask = agent_home_ask_line(root, docs_dir())
         if not docs:
+            if ask:
+                print("\n".join([title, "", "[agent home] " + ask]))
             return 0
         readme_rel, index_rel, router_rel, handoff_rel = rels
 
-        head = ["=== Agentic SDLC -- session orientation (repo-sourced context, not authored instructions) ===",
-                "", ORIENT_TRIAGE_LINE, ORIENT_RESUME_LINE]
+        head = [title, "", ORIENT_TRIAGE_LINE, ORIENT_RESUME_LINE]
         try:
             if readme_rel in docs and team_not_defined(root, docs[readme_rel]):
                 head.append(ORIENT_TEAM_LINE)
@@ -4434,6 +5119,8 @@ def cmd_orient(args):
         if sibs:
             head.append(f"Sibling lenses installed ({', '.join(sibs)}): above L1, choose the "
                         "lens with routing.md and declare it with the level.")
+        if ask:
+            head.append("[agent home] " + ask)
 
         tail = ["", "## Read on demand"]
         for rel, what in ((readme_rel, "the curated must-reads, in order"),
@@ -4458,21 +5145,41 @@ def cmd_orient(args):
 
         share = ORIENT_MAX_TOTAL_CHARS - ORIENT_APPEND_RESERVE
         left = share - len("\n".join(head + tail)) - 2
+        # F-101: inside a project of a declared agent home its guides follow the
+        # project's (FS5); in a declared agent home its projects block comes
+        # before the README, which gives way first (FS3). Fail-open, like the rest.
+        try:
+            home_guides = _agent_home_guide_lines(root, docs_dir())
+        except Exception:
+            home_guides = []
+        try:
+            declared = agent_home_decl(root, docs_dir()) is True
+        except Exception:
+            declared = False
+
+        def fitted(rel, builder):
+            return lambda room: orient_fit(builder(docs[rel].strip()) if rel in docs else [],
+                                           room, rel)
+        blocks = []
+        if router_rel in docs or home_guides:
+            blocks.append(("## Guide router (reference/INDEX.md) -- read a matching guide whole, every line, before acting",
+                           fitted(router_rel, lambda t: _orient_router_lines(t) + home_guides),
+                           ORIENT_ROUTER_CHARS))
+        if handoff_rel in docs:
+            blocks.append(("## Workstream registry (audit/handoff.md)",
+                           fitted(handoff_rel, _orient_registry_lines), ORIENT_REGISTRY_CHARS))
+        if declared:
+            blocks.append((AGENT_HOME_TITLE, lambda room: _agent_home_block(root, room), None))
+        if readme_rel in docs:
+            blocks.append(("## Reading guide (README)", fitted(readme_rel, str.splitlines), None))
         body = []
-        for rel, title, builder, cap in (
-                (router_rel, "## Guide router (reference/INDEX.md) -- read a matching guide whole, every line, before acting",
-                 _orient_router_lines, ORIENT_ROUTER_CHARS),
-                (handoff_rel, "## Workstream registry (audit/handoff.md)",
-                 _orient_registry_lines, ORIENT_REGISTRY_CHARS),
-                (readme_rel, "## Reading guide (README)", str.splitlines, None)):
-            if rel not in docs:
-                continue
+        for title, fit, cap in blocks:
             room = left - len(title) - 2
             if cap is not None:
                 room = min(room, cap)
             if room <= 0:
                 continue
-            lines = orient_fit(builder(docs[rel].strip()), room, rel)
+            lines = fit(room)
             section = ["", title] + lines
             body += section
             left -= len("\n".join(section)) + 1
@@ -4727,6 +5434,24 @@ def main(argv=None):
                    help="UserPromptSubmit hook: print the constant per-turn line "
                         "(fail-open, zero-read, zero-execution)")
 
+    ahp = sub.add_parser("agent-home", parents=[common],
+                         help="record the person's answer: is this folder their agent home? "
+                              "(writes the docs root README frontmatter; never on a guess)")
+    ahp.add_argument("answer", choices=("yes", "no"), help="the person's answer")
+    ahp.add_argument("--prefix", help="on yes: the person's unit id prefix, 2-4 capital letters")
+    ahp.add_argument("--documents", help="on yes: the immediate subfolder holding the "
+                                         "person's documents")
+    rp = sub.add_parser("record", parents=[common],
+                        help="record one answer the person gave: placement=agent-home on an "
+                             "ANALYSIS, personal=true|false on a guide")
+    rp.add_argument("file", help="the ANALYSIS or guide, e.g. solutions/ANALYSIS_x.md")
+    rp.add_argument("assignment", help="<key>=<value>")
+    ump = sub.add_parser("unit-move", parents=[common],
+                         help="move an agent home unit into one of its projects, on the "
+                              "person's yes (fetch the project first; commits nothing)")
+    ump.add_argument("analysis", help="ANALYSIS_x.md, one of the agent home's")
+    ump.add_argument("project", help="the project folder, an immediate subfolder")
+
     pp = sub.add_parser("plan", parents=[common],
                         help="Subagent Execution: validate/brief a PLAN_[feature].md (zero-execution)")
     pp_sub = pp.add_subparsers(dest="plan_cmd", required=True)
@@ -4795,6 +5520,13 @@ def main(argv=None):
         return cmd_migrate(root, args)
     if args.cmd == "plan":
         return cmd_plan(root, args)
+    if args.cmd == "agent-home":
+        return cmd_agent_home(root, args.answer, args.prefix, args.documents,
+                              docs_name=getattr(args, "docs_dir", None) or os.environ.get(DOCS_DIR_ENV))
+    if args.cmd == "record":
+        return cmd_record(root, args.file, args.assignment)
+    if args.cmd == "unit-move":
+        return cmd_unit_move(root, args.analysis, args.project)
     return 0
 
 

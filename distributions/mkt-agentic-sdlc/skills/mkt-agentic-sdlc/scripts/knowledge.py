@@ -19,6 +19,7 @@ from pathlib import Path
 import sdlc_core
 from sdlc_core import *  # compatibility with the existing KB implementation
 from sdlc_core import _map_refs
+from sdlc_core import _memory_safe  # F-101: moved to the core, the agent home reader confines with it
 
 # --------------------------------------------------------------- claim ledger
 # F-025. The machine detects and holds; it never decides. Every function below
@@ -1981,23 +1982,21 @@ def _kb_states(state):
 
 def _kb_bom_text(data):
     """(bom, text): a UTF-8 BOM (Windows authoring) is kept apart and given back
-    on write, as sdlc_core.read_text reads past it."""
-    bom = codecs.BOM_UTF8 if data.startswith(codecs.BOM_UTF8) else b""
-    return bom, data[len(bom):].decode("utf-8")
+    on write, as sdlc_core.read_text reads past it. The handling lives in the
+    core (sdlc_core.bom_text), shared with its frontmatter writer (F-101)."""
+    return sdlc_core.bom_text(data)
 
 
 def _kb_foreign_note(data, project, rel):
     """F-083: the bytes of a ruling note as it lands in another project, and the
     number of lines inserted. Lines go right after the opening '---' with the
     note's own line ending; an existing origin line is rewritten in place, so it
-    moves nothing. None when the note opens no frontmatter."""
-    bom, text = _kb_bom_text(data)
-    nl = "\r\n" if "\r\n" in text else "\n"
-    lines = text.split(nl)
-    if not lines or lines[0].strip() != "---":
+    moves nothing. None when the note opens no frontmatter. BOM, line ending and
+    block bounds: sdlc_core.frontmatter_lines (F-101, P7: same bytes)."""
+    try:
+        bom, nl, lines, end = sdlc_core.frontmatter_lines(data)
+    except sdlc_core.UnterminatedFrontmatter:
         return None
-    end = next((i for i in range(1, min(len(lines), 60)) if lines[i].strip() == "---"),
-               None)
     if end is None:
         return None
     inserted = ["imported_from: %s — %s" % (project, rel)]
@@ -2007,7 +2006,7 @@ def _kb_foreign_note(data, project, rel):
     if not origin:
         inserted.append("origin: imported")
     lines[1:1] = inserted
-    return bom + nl.join(lines).encode("utf-8"), len(inserted)
+    return sdlc_core.frontmatter_bytes(bom, nl, lines), len(inserted)
 
 
 def _kb_shift_loc(loc, k):
@@ -2433,20 +2432,6 @@ def kb_import_plan(bundle, docs, report=None):
 MEMORY_DIRS = ("vision", "reference", "architecture", "functional", "strategic",
                "solutions", "research", "strategy", "tactics", "deliverables",
                "spikes", "topics", "corpus/notes")
-
-
-def _memory_safe(docs, path):
-    """Reject links (including Windows junctions) and paths outside the docs root."""
-    try:
-        path.resolve().relative_to(docs.resolve())
-        for p in (path, *path.parents):
-            if p == docs.parent:
-                break
-            if p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction()):
-                return False
-        return True
-    except (OSError, ValueError, RuntimeError):
-        return False
 
 
 def memory_records(docs):

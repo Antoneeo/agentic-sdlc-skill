@@ -4,7 +4,7 @@ Regenerate with the installed validator's index command. Paths are relative to t
 
 | Path | Domain | Topics | Description | SHA256 |
 |---|---|---|---|---|
-| README.md | code |  | ai_docs — reading guide | cd98407590bb473e158a39184c2dc983bf9520c8b33f56ebf18077fab0227a67 |
+| README.md | code |  | ai_docs — reading guide | 3786d28ac6f583f1f7a07f28fd6e9bceb4bf8ae0335950ffbb254fa7b3887da1 |
 | architecture/ADR_2026-07-27_declared_router_verdict.md | code |  | Why the guide consult is enforced as a declared output in Rule Zero rather than by another restatement or a hard write-gate. | 9f01d47822349a8b8ce41383bf0736b5d7560194b2ea08ff4493fe8a4ab0ec1d |
 | architecture/ADR_2026-07-31_multi_domain_core.md | code |  | Why the three lens skills become one shared core with per-domain overlays, on one ai_docs/ tree, with a project-level domain default and a rule set split into an exclusive part plus portable checks. | 1538495d1ae6565b63647014c81921e5a4a22975650c2dae63486e662a3ae719 |
 | architecture/ADR_2026-08-01_kb_topic_graph_claim_ledger.md | code |  | Why kb's knowledge method is a claim ledger under a topic graph, detect-and-hold, inside the entry point. | 509797ddb470749d754b0ebc84131a7c24b28ee981a117a937ff4c2bd3efb551 |

@@ -1,3 +1,6 @@
+---
+agent_home: false
+---
 # ai_docs — reading guide
 
 ## Team
