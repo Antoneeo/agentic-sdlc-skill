@@ -2152,5 +2152,53 @@ class F105_ReviewerResumed(unittest.TestCase):
         self.assertNotIn("the independent review keeps its fresh context", block)
 
 
+class F106_FindingScope(unittest.TestCase):
+    """F-106 -- a review finding about a defect that predates the change is answered
+    by what the change does to it: reached, fixed on its path and data; unreached and
+    evident, fixed; otherwise a declared residual shown at the design presentation.
+    Home: the shared `review.md`; the code lens's ANALYSIS template carries the
+    section (the other lenses' templates do not, so that check is lens-guarded)."""
+
+    def _flat(self, text):
+        return " ".join(text.split())
+
+    def test_review_rules_how_far_a_fix_reaches(self):
+        rv = self._flat(read("review.md"))
+        for anchor in ("How far a fix reaches, for a defect that predates the change.",
+                       "The change reaches it",
+                       "the fix covers the change's own path and data",
+                       "taken too when it is itself evident",
+                       "offered at the design presentation, never asked before it",
+                       "The change does not reach it, and the fix is evident",
+                       "fix it in this unit and say so in one line",
+                       "declared residual",
+                       "never how to exploit it",
+                       "the unit's design document",
+                       "No question before then",
+                       "closure message (code lens: and the `MERGE_REVIEW` brief)"):
+            self.assertIn(anchor, rv)
+
+    def test_reviewer_bounds_unreached_defects_only(self):
+        rv = self._flat(read("review.md"))
+        self.assertIn("A defect that predates the change and that the change does not "
+                      "reach is at most a WARN, marked `pre-existing`", rv)
+        self.assertIn("A defect that predates the change and that the change does not "
+                      "reach is raised once, marked `pre-existing`", rv)
+        self.assertNotIn("A defect that predates the change is raised once", rv)
+
+    def test_design_presentation_lists_residuals(self):
+        self.assertIn("the declared residuals and any wider fix offered",
+                      self._flat(read("review.md")))
+
+    def test_code_lens_template_has_conditional_section(self):
+        tpl = read("templates.md")
+        if "### Preservation constraints" not in tpl:
+            self.skipTest("not the code lens: its ANALYSIS template has no such section")
+        i = tpl.index("## Declared residuals")
+        self.assertLess(tpl.index("## Security and Threat Model"), i)
+        self.assertLess(i, tpl.index("## Action Plan"))
+        self.assertIn("never how to exploit it", self._flat(tpl[i:i + 600]))
+
+
 if __name__ == "__main__":
     unittest.main()

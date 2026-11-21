@@ -35,3 +35,7 @@ Context (agent): the "file dedicato" of R2 collides with Vision Non-Goal 1; a bl
 ### R4 — 2026-11-21 — order: F-106 now, the register as its own unit after (owner)
 Context (agent): judged the register worth it (the valve M168 had in chatPNT's own registry, R17) but a Vision amendment to Non-Goal 1, ruled apart with a blind check, on the v9 model (facts about the product: what, where, evidence, found by which unit; no priority, order, assignee, due date or count; the fixing unit removes the entry; nothing tells the agent to pick work from it). Proposed: F-106 proceeds now with residuals in the ANALYSIS that finds them; the register is a separate unit, Vision amendment first; F-106's destination sentence changes when it exists. Asked: proceed that way?
 > sì, procedi così
+
+### R5 — 2026-11-21 — design approved (owner)
+Context (agent): presented the F-106 design after the design review FAIL -> FAIL -> PASS (3 rounds, same reviewer resumed; round-3 WARNs fixed after the cap, left to the closure review): a pre-existing defect's fix follows what the change does to it (reached: its path and data, wider fix only if evident, else offered; unreached and evident: fixed; otherwise a declared residual listed at the design presentation, late ones at closure); reviewer marks unreached ones at most WARN `pre-existing`; row r65; ceremony cost about 30 shared lines, a per-finding tag, a conditional section, one presentation item. Asked: "Do you approve the F-106 design, including its ceremony cost?"
+> Approve

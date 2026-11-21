@@ -5,7 +5,7 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-106 Scope of review findings | L3 | feat/finding-scope | PLANNED | 2026-11-21 | Owner's design approval (design review PASS after 3 rounds); then implementation. | HANDOFF_finding_scope.md · audit/requests/REQUEST_finding_scope.md |
+| F-106 Scope of review findings | L3 | feat/finding-scope | IN_PROGRESS | 2026-11-21 | Implementation (r65, F106 test, distribution copies, batteries); then closure. | HANDOFF_finding_scope.md · audit/requests/REQUEST_finding_scope.md |
 
 ## Project-wide notes
 

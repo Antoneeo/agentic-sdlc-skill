@@ -2,9 +2,9 @@
 workstream: F-106 Scope of review findings
 level: L3
 branch: feat/finding-scope
-status: PLANNED
+status: IN_PROGRESS
 since: 2026-11-21
-next: Owner's design approval (design review PASS after 3 rounds); then implementation.
+next: Implementation (r65, F106 test, distribution copies, batteries); then closure.
 details: audit/requests/REQUEST_finding_scope.md
 updated: 2026-11-21
 ---

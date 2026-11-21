@@ -2,7 +2,7 @@
 id: F-106
 feature: Scope of review findings - how far the fix of a defect that predates the change reaches, and where a deferred one goes
 description: F-106 - in chatPNT M168 reviews found real defects around a simple capability and each became a question and then scope; the design rules how far a fix reaches (the change's own path; evident fixes now; the rest a declared residual shown at design approval).
-status: PLANNED
+status: IN_PROGRESS
 level: L3
 start_date: 2026-11-21
 domain: code
