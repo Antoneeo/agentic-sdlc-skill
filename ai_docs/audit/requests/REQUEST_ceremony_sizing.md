@@ -38,3 +38,7 @@ Context (agent): answered R2 — the author fixing its own work is covered (`dis
 ### R4 — 2026-11-21 — design approved (owner)
 Context (agent): presented the F-105 design after the design review FAIL -> PASS (3 rounds, same reviewer resumed): the scoped re-review goes to the reviewer of the round before; a new context only where it cannot be resumed, is compacted (stated opening its verdict) or the round moves tier; one note on fallback and one opening line as added cost; row r64. Asked: "Do you approve the F-105 design?"
 > Approve
+
+### R5 — 2026-11-21 — merge decision (owner)
+Context (agent): F-105 step one closed (design and closure reviews PASS, four batteries OK, check CLEAN). Asked: "Merge feat/ceremony-sizing into main?"
+> Yes, merge
