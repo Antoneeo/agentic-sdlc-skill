@@ -138,8 +138,8 @@ Qualunque lente sia attiva, l'agente:
    altrimenti offerto all'approvazione), subito se è evidente, altrimenti resta un
    residuo dichiarato nel documento di progetto, senza dettagli di sfruttamento, che
    il proprietario può tirare dentro all'approvazione del progetto, senza domande
-   prima; se la modifica non lo raggiunge, il revisore lo segna al massimo WARN
-   `pre-existing` (F-106);
+   prima (se trovato dopo, nel messaggio di chiusura); se la modifica non lo
+   raggiunge, il revisore lo segna al massimo WARN `pre-existing` (F-106);
    pre-audit scriptato delle ancore `file:line` prima di chiedere la review),
    una riga di log
    per ogni review, PASS invalido su "non ho trovato niente" (serve il conformance

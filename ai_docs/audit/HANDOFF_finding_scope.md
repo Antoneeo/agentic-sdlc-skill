@@ -4,15 +4,17 @@ level: L3
 branch: feat/finding-scope
 status: IN_PROGRESS
 since: 2026-11-21
-next: Implementation (r65, F106 test, distribution copies, batteries); then closure.
+next: Scoped re-review of the closure fixes (same reviewer); then MERGE_REVIEW, index, mark, COMPLETED.
 details: audit/requests/REQUEST_finding_scope.md
 updated: 2026-11-21
 ---
 
 ## Resume state
 
-Unit opened (REQUEST R1). Worktree `.claude/worktrees/f106-finding-scope`. No ANALYSIS yet.
+Design approved (REQUEST R5); implemented on `feat/finding-scope` (r65, F106 test, copies to the
+three distributions, manifests, CHANGELOG lines, E2E script). Closure review PASS (provisional),
+six WARN fixed.
 
 ## Next command
 
-Record the owner's answers, then build the replay from the M168 record (R17, R18, R22).
+Send the scoped re-review to the closure reviewer; then write MERGE_REVIEW_finding_scope.md.

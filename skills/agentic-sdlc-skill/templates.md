@@ -428,7 +428,6 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
 |---|---|---|---|---|
 | P1 | `path/to/store.py::OrderStore.save` | `api/orders.py`, `jobs/sync.py` | a saved order is readable by id before `save` returns | find-usages on `save`; `test_store.py` |
 
-
 ## Security and Threat Model
 <!-- ALWAYS mandatory, also in Standalone.
      Surfaces touched: external input, authN/authZ, cryptography, network, personal data, filesystem.

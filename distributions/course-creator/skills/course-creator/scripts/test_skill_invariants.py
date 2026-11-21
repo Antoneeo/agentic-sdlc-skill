@@ -2185,6 +2185,8 @@ class F106_FindingScope(unittest.TestCase):
         self.assertIn("A defect that predates the change and that the change does not "
                       "reach is raised once, marked `pre-existing`", rv)
         self.assertNotIn("A defect that predates the change is raised once", rv)
+        self.assertIn("the reviewer says, for each such finding, whether the change "
+                      "reaches it", rv)
 
     def test_design_presentation_lists_residuals(self):
         self.assertIn("the declared residuals and any wider fix offered",
