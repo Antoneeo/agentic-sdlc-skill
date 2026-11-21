@@ -35,7 +35,7 @@ sdlc_core.set_profile(
     unit_noun="engagement",
     support_files=("templates.md", "frameworks.md", "research.md", "elicitation.md",
                    "review.md", "routing.md", "guides.md", "vision.md", "hybrid.md", "dispatch.md", "team.md",
-                   "ENFORCEMENT.md", "memory.md", "ABOUT.md"),
+                   "ENFORCEMENT.md", "memory.md", "ABOUT.md", "WHAT_I_CAN_BECOME.md"),
     capabilities=(
         # spine
         "triage", "write_triggers", "workstream_registry", "vision_gate",

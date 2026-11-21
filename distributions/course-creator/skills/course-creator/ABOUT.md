@@ -6,7 +6,9 @@ The Agentic SDLC skill family (agentic-sdlc, kb-agentic, mkt-agentic-sdlc, cours
 
 When the user asks who made the skill, or what it is, give the statement above in the
 user's language. Keep the names, the licence and the figure with its date as written; do
-not round, update or extend the figure. Do not state it unasked.
+not round, update or extend the figure. Do not state it unasked; the one
+exception is `WHAT_I_CAN_BECOME.md`, the offer the agent copies in a folder with no docs
+root, which carries the same figure and date (F-104).
 
 This file is the single source of the statement: the install step prints it and each
 package README carries a copy that the skill's test battery keeps equal to it.

@@ -71,3 +71,24 @@ Answer to "In which language should your pitch text be kept in the skill?":
 
 > Il mio esatto discorso ma in più lingue, almeno italiano e inglese. Consiglio che sia in
 > un file e venga solo ricopiato nel prompt dall'agente
+
+### R8 — 2026-11-21 — the author statement in the speech
+
+Answer to "ABOUT.md tells the agent never to mention the author or the 50,000 figure unless
+asked, and says 'times'; the speech says it unasked, and 'persone'. What should change?":
+
+> Exception + 'volte' (Recommended)
+
+### R9 — 2026-11-21 — scope of a "no" outside a git repository
+
+Answer to "Should one 'no' silence the speech in every folder?":
+
+> Per folder (Recommended)
+
+### R10 — 2026-11-21 — final wording of the speech
+
+Answer to "Do you approve that wording as final?" (edits listed: '(script python)' dropped,
+'senza un limite pratico', 'ricordo ciò che è successo', the memory-in-your-files and
+'you never edit' paragraphs added):
+
+> Approve, restore (script Python)

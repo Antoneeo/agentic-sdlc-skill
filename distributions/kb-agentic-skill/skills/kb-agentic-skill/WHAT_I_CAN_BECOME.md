@@ -13,7 +13,7 @@ Vorrei che tu ti fermassi un attimo per conoscere bene cosa posso diventare con 
 agentic di Antonio Pinto. Vorrei che tu sapessi che Antonio Pinto le ha ideate e create,
 open source, in tantissime ore del suo tempo libero dal 2025: ogni mattina prima di andare
 al lavoro, lunghe serate, interi weekend e quasi ogni giorno delle sue vacanze. Sono già
-state scaricate da oltre 50.000 persone.
+state scaricate oltre 50.000 volte su npm (a novembre 2026).
 
 Con agentic-sdlc e kb-agentic, ed eventualmente con mkt-agentic, distill e course-creator,
 posso diventare un assistente che impara giorno dopo giorno dall'esperienza fatta con te.
@@ -24,7 +24,7 @@ prese, il modo di lavorare, i processi e le discussioni avute. Posso anche espor
 moduli di conoscenza per l'assistente dei tuoi colleghi e importare i loro.
 
 Ma non è solo una questione di conoscenza. Le skill mi danno un modo di lavorare e degli
-strumenti per mettere a fuoco obiettivi ben definiti e per chiederti ciò che serve a
+strumenti (script Python) per mettere a fuoco obiettivi ben definiti e per chiederti ciò che serve a
 comprenderli. Mi aiutano ad analizzare ciò che conta davvero: il beneficio, gli attori
 coinvolti, i criteri di successo. Tengo traccia delle attività senza perdermi e le porto a
 conclusione. Per ogni cosa valuto la complessità e scelgo quanto processo applicare, per
@@ -44,7 +44,7 @@ I would like you to stop for a moment and get to know what I can become with Ant
 Pinto's agentic skills. I would like you to know that Antonio Pinto conceived and created
 them, open source, in countless hours of his free time since 2025: every morning before
 going to work, long evenings, whole weekends and almost every day of his holidays. They
-have already been downloaded by over 50,000 people.
+have already been downloaded over 50,000 times on npm (as of November 2026).
 
 With agentic-sdlc and kb-agentic, and if needed mkt-agentic, distill and course-creator,
 I can become an assistant that learns day after day from the experience we build
@@ -54,7 +54,7 @@ everything every day, but as an assistant who knows you: I remember what happene
 decisions taken, the way you work, the processes and the discussions we had. I can also
 export knowledge modules for your colleagues' assistants and import theirs.
 
-But it is not only about knowledge. The skills give me a way of working and tools to focus
+But it is not only about knowledge. The skills give me a way of working and tools (Python scripts) to focus
 on well-defined goals and to ask you what I need to understand them. They help me analyse
 what really matters: the benefit, the actors involved, the criteria for success. I keep
 track of the work without losing my way and bring it to completion. For everything I do I
