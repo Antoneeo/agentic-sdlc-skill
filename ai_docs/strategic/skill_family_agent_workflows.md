@@ -177,8 +177,10 @@ Qualunque lente sia attiva, l'agente:
    conta come un round fallito; due round falliti di fila, di lettura o di `verify`,
    spostano il task a un tier più alto o lo dividono per insieme di guide. Dove il client
    lo permette, le correzioni tornano al sottoagente che ha già le guide in contesto; un
-   autore non rivede mai il proprio lavoro e la review resta in un contesto nuovo (F-100,
-   `dispatch.md` §Guides a subagent must read).
+   autore non rivede mai il proprio lavoro e la review resta in un contesto suo, separato
+   da quello dell'autore: dove il client lo permette, il secondo e il terzo giro vanno
+   allo stesso revisore, ripreso (F-100, F-105, `dispatch.md` §Guides a subagent must
+   read, `review.md` §Review-driven corrections).
 
 ## agentic-sdlc — la lente del codice
 

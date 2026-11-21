@@ -1,0 +1,38 @@
+diff --git a/ai_docs/strategic/skill_family_agent_workflows.md b/ai_docs/strategic/skill_family_agent_workflows.md
+index 0687a190..17cce54c 100644
+--- a/ai_docs/strategic/skill_family_agent_workflows.md
++++ b/ai_docs/strategic/skill_family_agent_workflows.md
+@@ -180,2 +180,4 @@ Qualunque lente sia attiva, l'agente:
+-   autore non rivede mai il proprio lavoro e la review resta in un contesto nuovo (F-100,
+-   `dispatch.md` §Guides a subagent must read).
++   autore non rivede mai il proprio lavoro e la review resta in un contesto suo, separato
++   da quello dell'autore: il secondo e il terzo giro vanno allo stesso revisore,
++   ripreso (F-100, F-105, `dispatch.md` §Guides a subagent must
++   read, `review.md` §Review-driven corrections).
+diff --git a/skills/agentic-sdlc-skill/dispatch.md b/skills/agentic-sdlc-skill/dispatch.md
+index 61e272da..6bd11560 100644
+--- a/skills/agentic-sdlc-skill/dispatch.md
++++ b/skills/agentic-sdlc-skill/dispatch.md
+@@ -145 +145,2 @@ never the reading: a subagent that applied half a guide can pass both (field cas
+-  review keeps its fresh context.
++  review keeps its own context, apart from the author's, and that context also takes
++  its later rounds (`review.md` §Review-driven corrections).
+diff --git a/skills/agentic-sdlc-skill/review.md b/skills/agentic-sdlc-skill/review.md
+index d698d259..c45b0f71 100644
+--- a/skills/agentic-sdlc-skill/review.md
++++ b/skills/agentic-sdlc-skill/review.md
+@@ -407 +407,13 @@ for code, the amended sections for a document), and require a per-finding
+-verdict — `ADDRESSED`, `NOT ADDRESSED`, or `CONTESTED` with evidence. **A PASS
++verdict — `ADDRESSED`, `NOT ADDRESSED`, or `CONTESTED` with evidence. **The
++round goes to the reviewer that ran the round before.** Where the client lets the
++session send a further message to a subagent it started, the scoped re-review is
++that message to the same reviewer: it already holds the mandate, the inputs and the
++source it read, and a new context would read them all again to judge a correction
++(field case, 2026-11: resuming the reviewer halved the cost of rounds 2 and 3). Its
++independence is from the author, never from its own earlier round, so resuming it
++keeps the review independent. A new context runs the round only where the reviewer
++cannot be resumed — the client has no such facility, or it no longer answers — where
++its context was compacted, or where the round moves to another tier; the row's notes
++say which. A resumed reviewer opens its verdict by saying whether it still holds the
++inputs as it read them or works from a compacted context; in the second case its
++verdict does not count and the round goes to a new context. **A PASS

@@ -142,7 +142,8 @@ never the reading: a subagent that applied half a guide can pass both (field cas
   moved to a higher tier gets a new context at that tier; a subagent whose context
   was compacted reports the read again for the guides its next step needs. Never
   across roles: an author is never sent its own work to review, and the independent
-  review keeps its fresh context.
+  review keeps its own context, apart from the author's, and that context also takes
+  its later rounds (`review.md` §Review-driven corrections).
 
 ## Review slots — one-shot, not iterative
 
