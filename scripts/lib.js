@@ -447,7 +447,9 @@ function wireOrientHook(options) {
 // evaluate. The owner's ruling: the hook is wired by the act the user already
 // performs — installing/updating the package — at the USER level, which the
 // installer knows exactly. `orient` is fail-open (no docs root ⇒ silent, except a
-// folder of projects with no agent-home answer, where it asks once; F-101 r58) and
+// folder of projects with no agent-home answer, where it asks once; F-101 r58;
+// and a folder with nothing to go on, where it offers once what the agent can become;
+// F-104 r63) and
 // writes nothing, so a global hook is safe by construction on unmanaged projects. Removal is a
 // STANDING opt-out: a per-target marker remembers every settings file ever
 // wired, and no install or update ever re-adds a removed hook. Deleting the

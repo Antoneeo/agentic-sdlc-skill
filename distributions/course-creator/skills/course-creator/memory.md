@@ -76,6 +76,14 @@ asks, explain, ask, and record the answer yourself with the command it names; ne
 answer for the person, never record without an answer. A recorded answer is not asked
 again; "decide later" records nothing, so it is asked again next session.
 
+- *A folder with nothing to go on* (orientation's `[what I can become]` line: no docs root,
+  no project below, no agent home around it): only when a person is in the conversation,
+  copy word for word, at the start of your first reply, the section of
+  `WHAT_I_CAN_BECOME.md` in their language, then serve their request. Ask the closing
+  question the line names: in a repository, adopting the skills for that project (yes: the
+  lens's init in the folder holding `.git`); elsewhere, an agent home (yes: the lens's
+  init, then `agent-home yes`). No: `agent-home no`, kept inside the repository's git dir
+  (never committed) or in the folder.
 - *Is this folder an agent home?* Explain the above and what each answer changes: yes
   lists its projects at session start, keeps each unit in the project its work touches,
   and shows its guides inside its projects; no changes nothing. Yes: ask for the person's

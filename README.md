@@ -59,7 +59,7 @@ watcher. Existing projects acquire the catalog on their next `index`; `recall`
 also sees live metadata. The KB lens remains the specialist for ingestion and
 taxonomy. Marketing retains its numerical validators. See the skill's `memory.md`.
 
-**Agent home.** Keep your projects and documents in one folder and it becomes your own agent's memory: the first session there asks you once, then every session lists each project's open work, consults your guides inside each project and keeps each unit in the project it belongs to. You never edit or move a file; the agent asks and acts. See `memory.md` §Agent home.
+**Agent home.** Keep your projects and documents in one folder and it becomes your own agent's memory: the first session there asks you once, then every session lists each project's open work, consults your guides inside each project and keeps each unit in the project it belongs to. You never edit or move a file; the agent asks and acts. In a folder or repository with no `ai_docs/` near it, the first session tells you once, in the author's own words, what the agent can become, and offers to start. See `memory.md` §Agent home.
 Vendoring requires all three files: the entry point, `sdlc_core.py`, `knowledge.py`.
 
 ## Installation
