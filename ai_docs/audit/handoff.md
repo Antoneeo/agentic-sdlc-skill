@@ -5,6 +5,7 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
+| F-107 Known-defects register | L3 | feat/known-defects | PLANNED | 2026-11-21 | Draft the Vision amendment to Non-Goal 1 and run the blind Vision battery; then owner approval. | HANDOFF_known_defects.md · audit/requests/REQUEST_known_defects.md |
 
 ## Project-wide notes
 
