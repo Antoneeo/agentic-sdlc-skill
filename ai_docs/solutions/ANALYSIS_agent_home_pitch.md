@@ -2,9 +2,10 @@
 id: F-104
 feature: What I can become (offer in a folder with no ai_docs)
 description: F-104 - in a folder where the agent finds no ai_docs, neither its own nor in a project below it, the agent explains what the agentic skills let it become, offers an agent home or adoption, asks once and records the answer.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-11-21
+end_date: 2026-11-21
 domain: code
 ---
 # Feature Analysis: What I can become
@@ -190,6 +191,17 @@ the F-101 marker, in the folder.
 | create a docs root | EXISTS | the lens's init | reused, never duplicated |
 | the author statement | EXISTS | `ABOUT.md` (F-103) | gains one exception |
 
+## Guide check
+
+- `GUIDE_hooks.md` (CURRENT, read whole): covers orient's wiring and diagnostics. F-104 adds one
+  line to orient's early branch and keeps P5 (diagnostics) and P6 (identical copies). Still true,
+  no update needed.
+- `GUIDE_shared_project_memory.md` (CURRENT, read whole): docs-root discovery is unchanged;
+  `docs_root_below` reuses `docs_root_at` and the ambiguous-root refusal. Still true.
+- `GUIDE_skill_family_changes.md` (CURRENT, read whole): copies counted once. Applied.
+- New guide: none. The offer's rules live in one place (`agent_home_offer_line` and its
+  docstring, `memory.md` §Agent home); no complex component was modelled that a guide lacks.
+
 ## Impact
 
 | Path (×4 where shared) | Change | Why |
@@ -299,3 +311,4 @@ batteries ×4 and `test_clients.js`.
 - 2026-11-21: scoped re-review round 3 PASS (3 WARN: R3-1 artifact alignment, R3-2 distinct keys adopt/agent_home, R3-3 one repo_top predicate) - all folded in. Design accepted by the agent (team rule).
 - 2026-11-21: implemented (d79d573f tests red, a23e37df code) BEFORE the owner's design approval: a process breach the closure review caught (B1). Design presented late; owner approved (R11). Batteries green 795/1148/811/801, test_clients green.
 - 2026-11-21: R12 delta: the speech answers "what do the skills do?" (SKILL.md x4, ABOUT.md, speech header), test pins the routing.
+- 2026-11-21: closure. Closure review FAIL -> PASS (scoped re-review), W8 fixed; R12 added; E2E_TEST and MERGE_REVIEW written; batteries, test_clients, probe green; HANDOFF removed. Not merged: merge, release and version are the owner's.

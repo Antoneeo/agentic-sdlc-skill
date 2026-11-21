@@ -91,4 +91,4 @@
 | F-101 | Agent home collaborator (many projects + KB folder) | code | L3 | COMPLETED | 2026-11-20 | 2026-11-20 | solutions/ANALYSIS_workarea_collaborator.md |
 | F-102 | Import accepts only allowed bundle paths | code | L3 | COMPLETED | 2026-11-20 | 2026-11-20 | solutions/ANALYSIS_import_allowlist.md |
 | F-103 | The skills credit their author | code | L3 | COMPLETED | 2026-11-20 | 2026-11-20 | solutions/ANALYSIS_author_attribution.md |
-| F-104 | What I can become (offer in a folder with no ai_docs) | code | L3 | IN_PROGRESS | 2026-11-21 |  | solutions/ANALYSIS_agent_home_pitch.md |
+| F-104 | What I can become (offer in a folder with no ai_docs) | code | L3 | COMPLETED | 2026-11-21 | 2026-11-21 | solutions/ANALYSIS_agent_home_pitch.md |
