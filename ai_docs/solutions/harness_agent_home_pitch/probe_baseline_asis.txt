@@ -1,0 +1,8 @@
+[O] empty     silent
+[O] docs      silent
+[O] repo      silent
+[O] repo/src  silent
+[O] group     silent
+[O] home/kb   silent
+[O] no@src    silent
+[O] marker   not in .git

@@ -68,3 +68,15 @@ whenever you like, without losing anything.
 
 You never have to write or move anything: I create and keep the files, and you can read
 them whenever you like.
+
+## Packages (not spoken)
+
+For a skill the speech names that is not installed, give its package as installable:
+
+| Skill | npm package |
+|---|---|
+| agentic-sdlc | `@antoneeo/agentic-sdlc-skill` |
+| kb-agentic | `@antoneeo/kb-agentic-skill` |
+| mkt-agentic | `@antoneeo/mkt-agentic-sdlc-skill` |
+| course-creator | `@antoneeo/course-creator` |
+| distill | `@antoneeo/distill-skill` |

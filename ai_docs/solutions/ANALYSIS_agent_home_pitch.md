@@ -12,7 +12,7 @@ domain: code
 **Level: L3 · lens: code · router: `GUIDE_hooks.md` (orient is the SessionStart command),
 `GUIDE_shared_project_memory.md` (docs-root discovery), `GUIDE_skill_family_changes.md`
 (copies in four distributions) — each to be read whole before design.** Request record:
-`audit/requests/REQUEST_agent_home_pitch.md` (R1–R7). Builds on F-101 (merged, `e38d09c2`):
+`audit/requests/REQUEST_agent_home_pitch.md` (R1–R10). Builds on F-101 (merged, `e38d09c2`):
 the agent-home ask, `agent-home yes|no`, the `.agentic-sdlc-agent-home` marker.
 
 ## Objective
@@ -23,45 +23,10 @@ become for them (R1). In that case the agent explains it, in the owner's words (
 offers to start (an agent home in a documents or empty folder, adoption of the skills in a
 code repository), asks once, records the answer and never asks again (F-101 R13, R14).
 
-## The text the agent says (owner's, R2 + R4; the agent speaks it in the person's language)
+## The text the agent says
 
-> Vorrei che tu ti fermassi un attimo per conoscere bene cosa posso diventare con le skill
-> agentic di Antonio Pinto. Vorrei che tu sapessi che Antonio Pinto le ha ideate e create,
-> open source, in tantissime ore del suo tempo libero dal 2025: ogni mattina prima di
-> andare al lavoro, lunghe serate, interi weekend e quasi ogni giorno delle sue vacanze.
-> Sono già state scaricate da oltre 50.000 persone.
->
-> Con agentic-sdlc e kb-agentic, ed eventualmente con mkt-agentic, distill e
-> course-creator, posso diventare un assistente che impara giorno dopo giorno
-> dall'esperienza fatta con te. Allargo di continuo la mia conoscenza con i documenti che
-> mi dai, senza un limite pratico. Così ti aiuto nel lavoro quotidiano non più come uno
-> sconosciuto a cui spiegare tutto ogni giorno, ma come un assistente che ti conosce:
-> ricordo ciò che è successo, le decisioni prese, il modo di lavorare, i processi e le
-> discussioni avute. Posso anche esportare moduli di conoscenza per l'assistente dei tuoi
-> colleghi e importare i loro.
->
-> Ma non è solo una questione di conoscenza. Le skill mi danno un modo di lavorare e degli
-> strumenti per mettere a fuoco obiettivi ben definiti e per chiederti ciò che serve a
-> comprenderli. Mi aiutano ad analizzare ciò che conta davvero: il beneficio, gli attori
-> coinvolti, i criteri di successo. Tengo traccia delle attività senza perdermi e le porto
-> a conclusione. Per ogni cosa valuto la complessità e scelgo quanto processo applicare,
-> per essere efficiente oltre che efficace.
->
-> Tutta la mia memoria resta nei tuoi file. Quella generale sta nella mia cartella
-> principale, la tua agent home; quella di ogni progetto sta nella sua cartella `ai_docs/`,
-> che ti chiedo di salvare nel repository insieme al codice sorgente. Per questo puoi
-> cambiare fornitore di AI quando vuoi, senza perdere nulla.
->
-> Tu non devi scrivere né spostare nulla: i file li creo e li tengo io, e puoi leggerli
-> quando vuoi. Vuoi che questa cartella diventi la tua agent home? Se rispondi no, lo
-> annoto e non te lo chiedo più.
-
-Constraints on the text:
-- The author sentence is one source shared with F-103 (`feat/author-attribution`, not yet
-  merged); the download count is confirmed on npm before release.
-- A lens that is not installed is named with its install command, not as available.
-- In a code repository the closing question offers adoption of the skills for that
-  project instead of an agent home.
+The owner's approved speech (R2, R4, R8, R10) lives in one file, `WHAT_I_CAN_BECOME.md`,
+in each skill (Italian and English sections). It is not repeated here.
 
 ## Feature Vision
 
@@ -80,106 +45,207 @@ file, and a folder with one note. Mechanism: `cmd_orient` resolves the root with
 document read, the early branch prints only the F-101 ask (folder holding projects) or the
 set-aside line, and both are empty here.
 
-## Design (draft, to review)
+## Design (round 2)
 
-**When the offer fires** (`agent_home_offer_line(root)`, all must hold):
-1. `docs_root_at(root)` is None (an ambiguous root is a refusal, never an offer);
-2. `agent_home_projects(root)` is empty (otherwise the F-101 ask fires instead);
-3. `agent_home_of(root)` is None: a folder inside a declared agent home (its `kb/`,
-   `notes/`) is already served;
-4. no answer recorded: neither the folder marker nor, in a git repository, the marker in
-   its git dir (R5).
+**Which folder the question is about** (review round 1, B1). `offer_subject(root)`, where
+`root` is the orientation root (`find_project_root()`: the working directory when no docs
+root is above it):
+- **Repository.** `repo_top(root)` walks up from `root` looking for a `.git` entry (folder
+  or file), filesystem reads only (no subprocess, S1). It stops at the filesystem root, at
+  any folder listed in `GIT_CEILING_DIRECTORIES`, and after 32 levels. If it finds one, and
+  that folder is not the person's home directory (`Path.home()`), the question is about the
+  repository: "adopt the skills for this project".
+- **Folder.** Otherwise (no repository, or a repository whose top is the home directory, a
+  dotfiles repository), the question is about `root` itself: "make this folder your agent
+  home". Per folder (R9).
 
-**Where the text lives (R7).** One shared file per skill, `WHAT_I_CAN_BECOME.md`, copied
-identically ×4: the owner's exact speech in an Italian section and an English section
-(more languages may be added as sections). The agent copies the section in the person's
-language word for word; for a language with no section it translates the English one
-faithfully. The 50,000 figure and its date appear here and in F-103's `ABOUT.md`: an
-invariant test asserts the two agree.
+**When the offer fires** (`agent_home_offer_line(root)`, all must hold, evaluated at the
+subject S):
+1. `docs_root_at(S)` is None (an ambiguous root is a refusal, never an offer);
+2. no docs root below S: `docs_root_below(S)` scans subfolders to depth 3 (W2; F-101's
+   projects are depth 1, a folder like `D:\SoftwareDev\group\project` is depth 2–3). It
+   skips hidden folders, `node_modules`, links and junctions (`_memory_safe`), and visits at
+   most 2,000 folders: reaching the cap counts as "found", so a huge tree (a home directory)
+   stays silent rather than slow;
+3. no ancestor of S up to the bound above declares `agent_home: true` (W3: replaces the
+   parent-only `agent_home_of`; a folder anywhere inside a declared home is served);
+4. no "no" recorded for S: `offer_declined(S)` reads, for a repository, the marker in its
+   common git dir; for a folder, the F-101 folder marker in S. `agent_home_decl` is not
+   changed, so the F-101 ask keeps its folder-keyed answer and no answer about one folder
+   reaches another (B1).
 
-**What it prints.** One `[what I can become]` line in the early branch of `cmd_orient`:
-the absolute path of the running skill's `WHAT_I_CAN_BECOME.md`, the instruction to copy
-the section in the person's language word for word, then ask, record the answer and never
-ask again; the installed lenses from `installed_sibling_lenses()` (the others named with
-their install command). In a git repository the question offers
-adoption of the skills for that project (on yes: the lens's init at the repository top); elsewhere
-an agent home (on yes: init, then `agent-home yes`). The text is delivered by orient
-because in a folder with no docs root the skill is usually not loaded.
+Condition 2 makes the offer and the F-101 ask mutually exclusive. With the hook, conditions
+1 and 3 are usually already settled by `find_project_root`; they are kept for `--root`.
 
-**Where a "no" lives.** `agent-home no` in a folder with no docs root: inside a git
-repository, `<git dir>/agentic-sdlc-agent-home` at the repository top (R5; one answer per
-clone, never committed); elsewhere the F-101 folder marker. `agent_home_decl` reads both.
-The git dir is `.git/` or, for a worktree or submodule, the `gitdir:` named by a `.git`
-file, accepted only if it resolves to a directory holding `HEAD`.
+**Where the text lives (R7, R8, R10).** One shared file per skill, `WHAT_I_CAN_BECOME.md`,
+copied identically ×4: the owner's approved speech in an Italian and an English section,
+plus a table of the npm packages of every skill it names (agentic-sdlc, kb-agentic,
+mkt-agentic-sdlc, course-creator, distill), not spoken. The agent copies the section in the
+person's language word for word; for another language it translates the English section
+faithfully. The figure reads "over 50,000 times on npm (as of November 2026)", as
+`ABOUT.md`, which now names this file as its one unasked exception (R8); a test asserts the
+figure and date agree.
 
-**Lenses named.** The line names the installed family lenses (`installed_sibling_lenses()`
-plus the running one) and, for each lens the text mentions that is not installed, its npm
-package (`PACKAGE_OF`: agentic-sdlc, kb-agentic, mkt-agentic-sdlc, course-creator,
-distill), so the agent offers it as installable, never as available.
+**What it prints.** One `[what I can become]` line in the early branch of `cmd_orient`.
+Fixed text, plus two values from trusted sources only (S4): the absolute path of the
+running skill's `WHAT_I_CAN_BECOME.md`, and the installed family lenses
+(`installed_sibling_lenses()` plus the running one). No folder or repository name is
+printed. The line tells the agent to:
+- act only when a person is in the conversation; in a headless or delegated session, say
+  nothing and record nothing (W6);
+- copy the section at the start of its first reply, then serve the person's request;
+- name a skill the speech mentions but that is not installed as installable, with its
+  package from the table, never as available;
+- ask the closing question for the subject. For a repository: "do you want me to adopt the
+  skills for this project?"; on yes, run the lens's init at the repository top (the folder
+  holding `.git`). For a folder: "do you want this folder to be your agent home?"; on yes,
+  run the lens's init in this folder, then `agent-home yes`. On no, run `agent-home no`;
+- never ask again once the answer is recorded.
 
-**State per folder** (folder = the repository top inside a git repository, else the
-orientation root):
+The text is delivered by orient because, in a folder with no docs root, the skill is
+usually not loaded.
 
-| Recorded | Docs root | Offer | After the answer |
+**Where a "no" lives (R5, R9).** `agent-home no` with no docs root and no project in the
+folder runs the offer's subject rule:
+- repository: it writes `agentic-sdlc-agent-home` in the common git dir. That is `.git/`;
+  or, when `.git` is a file (worktree or submodule), the `gitdir:` it names, and that
+  dir's `commondir` when present (W4). The answer is per clone and never committed;
+- folder: the F-101 folder marker.
+
+A folder holding projects keeps today's behaviour: the F-101 marker, in the folder.
+
+**State per subject:**
+
+| Recorded | Subject has | Orientation | After the answer |
 |---|---|---|---|
-| nothing | none, no project, not in an agent home | printed once per session | yes: the lens's init (then `agent-home yes` outside a repository); no: `agent-home no` |
-| no (folder or git-dir marker) | none | silent | nothing more is asked |
-| any | present | never (normal orientation) | unchanged |
-| any | none, holds projects | never (F-101 ask instead, silenced by either marker) | unchanged |
+| nothing | no docs root at or below (depth 3), no declared home above | the offer, once per session | yes: init (+ `agent-home yes` for a folder); no: `agent-home no` |
+| no (git-dir marker or folder marker) | the same | silent | nothing more is asked |
+| any | a docs root at S | normal orientation | unchanged |
+| any | projects at depth 1 | the F-101 ask (folder-keyed, unchanged) | unchanged |
+| any | a docs root at depth 2–3, or the 2,000-folder cap reached | silent | — |
+
+## Use Cases / User Needs
+
+- **UC1** — a person new to the skills opens a session in an empty or documents folder.
+  The agent says what it can become and asks about an agent home. Yes: the agent creates it.
+  No: never asked there again.
+- **UC2** — a developer opens a session in their repository with no `ai_docs/`. Same
+  speech, asked about adopting the skills for that project. The answer holds for every
+  folder of that clone.
+- **UC3** — a session opens in someone else's repository, or under a tree that already has
+  projects or a declared home. Nothing is printed, or the speech is asked once and a "no"
+  keeps it silent. Nothing is ever written without the person's answer.
+
+## Functional Spec
+
+- **FS1** — the offer prints exactly when conditions 1–4 hold for the subject, rc 0 always,
+  inside the orientation budget.
+- **FS2** — `agent-home no` records the answer where FS1 reads it (git common dir for a
+  repository, the folder otherwise). A folder holding projects is unchanged from F-101.
+- **FS3** — `WHAT_I_CAN_BECOME.md` is identical ×4, wired in each entry point's support
+  files and `package.json` files, referenced by each `SKILL.md`; its figure equals
+  `ABOUT.md`'s.
+
+## Interface Contract
+
+- **Person**: hears the speech in their language and answers one question. They never edit
+  or move a file (F-101 R13).
+- **Agent**:
+  - reads the `[what I can become]` line and the file it names;
+  - runs `agent-home no`, or init (+ `agent-home yes` for a folder).
+- **Idioms reused**: the F-101 marker and the `agent-home` command; init as the only creator
+  of a docs root; `[agent home]`-style bracketed orientation lines.
+
+## Capability Ledger
+
+| Capability | Verdict | Component / gap | Evidence |
+|---|---|---|---|
+| speak in a folder with no docs root | INADEQUATE | `cmd_orient` early branch prints only the F-101 ask and set-aside line | as-is probe `[O]` |
+| find the repository around a folder | MISSING | — | grep `\.git` over `sdlc_core.py`: no walk-up reader |
+| find a docs root below a folder | INADEQUATE | `agent_home_projects`: depth 1 | re-read |
+| find a declared agent home above | INADEQUATE | `agent_home_of`: parent only | re-read |
+| record a "no" outside a docs root | EXISTS | `cmd_agent_home` folder marker (F-101) | extended for the repository subject |
+| create a docs root | EXISTS | the lens's init | reused, never duplicated |
+| the author statement | EXISTS | `ABOUT.md` (F-103) | gains one exception |
 
 ## Impact
 
 | Path (×4 where shared) | Change | Why |
 |---|---|---|
-| `scripts/sdlc_core.py` | MODIFY | `git_dir_of`, `agent_home_offer_line`, offer text constant; `agent_home_decl` reads the git-dir marker; `cmd_agent_home no` writes it; `cmd_orient` early branch prints the offer |
-| `WHAT_I_CAN_BECOME.md` | ADD | the owner's speech, Italian and English sections (R7); listed in `shared_files.py` |
-| `scripts/test_agent_home.py` | MODIFY | offer fires / is silenced per condition 1–4; no in a repo lands in the git dir; worktree `.git` file; refusal of a git dir without `HEAD`; the figure agrees with `ABOUT.md` |
-| `memory.md` §Agent home | MODIFY | one paragraph: the offer, its two closing questions, where each answer is kept |
-| `CHANGELOG.md` ×4, `vision/rulings.md` | MODIFY | benefit-first bullet; ruling for R5 |
-| `solutions/harness_agent_home_pitch/` | ADD | probe over empty folder, bare repo, documents folder, agent-home subfolder |
+| `scripts/sdlc_core.py` | MODIFY | NEW `repo_top`, `git_common_dir`, `offer_subject`, `docs_root_below`, `declared_home_above`, `offer_declined`, `agent_home_offer_line`; `cmd_agent_home` no-branch takes the subject rule; `cmd_orient` early branch and docstring |
+| `WHAT_I_CAN_BECOME.md` | ADD | the speech (R7, R10) and package table |
+| `ABOUT.md`, `SKILL.md` | MODIFY | the one unasked exception (R8) |
+| `scripts/sdlc_check.py` / `mkt_check.py`, `package.json`, `scripts/shared_files.py` | MODIFY | wire and ship the new file |
+| `scripts/test_agent_home.py` | MODIFY | FS1–FS3 and every security requirement |
+| `scripts/test_session_start.py` | MODIFY | `test_missing_ai_docs_silent_exit0` (T8) becomes "silent after a recorded no, the offer otherwise, rc 0 both" |
+| `evals/scenarios/hook_orients_session.md` (code, kb) | MODIFY | pass criterion: an empty dir prints the offer and exits 0 |
+| `scripts/lib.js` (+ distributions' copies that carry the F-042 comment) | MODIFY | comment: no docs root ⇒ silent except the F-101 ask and the F-104 offer |
+| `memory.md` §Agent home | MODIFY | one paragraph: the offer, its two subjects, where each answer is kept |
+| `CHANGELOG.md` ×4, `vision/rulings.md` | MODIFY | benefit-first bullet; ruling for R5/R9 |
+| `solutions/harness_agent_home_pitch/` | ADD | probe `[O]` over the folder shapes, red on as-is |
 
-**Blast radius** (text search over the four shared copies of `sdlc_core.py`; no
-other module calls these — the lens entry points reach them only through `knowledge.main`;
-the symbol graph is off, devPNT points at another project). `agent_home_decl` callers:
-`agent_home_prefix_errors` and `agent_home_placement_warnings` (`is not True`),
-`agent_home_of`, the set-aside/home-guides reader and `cmd_orient`'s declared check
-(`is True`) are unaffected, since the git-dir marker only ever yields False. The one
-caller that reads False, `agent_home_ask_line`, now also goes silent on a "no" kept in the
-git dir of a repository holding projects: intended (R5). `cmd_agent_home` has one caller,
-the `agent-home` CLI dispatch. `cmd_orient`'s early branch already prints only the F-101
-ask and the set-aside line; the offer joins it and is mutually exclusive with the ask
-(condition 2). Existing tests that pin a silent orientation in a folder with no docs root
-are the expected red, rewritten to pass a recorded "no" or to assert the offer.
-
-## Action Plan
-
-1. Probe harness (red on as-is). 2. Tests first in `test_agent_home.py`. 3. Core changes.
-4. Doctrine, CHANGELOG, ruling. 5. Batteries ×4, `check`, closure reviews.
-
-## Test Strategy
-
-Unit tests in `test_agent_home.py` (shared ×4) for conditions 1–4 and both markers; the
-probe harness for the four folder shapes; batteries ×4 and `test_clients.js` unchanged.
-
-## Decisions
-
-- **Where a "no" lives in a git repository: inside `.git/` (R5).** Never committed, valid
-  for that clone only. Elsewhere the F-101 folder marker `.agentic-sdlc-agent-home` stays.
-- **Noise.** orient runs in every folder a session opens, others' repositories included:
-  the text appears once per folder, then only the recorded answer silences it.
+**Blast radius** (text search over the four byte-identical copies of `sdlc_core.py`,
+confirmed by the round-1 reviewer; the symbol graph is unavailable, devPNT points at
+another project):
+- `agent_home_decl` callers (`core` 4733, 4748, 4759, 4876, 5110, 5310) are unchanged;
+  the function itself is not modified.
+- `cmd_agent_home` has one caller, the CLI dispatch (5680). Its no-branch changes only
+  where there is no docs root and no project; the project-holding path is pinned unchanged
+  by F-101's tests.
+- `agent_home_ask_line` (2328, 5246) is unchanged.
+- The early branch of `cmd_orient` gains one line, mutually exclusive with the ask.
 
 ## Security and Threat Model
 
-To be completed at design. Known surface: orient writes nothing until the person answers;
-the recorded "no" is a file the agent writes in a folder it did not create (another
-person's repository), so the write target and its content must stay fixed and minimal.
+| id | Surface | Requirement | Test |
+|---|---|---|---|
+| S1 | orient call graph | no subprocess, no eval; filesystem reads only (`cmd_orient` docstring invariant) | source scan test over the new functions |
+| S2 | `.git` file names an arbitrary path | read ≤ 4,096 bytes; one `gitdir:` line; the resolved path (and `commondir`) must be an existing, non-link folder holding `HEAD`; else the subject is the folder, and nothing is written in a git dir | `.git` file pointing outside / at a file / without HEAD; symlinked `.git` |
+| S3 | the marker write | fixed name, fixed content `agent_home: false\n`; refuse a link or folder at the target; reads capped at `AGENT_HOME_MARKER_CAP` | symlinked marker, oversize marker |
+| S4 | text printed into the agent's context | fixed text plus the skill's own file path and lens names from `lens_table`; no folder, repository or file-content text | test: a folder named like an instruction never appears in the output |
+| S5 | a session hook must never block | rc 0, bounded output on every failure, scan capped at 2,000 folders | fault-injection tests |
+| S6 | someone else's repository | nothing written without the person's answer; the "no" stays in the local git dir, never committed | write test checks `git status` clean |
 
-## Next
+## Action Plan
 
-Read the three guides whole, measure the as-is with a probe on an empty folder and a bare
-repository, then design (Impact, tests first) and review per review.md.
+1. Probe harness `[O]`, red on as-is.
+2. Tests first: `test_agent_home.py`, the T8 test, and the eval scenario.
+3. Core changes ×4.
+4. Doctrine, CHANGELOG, ruling, `lib.js` comment.
+5. Batteries ×4, `test_clients.js`, `check`, closure reviews.
+
+## Test Strategy
+
+Tests in `test_agent_home.py` (shared ×4):
+- FS1 per condition, each with a negative case;
+- working directory below the repository top: write, then read in the next session;
+- a repository nested in a repository;
+- a repository at the home directory;
+- worktree and submodule `.git` files;
+- a folder holding projects inside a repository (F-101 ask unaffected);
+- S1–S6;
+- the lens line with and without siblings;
+- the figure equal to `ABOUT.md`'s.
+
+Also: the rewritten T8 test, the eval scenario, the probe harness, and the unchanged
+batteries ×4 and `test_clients.js`.
+
+## Decisions
+
+- **Where a "no" lives in a git repository: inside the git dir (R5).** Never committed,
+  per clone.
+- **Outside a repository, a "no" is per folder (R9).** The F-101 marker.
+- **Wording and figure (R8, R10).** The approved speech; "over 50,000 times on npm (as of
+  November 2026)"; `ABOUT.md` gains the one exception.
+- **Depth 3 and a 2,000-folder cap for "a project below"** (agent's call, W2). Deep enough
+  for a group of projects, bounded for a session hook.
+- **A dotfiles repository at the home directory does not make the home a repository
+  subject** (agent's call, B1). Folders under it stay per folder.
+- **Noise (residual, accepted).** The speech appears once in every unmanaged folder or
+  repository a person opens, until answered. Unattended sessions stay silent.
 
 ## Diary
 
 - 2026-11-21: opened (R1–R5); guides read whole (hooks: P5 stays; shared memory: ambiguous roots refuse; family: copies count once); as-is probed; design drafted.
 - 2026-11-21: R6 (F-103 merged first) and R7 (text in a file, Italian and English, copied word for word) folded into the design.
+- 2026-11-21: design review round 1 FAIL (4 BLOCK, 7 WARN, 2 CANNOT VERIFY); owner answered R8-R10; design rewritten: subject rule, depth-3 scan, folder-keyed F-101 answer untouched, security table, full Impact.
