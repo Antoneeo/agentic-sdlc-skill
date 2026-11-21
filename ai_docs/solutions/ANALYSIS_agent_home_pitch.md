@@ -51,31 +51,37 @@ set-aside line, and both are empty here.
 `root` is the orientation root (`find_project_root()`: the working directory when no docs
 root is above it):
 - **Repository.** `repo_top(root)` walks up from `root` looking for a `.git` entry (folder
-  or file), filesystem reads only (no subprocess, S1). It stops at the filesystem root, at
-  any folder listed in `GIT_CEILING_DIRECTORIES`, and after 32 levels. If it finds one, and
-  that folder is not the person's home directory (`Path.home()`), the question is about the
-  repository: "adopt the skills for this project".
+  or file), filesystem reads only (no subprocess, S1). It always examines `root` itself,
+  then each parent; it stops before entering a parent listed in `GIT_CEILING_DIRECTORIES`
+  (as git does: a ceiling applies only to ancestors), at the filesystem root, and after 32
+  levels. If it finds one, and that folder is not the person's home directory, the
+  question is about the repository: "adopt the skills for this project".
 - **Folder.** Otherwise (no repository, or a repository whose top is the home directory, a
   dotfiles repository), the question is about `root` itself: "make this folder your agent
   home". Per folder (R9).
+- **Never the home directory itself.** When S is the home directory, no offer: a "yes"
+  there would make `~/ai_docs` the docs root of every folder below it (`find_project_root`).
+  `Path.home()` failing counts as "no offer" (fail open, S5).
 
-**When the offer fires** (`agent_home_offer_line(root)`, all must hold, evaluated at the
-subject S):
-1. `docs_root_at(S)` is None (an ambiguous root is a refusal, never an offer);
-2. no docs root below S: `docs_root_below(S)` scans subfolders to depth 3 (W2; F-101's
+**When the offer fires** (`agent_home_offer_line(root)`). It is None whenever
+`agent_home_ask_line(root)` is not None (round 2, N1: the two never print together).
+Otherwise all must hold, checked in this order so the cheap reads come first and the
+scan is paid only by a folder that has never answered (N2):
+1. no "no" recorded for S (`offer_declined`, below);
+2. `docs_root_at(S)` is None (an ambiguous root is a refusal, never an offer);
+3. no ancestor of S declares `agent_home: true` (W3: replaces the parent-only
+   `agent_home_of`; a folder anywhere inside a declared home is served). Bounded by 32
+   levels only, never by the git ceiling (N5);
+4. no docs root below S: `docs_root_below(S)` scans subfolders to depth 3 (W2; F-101's
    projects are depth 1, a folder like `D:\SoftwareDev\group\project` is depth 2–3). It
    skips hidden folders, `node_modules`, links and junctions (`_memory_safe`), and visits at
    most 2,000 folders: reaching the cap counts as "found", so a huge tree (a home directory)
-   stays silent rather than slow;
-3. no ancestor of S up to the bound above declares `agent_home: true` (W3: replaces the
-   parent-only `agent_home_of`; a folder anywhere inside a declared home is served);
-4. no "no" recorded for S: `offer_declined(S)` reads, for a repository, the marker in its
-   common git dir; for a folder, the F-101 folder marker in S. `agent_home_decl` is not
-   changed, so the F-101 ask keeps its folder-keyed answer and no answer about one folder
-   reaches another (B1).
+   stays silent rather than slow.
 
-Condition 2 makes the offer and the F-101 ask mutually exclusive. With the hook, conditions
-1 and 3 are usually already settled by `find_project_root`; they are kept for `--root`.
+`offer_declined(S)` reads, for a repository, the marker in its common git dir; for a
+folder, the F-101 folder marker in S. Each answer is read only for the subject it was given
+for, so no answer about one folder reaches another (B1). With the hook, conditions 2 and 3
+are usually already settled by `find_project_root`; they are kept for `--root`.
 
 **Where the text lives (R7, R8, R10).** One shared file per skill, `WHAT_I_CAN_BECOME.md`,
 copied identically ×4: the owner's approved speech in an Italian and an English section,
@@ -90,15 +96,16 @@ figure and date agree.
 Fixed text, plus two values from trusted sources only (S4): the absolute path of the
 running skill's `WHAT_I_CAN_BECOME.md`, and the installed family lenses
 (`installed_sibling_lenses()` plus the running one). No folder or repository name is
-printed. The line tells the agent to:
+printed. `distill` is not a family lens, so the line tells the agent to check its own skill
+list for it (W1). The line tells the agent to:
 - act only when a person is in the conversation; in a headless or delegated session, say
   nothing and record nothing (W6);
 - copy the section at the start of its first reply, then serve the person's request;
 - name a skill the speech mentions but that is not installed as installable, with its
   package from the table, never as available;
 - ask the closing question for the subject. For a repository: "do you want me to adopt the
-  skills for this project?"; on yes, run the lens's init at the repository top (the folder
-  holding `.git`). For a folder: "do you want this folder to be your agent home?"; on yes,
+  skills for this project?"; on yes, run the lens's init in the nearest folder at or
+  above the working directory that holds `.git` (N6). For a folder: "do you want this folder to be your agent home?"; on yes,
   run the lens's init in this folder, then `agent-home yes`. On no, run `agent-home no`;
 - never ask again once the answer is recorded.
 
@@ -112,7 +119,13 @@ folder runs the offer's subject rule:
   dir's `commondir` when present (W4). The answer is per clone and never committed;
 - folder: the F-101 folder marker.
 
-A folder holding projects keeps today's behaviour: the F-101 marker, in the folder.
+**A folder holding projects that is itself a repository top (N3).** The F-101 question is
+asked there. Its "no" also goes in the common git dir (R5: "a no in a git repository lives
+inside .git/"), and `agent_home_decl` reads that marker only when `root` is itself the
+repository top. The answer stays keyed to the same folder and never reaches a subfolder.
+Rejected: keeping F-101's working-tree marker there. That leaves a committable file in the
+repository, against R5. Anywhere else, a folder holding projects keeps today's behaviour:
+the F-101 marker, in the folder.
 
 **State per subject:**
 
@@ -187,8 +200,11 @@ A folder holding projects keeps today's behaviour: the F-101 marker, in the fold
 **Blast radius** (text search over the four byte-identical copies of `sdlc_core.py`,
 confirmed by the round-1 reviewer; the symbol graph is unavailable, devPNT points at
 another project):
-- `agent_home_decl` callers (`core` 4733, 4748, 4759, 4876, 5110, 5310) are unchanged;
-  the function itself is not modified.
+- `agent_home_decl` gains one read: the git-dir marker, only when `root` is itself a
+  repository top with no docs root (N3). It returns False, never True. So its callers that
+  test `is True` or `is not True` (`core` 4733, 4748, 4876, 5110, 5310) cannot change. The
+  one that reads False, `agent_home_ask_line` (4759), goes silent exactly there, as R5
+  intends.
 - `cmd_agent_home` has one caller, the CLI dispatch (5680). Its no-branch changes only
   where there is no docs root and no project; the project-holding path is pinned unchanged
   by F-101's tests.
@@ -200,7 +216,7 @@ another project):
 | id | Surface | Requirement | Test |
 |---|---|---|---|
 | S1 | orient call graph | no subprocess, no eval; filesystem reads only (`cmd_orient` docstring invariant) | source scan test over the new functions |
-| S2 | `.git` file names an arbitrary path | read ≤ 4,096 bytes; one `gitdir:` line; the resolved path (and `commondir`) must be an existing, non-link folder holding `HEAD`; else the subject is the folder, and nothing is written in a git dir | `.git` file pointing outside / at a file / without HEAD; symlinked `.git` |
+| S2 | `.git` file names an arbitrary path | read ≤ 4,096 bytes for `.git` and `commondir` alike; one `gitdir:` line; the resolved path (and `commondir`) must be an existing, non-link folder holding `HEAD`; else the subject is the folder, and nothing is written in a git dir | `.git` file pointing outside / at a file / without HEAD; symlinked `.git` |
 | S3 | the marker write | fixed name, fixed content `agent_home: false\n`; refuse a link or folder at the target; reads capped at `AGENT_HOME_MARKER_CAP` | symlinked marker, oversize marker |
 | S4 | text printed into the agent's context | fixed text plus the skill's own file path and lens names from `lens_table`; no folder, repository or file-content text | test: a folder named like an instruction never appears in the output |
 | S5 | a session hook must never block | rc 0, bounded output on every failure, scan capped at 2,000 folders | fault-injection tests |
@@ -222,7 +238,14 @@ Tests in `test_agent_home.py` (shared ×4):
 - a repository nested in a repository;
 - a repository at the home directory;
 - worktree and submodule `.git` files;
-- a folder holding projects inside a repository (F-101 ask unaffected);
+- a folder holding projects inside a repository (F-101 ask unaffected, and the offer
+  silent: N1);
+- a folder holding projects at a repository top: "no" lands in the git dir (N3);
+- the scan never runs after a recorded "no" (order, N2), and reaching the cap means
+  silent;
+- the home directory: no offer; `Path.home()` raising: no offer, rc 0;
+- a declared home above a git ceiling still silences (N5);
+- S2 rejected: the folder question prints, not the repository one (N6);
 - S1–S6;
 - the lens line with and without siblings;
 - the figure equal to `ABOUT.md`'s.
@@ -237,15 +260,26 @@ batteries ×4 and `test_clients.js`.
 - **Outside a repository, a "no" is per folder (R9).** The F-101 marker.
 - **Wording and figure (R8, R10).** The approved speech; "over 50,000 times on npm (as of
   November 2026)"; `ABOUT.md` gains the one exception.
-- **Depth 3 and a 2,000-folder cap for "a project below"** (agent's call, W2). Deep enough
-  for a group of projects, bounded for a session hook.
-- **A dotfiles repository at the home directory does not make the home a repository
-  subject** (agent's call, B1). Folders under it stay per folder.
-- **Noise (residual, accepted).** The speech appears once in every unmanaged folder or
-  repository a person opens, until answered. Unattended sessions stay silent.
+- **Depth 3 and a 2,000-folder cap for "a project below"** (agent's call, W2/N4). Deep
+  enough for a group of projects, bounded for a session hook (measured: a home directory
+  has 8,521 folders to depth 3, 1.6 s for a full scan).
+  - Rejected: depth 1. The owner's own `D:/SoftwareDev`, with projects at depth 2, would be
+    offered an agent home, against R1.
+  - Rejected: no cap. Too slow for a session hook.
+  - Rejected: offering when the cap is reached. A huge tree probably holds projects.
+  - Residual: a Documents folder with more than 2,000 folders is never offered. The person
+    can still ask for an agent home.
+- **The home directory never gets the offer, and a dotfiles repository at home is not a
+  repository subject** (agent's call, B1/N2/N4). A "yes" at home would put every folder
+  under one docs root.
+  - Rejected: treating home like any folder.
+- **Noise (residual, accepted by the owner's R1).** The speech appears once in every
+  unmanaged folder or repository a person opens, until answered. Unattended sessions stay
+  silent.
 
 ## Diary
 
 - 2026-11-21: opened (R1–R5); guides read whole (hooks: P5 stays; shared memory: ambiguous roots refuse; family: copies count once); as-is probed; design drafted.
 - 2026-11-21: R6 (F-103 merged first) and R7 (text in a file, Italian and English, copied word for word) folded into the design.
 - 2026-11-21: design review round 1 FAIL (4 BLOCK, 7 WARN, 2 CANNOT VERIFY); owner answered R8-R10; design rewritten: subject rule, depth-3 scan, folder-keyed F-101 answer untouched, security table, full Impact.
+- 2026-11-21: design review round 2 PASS provisional (7 WARN); N1-N7 folded in: offer yields to the F-101 ask, check order, home excluded, git-dir no for a repo top holding projects, walk bounds, yes-path wording, harness shapes.

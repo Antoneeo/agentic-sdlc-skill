@@ -3,6 +3,7 @@
 [O] repo      silent
 [O] repo/src  silent
 [O] group     silent
+[O] withproj  silent
 [O] home/kb   silent
 [O] no@src    silent
 [O] marker   not in .git
