@@ -51,3 +51,7 @@ Context (agent): before the design, three ceremony doubts with pros and cons. Q1
 ### R7 — 2026-11-21 — design approved, with its ceremony cost (owner)
 Context (agent): presented the F-107 design (register in `memory.md`, residuals moved from the ANALYSIS template, advisory `check` note) with its ceremony cost per level, the review outcome (FAIL -> PASS, 2 rounds), the replay (v3 green; the sentence tying reading to the reach rule added after the review PASS, not re-reviewed) and the declared limits. Asked: "Approvi il progetto del registro, compreso il suo costo in cerimonia, o vuoi discuterne?"
 > Approvo
+
+### R8 — 2026-11-21 — merge (owner)
+Context (agent): F-107 closed on feat/known-defects (closure review PASS, 6 findings answered and not re-reviewed, four batteries green, check CLEAN); nothing merged or pushed. Asked: "Unisco F-107 in main, o prima vuoi rivedere la MERGE_REVIEW?"
+> Sì, unisci
