@@ -3,7 +3,7 @@
 
 | ID | Feature | Domain | Level | Status | Started | Finished | Doc |
 |---|---|---|---|---|---|---|---|
-| C-001 | Corso su kb-agentic e agentic-sdlc | course | L3 | IN_PROGRESS | 2026-09-27 |  | solutions/ANALYSIS_course_agentic-sdlc-kb-agentic.md |
+| C-001 | Corso su kb-agentic e agentic-sdlc | course | L3 | CANCELLED | 2026-09-27 | 2026-11-21 | solutions/ANALYSIS_course_agentic-sdlc-kb-agentic.md |
 | F-001 | Vision Governance | code | L3 | COMPLETED | 2026-06-07 | 2026-06-07 | solutions/ANALYSIS_vision_governance.md |
 | F-002 | Agentic SDLC vNext | code | L3 | COMPLETED | 2026-06-13 | 2026-06-13 | solutions/ANALYSIS_agentic_sdlc_vnext.md |
 | F-003 | devPNT Seam (coexistence contract) | code | L3 | COMPLETED | 2026-07-02 | 2026-07-02 | solutions/ANALYSIS_devpnt_seam.md |
@@ -70,7 +70,7 @@
 | F-077 | kb intake hygiene — secrets redacted at intake, adoption on an existing ai_docs, one home per source text | code | L3 | COMPLETED | 2026-10-23 | 2026-10-23 | solutions/ANALYSIS_kb_intake_hygiene.md |
 | F-080 | Spec/code divergence state shared by the two skills | code | L3 | COMPLETED | 2026-10-23 | 2026-10-23 | solutions/ANALYSIS_spec_code_divergence.md |
 | F-081 | Spec/code divergence marker in Hybrid projects | code | L3 | COMPLETED | 2026-10-23 | 2026-10-23 | solutions/ANALYSIS_spec_code_divergence_hybrid.md |
-| F-082 | F-082 | code | L3 | PLANNED | 2026-10-23 |  | solutions/ANALYSIS_codex_agents_skills.md |
+| F-082 | F-082 | code | L3 | CANCELLED | 2026-10-23 | 2026-11-21 | solutions/ANALYSIS_codex_agents_skills.md |
 | F-083 | kb import keeps a foreign ruling foreign — prov IMPORTED, origin named in its note, its set reopened until ratified | code | L3 | COMPLETED | 2026-10-23 | 2026-10-26 | solutions/ANALYSIS_kb_import_ruling.md |
 | F-084 | kb corpus reach — the project files the corpus never examined, and the documents the project sent out | code | L3 | COMPLETED | 2026-10-26 | 2026-10-27 | solutions/ANALYSIS_kb_corpus_reach.md |
 | F-085 | The agent's working model — constraints extractable, synthesized, recalled | code | L3 | COMPLETED | 2026-10-27 | 2026-10-27 | solutions/ANALYSIS_working_model.md |

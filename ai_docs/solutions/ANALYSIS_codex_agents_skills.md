@@ -1,9 +1,10 @@
 ---
 description: F-082 - on Codex the installer copies each skill into $HOME/.agents/skills/<name>/ (the user location OpenAI documents); the old $CODEX_HOME/skills/<name> path becomes a directory link to it (older Codex keeps loading, current Codex lists it once), a pre-existing legacy folder is moved to a backup, never deleted. Four distributions here plus distill-skill.
-status: PLANNED
+status: CANCELLED
 feature: F-082
 id: F-082
-start_date: 2026-10-23
+start_date: 2026-10-23
+end_date: 2026-11-21
 level: L3
 branch: fix/codex-agents-skills
 ---
@@ -327,3 +328,4 @@ user's `config.toml` carries a value the CLI rejects) lists each installed skill
   POSIX run of S4 (FS-7), Q2–Q4, design review round 3. Before merging, bring in `main`:
   the other F-075 changed `orient` in `sdlc_core.py`, so the line references to
   `_orient_entries_in` above must be re-derived.
+- 2026-11-21: CANCELLED, not implemented. Owner: «F-082 è completato credo. So che funziona anche sugli altri PC con gli hook che si attivano». Checked: `origin/fix/codex-agents-skills` holds nothing beyond main, and main installs only into `$CODEX_HOME/skills` (no `.agents` path in `scripts/lib.js`). Codex still loads the skills from there on the owner's PCs, so the need is not observed. Reopen if a Codex release stops reading `$CODEX_HOME/skills`.

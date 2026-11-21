@@ -3,9 +3,9 @@ id: C-001
 feature: Corso su kb-agentic e agentic-sdlc
 domain: course
 level: L3
-status: IN_PROGRESS
+status: CANCELLED
 start_date: 2026-09-27
-end_date:
+end_date: 2026-11-21
 ---
 # Course Analysis: kb-agentic e agentic-sdlc
 
@@ -103,3 +103,4 @@ Gate course e repository, hash snapshot, metadata e rinvii; validazione meccanic
 
 ## Diary / Current State
 Storia precedente preservata in history_3_2/ANALYSIS_course_agentic-sdlc-kb-agentic.md. Il2026-10-04 l’autore richiede la correzione del corso secondo il report. Review design gpt-6-astra indipendente: FAIL con2BLOCK e3WARN, poi PASS dopo correzioni UC5/IC4, rischi, causalità, criterioO1 e builder. Review materiale: grafo e distinzioni promesse corretti, citazioni e baseline precisate; PASS finale su materiale, conformance e diagnosi. Gate course:0errori/0warning. Tentativi e limiti in SIMULATION_REPORT e simulation_4_0/REVIEW.md: controllo già capace, nessun beneficio causale dimostrato. Il2026-10-05 Antonio richiede le slide: consegnato PPTX4.0 con43slide, contenuti visibili integrali e note del relatore distinte. Verifica package/layout/import, confronto testo/fonti e ispezione di tutte43slide superati; PowerPoint nativo non eseguito. Evidenze in presentations/course-creator-session/work/ppt-4.0/. C-001 resta IN_PROGRESS per riscontri dell’autore. Nessun commit, pubblicazione o nuova regola di course-creator.
+- 2026-11-21: CANCELLED by the owner: «C-001, il corso poi l'ho fatto da un'altra parte. Cancella questo». The 4.0 source stays on main as history.

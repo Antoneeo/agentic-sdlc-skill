@@ -31,3 +31,7 @@ document the Codex hook in ENFORCEMENT (recommended) or leave it as is.
 ### R4 — 2026-10-23 — local paths removed (agent note, not an owner statement)
 At the owner's request, R1's `Source:` line names the course project's request record
 instead of its local path on the authoring machine; the owner's quotations are unchanged.
+
+### R5 — 2026-11-21 — closed by the owner
+
+> F-082 è completato credo. So che funziona anche sugli altri PC con gli hook che si attivano
