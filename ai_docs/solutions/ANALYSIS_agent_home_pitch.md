@@ -112,7 +112,22 @@ clone, never committed); elsewhere the F-101 folder marker. `agent_home_decl` re
 The git dir is `.git/` or, for a worktree or submodule, the `gitdir:` named by a `.git`
 file, accepted only if it resolves to a directory holding `HEAD`.
 
-## Impact (draft)
+**Lenses named.** The line names the installed family lenses (`installed_sibling_lenses()`
+plus the running one) and, for each lens the text mentions that is not installed, its npm
+package (`PACKAGE_OF`: agentic-sdlc, kb-agentic, mkt-agentic-sdlc, course-creator,
+distill), so the agent offers it as installable, never as available.
+
+**State per folder** (folder = the repository top inside a git repository, else the
+orientation root):
+
+| Recorded | Docs root | Offer | After the answer |
+|---|---|---|---|
+| nothing | none, no project, not in an agent home | printed once per session | yes: the lens's init (then `agent-home yes` outside a repository); no: `agent-home no` |
+| no (folder or git-dir marker) | none | silent | nothing more is asked |
+| any | present | never (normal orientation) | unchanged |
+| any | none, holds projects | never (F-101 ask instead, silenced by either marker) | unchanged |
+
+## Impact
 
 | Path (×4 where shared) | Change | Why |
 |---|---|---|
@@ -123,9 +138,18 @@ file, accepted only if it resolves to a directory holding `HEAD`.
 | `CHANGELOG.md` ×4, `vision/rulings.md` | MODIFY | benefit-first bullet; ruling for R5 |
 | `solutions/harness_agent_home_pitch/` | ADD | probe over empty folder, bare repo, documents folder, agent-home subfolder |
 
-Callers of `agent_home_decl` (`agent_home_ask_line`, `agent_home_of`,
-`agent_home_prefix_errors`) gain the git-dir reading only where the folder has no docs
-root; enumeration by symbol graph plus text search is a design-review duty.
+**Blast radius** (text search over the four shared copies of `sdlc_core.py`; no
+other module calls these — the lens entry points reach them only through `knowledge.main`;
+the symbol graph is off, devPNT points at another project). `agent_home_decl` callers:
+`agent_home_prefix_errors` and `agent_home_placement_warnings` (`is not True`),
+`agent_home_of`, the set-aside/home-guides reader and `cmd_orient`'s declared check
+(`is True`) are unaffected, since the git-dir marker only ever yields False. The one
+caller that reads False, `agent_home_ask_line`, now also goes silent on a "no" kept in the
+git dir of a repository holding projects: intended (R5). `cmd_agent_home` has one caller,
+the `agent-home` CLI dispatch. `cmd_orient`'s early branch already prints only the F-101
+ask and the set-aside line; the offer joins it and is mutually exclusive with the ask
+(condition 2). Existing tests that pin a silent orientation in a folder with no docs root
+are the expected red, rewritten to pass a recorded "no" or to assert the offer.
 
 ## Action Plan
 
