@@ -27,3 +27,11 @@ report leaves open and offered the scope of findings as the next step.
 Context (agent): Q1 what the design fixes by default for a pre-existing defect the feature amplifies (feature's own path vs the whole class if cheap); Q2 when the owner decides whether to pull a declared residual in (at design approval vs one question each).
 > Q1: Serve buon senso.. la conoscenza per sistemare un difetto visto se è già presente (difetto evidente) deve correggerlo. Se si tratta di un lavoro grosso di analisi aggiuntiva allora occorre demandarlo ad dopo eventualmente collezionando i difetti trovati in un file dedicato per non dimenticarli
 > Q2: At design approval (Recommended)
+
+### R3 — 2026-11-21 — a known-defects register (owner)
+Context (agent): the "file dedicato" of R2 collides with Vision Non-Goal 1; a blocking question offered residuals in the ANALYSIS or a Vision amendment first. The owner sent this instead of answering.
+> mi viene in mente che forse la Skill dovrebbe tenere e mantenere un registro dei difetti noti in modo da poter depositare un difetto senza affrontarlo subito. Che ne pensi?
+
+### R4 — 2026-11-21 — order: F-106 now, the register as its own unit after (owner)
+Context (agent): judged the register worth it (the valve M168 had in chatPNT's own registry, R17) but a Vision amendment to Non-Goal 1, ruled apart with a blind check, on the v9 model (facts about the product: what, where, evidence, found by which unit; no priority, order, assignee, due date or count; the fixing unit removes the entry; nothing tells the agent to pick work from it). Proposed: F-106 proceeds now with residuals in the ANALYSIS that finds them; the register is a separate unit, Vision amendment first; F-106's destination sentence changes when it exists. Asked: proceed that way?
+> sì, procedi così
