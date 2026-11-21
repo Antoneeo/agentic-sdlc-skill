@@ -79,6 +79,9 @@ SHARED_FILES = (
     # who made the family: the statement the install step prints and the agent gives
     # when asked (F-103)
     "ABOUT.md",
+    # what the agent can become: the owner's speech, copied word for word in a
+    # folder with no docs root (F-104)
+    "WHAT_I_CAN_BECOME.md",
 )
 
 # Deliberately NOT shared, and named here so the absence reads as a decision:
