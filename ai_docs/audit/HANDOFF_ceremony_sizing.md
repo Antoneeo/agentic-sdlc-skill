@@ -2,9 +2,9 @@
 workstream: F-105 Ceremony sized to the unit
 level: L3
 branch: feat/ceremony-sizing
-status: PLANNED
+status: IN_PROGRESS
 since: 2026-11-21
-next: Owner's design approval (design review FAIL -> PASS, 3 rounds); then commit the candidate, write r64, copy to the distributions.
+next: Implementation: r64, invariant test, distribution copies; then closure (E2E, closure review, merge brief).
 details: ANALYSIS_ceremony_sizing.md · audit/requests/REQUEST_ceremony_sizing.md · solutions/harness_ceremony_sizing/
 updated: 2026-11-21
 ---

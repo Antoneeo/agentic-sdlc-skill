@@ -12,6 +12,7 @@
 
 ### Changed
 
+- **Review rounds after the first cost a fraction of the first.** When a review fails, or passes with findings the agent then fixes, the next round now goes to the same reviewer, resumed, instead of a new one that rereads the whole design and source. The reviewer stays independent of the author; a new one runs only when the old one cannot be resumed, its memory was compacted (it says so at the top of its verdict), or the review moves to another model tier. Measured on this change's own review: about 188k tokens for round 1, 14k and 3.5k for rounds 2 and 3 (F-105).
 - `import` writes only knowledge: topics and corpus files, each directly in its folder. A bundle that carries anything else (a Vision, a guide, a decision record, a workstream, a nested or index path) is refused whole, every such file named with its reason; operating-system clutter (`.DS_Store`, `Thumbs.db`, `__MACOSX/`) is skipped with a note, and a bundle from a newer version asks you to update. `graph` (so every `check`) warns on a claim whose source is not a corpus file, and `export` notes each such file, since a receiver refuses the bundle: bring the source into `corpus/given/` and re-cite it (the claim id changes). Never a failed run, `--strict` included. Earlier imports could write any file a bundle carried: if you imported a bundle from someone else, look anywhere under `ai_docs/`, `README.md` included, for files you did not write (F-102).
 
 ## [0.34.0] - 2026-11-17

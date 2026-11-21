@@ -2123,5 +2123,34 @@ class F100_SubagentEconomy(unittest.TestCase):
             self.assertIn(anchor, sec)
 
 
+class F105_ReviewerResumed(unittest.TestCase):
+    """F-105 -- a later round of a review goes to the reviewer that ran the round
+    before, resumed, instead of a new context that rereads the round's inputs.
+    Home: the shared `review.md` §Review-driven corrections; `dispatch.md` points at it.
+    Shared files: a lens it did not reach is red."""
+
+    def _flat(self, text, start, end):
+        i = text.index(start)
+        j = text.find(end, i + len(start))
+        return " ".join((text[i:] if j == -1 else text[i:j]).split())
+
+    def test_review_states_who_runs_the_round(self):
+        sec = self._flat(read("review.md"), "### Review-driven corrections", NEXT_H2)
+        for anchor in ("The round goes to the reviewer that ran the round before.",
+                       "further message to a subagent it started",
+                       "Its independence is from the author, never from its own earlier round",
+                       "the client has no such facility, or it no longer answers",
+                       "its context was compacted", "moves to another tier",
+                       "opens its verdict by saying whether it still holds the inputs",
+                       "its verdict does not count"):
+            self.assertIn(anchor, sec)
+
+    def test_dispatch_points_at_review_and_drops_fresh_review(self):
+        block = self._flat(read("dispatch.md"), "### Guides a subagent must read", NEXT_H2)
+        self.assertIn("that context also takes its later rounds", block)
+        self.assertIn("`review.md` §Review-driven corrections", block)
+        self.assertNotIn("the independent review keeps its fresh context", block)
+
+
 if __name__ == "__main__":
     unittest.main()

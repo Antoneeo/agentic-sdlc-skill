@@ -34,3 +34,7 @@ Context (agent): the elicitation round on the compact L3 (what it cuts, who decl
 ### R3 — 2026-11-21 — scope: waste first, compact L3 later (owner)
 Context (agent): answered R2 — the author fixing its own work is covered (`dispatch.md`, since 1.57.0); the reviewer resumed between rounds of one review is not: `review.md` is silent and `dispatch.md` says the review "keeps its fresh context", readable as "relaunch every round", the waste the report measured (cause 5: resuming halved rounds 2 and 3). Corrected the earlier claim that this was covered. Asked: start F-105 from the waste and leave the compact L3 for later?
 > sì, partiamo dallo spreco
+
+### R4 — 2026-11-21 — design approved (owner)
+Context (agent): presented the F-105 design after the design review FAIL -> PASS (3 rounds, same reviewer resumed): the scoped re-review goes to the reviewer of the round before; a new context only where it cannot be resumed, is compacted (stated opening its verdict) or the round moves tier; one note on fallback and one opening line as added cost; row r64. Asked: "Do you approve the F-105 design?"
+> Approve

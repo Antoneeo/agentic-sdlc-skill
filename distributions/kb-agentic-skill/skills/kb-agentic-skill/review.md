@@ -404,7 +404,19 @@ A fix made in response to a finding is new, unreviewed work — stopping after
 therefore gets a **scoped re-review** before the review can PASS: hand the
 re-reviewer the original findings and ONLY the correction (the fix diff/range
 for code, the amended sections for a document), and require a per-finding
-verdict — `ADDRESSED`, `NOT ADDRESSED`, or `CONTESTED` with evidence. **A PASS
+verdict — `ADDRESSED`, `NOT ADDRESSED`, or `CONTESTED` with evidence. **The
+round goes to the reviewer that ran the round before.** Where the client lets the
+session send a further message to a subagent it started, the scoped re-review is
+that message to the same reviewer: it already holds the mandate, the inputs and the
+source it read, and a new context would read them all again to judge a correction
+(field case, 2026-11: resuming the reviewer halved the cost of rounds 2 and 3). Its
+independence is from the author, never from its own earlier round, so resuming it
+keeps the review independent. A new context runs the round only where the reviewer
+cannot be resumed — the client has no such facility, or it no longer answers — where
+its context was compacted, or where the round moves to another tier; the row's notes
+say which. A resumed reviewer opens its verdict by saying whether it still holds the
+inputs as it read them or works from a compacted context; in the second case its
+verdict does not count and the round goes to a new context. **A PASS
 that carried findings is provisional until its corrections pass that round** —
 the commonest real case is a PASS with non-blocking findings the author then
 fixes, and stopping there ships precisely the unreviewed version this rule

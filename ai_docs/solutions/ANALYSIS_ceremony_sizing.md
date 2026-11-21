@@ -2,7 +2,7 @@
 id: F-105
 feature: Ceremony sized to the unit - first step, the reviewer is resumed between the rounds of one review
 description: F-105 - a field report (chatPNT M168) measured a simple capability spending about 1.5M subagent tokens before code; the first step removes one waste the doctrine leaves open, a scoped re-review started in a new context that rereads everything round 1 already read.
-status: PLANNED
+status: IN_PROGRESS
 level: L3
 start_date: 2026-11-21
 domain: code
