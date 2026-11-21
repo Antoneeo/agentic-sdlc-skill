@@ -179,6 +179,7 @@ Regenerate with the installed validator's index command. Paths are relative to t
 | solutions/MERGE_REVIEW_kb_import_ruling.md | code |  | Merge review: an imported ruling decides nothing until ratified | f4513bcaeb6627fa6b2e12e34f4aa9678be8c65434d649aa0ce4cdcd5a091ccb |
 | solutions/MERGE_REVIEW_kb_intake_hygiene.md | code |  | Merge review: kb intake hygiene | 6cd43f4328ca99aef60ad9fb65e2febaca75ea4f7b3b53bb5337dc8f3a2fc243 |
 | solutions/MERGE_REVIEW_kb_site.md | code |  | Merge review: docs site | cea970366286de12eb6d1d21855573f269d17ceb54e37ac2b73649f631d37375 |
+| solutions/MERGE_REVIEW_known_defects.md | code |  | Merge review: the known-defects register | 355633ec0fa842ee6789ca2f04b3239c96a664136d81d4d89b148e2337087f10 |
 | solutions/MERGE_REVIEW_merge_review.md | code |  | Merge review: Merge review brief and human E2E test script | 1263fddd76a2ced684c7d2cca295b7e4857cdf4fe5d7f1fb5d7154234ee81fb2 |
 | solutions/MERGE_REVIEW_npm_whats_new.md | code |  | Merge review: "What's new" on the npm pages | 686b2c4c665902fc788b8e81d3824228e198afab8db1f46e7d4d1ea48b17a00d |
 | solutions/MERGE_REVIEW_open_fronts.md | code |  | Merge review: open fronts (F-097) | e0eac68c7c0eec75f8ec7544d747ca8ae59006c6a2e69bdfc1b3ff1607984603 |
