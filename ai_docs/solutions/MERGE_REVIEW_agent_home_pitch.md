@@ -117,7 +117,8 @@ Totals: REVIEW 57 files (+4223/-167); DESIGN 5 files (+551/-1); EVIDENCE 12 file
 - Closure code review: FAIL (B1 approval, 7 WARN), then PASS on the scoped re-review (1
   WARN, test W8, fixed in `9ed8022b`). Deep review on Opus; REVIEW_LOG row of 2026-11-21.
   Covered `main...3aea85c3`. R12 (`e91e0d02`: SKILL.md line x4, ABOUT.md, speech
-  header, one test) came after that review and is not covered by it.
+  header, one test) came after it and has its own light review on Sonnet: PASS, with one
+  cosmetic nit (a long line in ABOUT.md).
 - Batteries and checks at the closure commit:
   - code, kb, mkt, course batteries green;
   - `node scripts/test_clients.js` 77/77;
