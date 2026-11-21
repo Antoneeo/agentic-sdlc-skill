@@ -4,7 +4,7 @@ status: DRAFT
 ---
 # Proposal: Vision v10 — the known-defects register
 
-**Status: draft, awaiting the blind round and the owner's decision.**
+**Status: draft, awaiting the owner's decision.** Blind round 1 (fresh context, a different model from the author, the full candidate Vision and ledger only): PASS-conditional, four BLOCK (planned feature as defect, place inflation, security evidence in the file and r65, deletion at L1) and seven WARN, all reworded. Confirming round 2, same reviewer resumed: PASS-conditional, one BLOCK (the reading ban forbade the register's own writes) and four WARN, reworded; no attack got a reject-side item admitted. The standing fixtures stay rejected.
 
 ## Decision being proposed
 
@@ -45,43 +45,71 @@ condition of the read-only state view ("**Nothing we ship or instruct tells an a
 choose, prefer, avoid, skip or order units from it.**") and before "What separates this
 from the tracker that stays out":
 
-> **A second form is admitted, the known-defects register** (v10). One file, kept by the
-> agent, where a defect found and not fixed is written so that it is not lost: a defect a
-> change found outside its scope, or one the owner reports. It is admitted only while all
-> of these hold:
-> - **Each entry is a fact about the product, in one line**: what is wrong, where, the
->   evidence, and who found it and when (the unit, or the owner's report, and a date it
->   declares). Nothing else: no priority, severity rank, score, estimate, effort, age,
->   status, id, number, count, total, assignee, owner, due or target date, sprint or tag.
->   An entry is shown and kept verbatim; urgency, a name or an order written into its
->   text is that entry's defect, and the agent writing it leaves it out.
-> - **Only defects.** A defect is behaviour the product shows that contradicts what the
->   product or its documents state, or that is faulty on its face (a wrong result, a
->   crash, data lost, a security hole), proved by the evidence in the entry. An improvement,
->   a wish, a missing feature, an idea, a question or a task is not a defect and is never
->   entered: those are work items.
+> **One kept form is admitted too, the known-defects register** (v10). One file per
+> project, kept by the agent, where a defect found and not fixed is written so that it is
+> not lost: a defect a change found outside its scope, or one the owner reports. It is not
+> a collection of documents' state; it holds facts about the product. It is admitted only
+> while all of these hold:
+> - **Each entry is a fact about the product, in one line**: what is wrong, stated as the
+>   behaviour observed; where; the evidence; and which unit found it, or that the owner
+>   reported it, with the date it declares. Nothing else: no priority, severity rank,
+>   score, estimate, effort, age, status, id, number, count, total, assignee, owner, due
+>   or target date, sprint or tag. A statement of consequence, reach or importance
+>   ("exploitable remotely", "affects every user", "urgent") is urgency and is left out;
+>   so is a name or an order. An entry is kept verbatim; such text in it is that entry's
+>   defect. For a security defect the entry names the place and the kind only, and points
+>   to where the finding is recorded; the evidence stays out of the file. An owner's
+>   report is its own evidence.
+> - **Only defects.** A defect is behaviour or content of what the project delivers that
+>   contradicts what its documents state it does today, or that is faulty on its face (a
+>   wrong result, a crash, data lost, a security hole). What a Vision, roadmap, plan,
+>   design or use case says it will or should do is intent, never the measure of a
+>   defect. An improvement, a wish, a missing feature, an idea, a question, a task or a
+>   to-do is not a defect and is never entered: those are work items. A kind of defect a
+>   lens already keeps in its own place stays there and is not entered: a marked
+>   specification claim, a declaration a knowledge base records as diverging. A unit's
+>   declared residual and an owner's report are entered; the entry points to where each
+>   is recorded.
 > - **An entry exists or it does not.** There is no lifecycle: no open, in progress,
->   deferred, won't-fix or closed. The change that fixes the defect deletes its line, and
->   that change's own analysis says so; an entry proved wrong is deleted by the change
->   that proves it. Nothing is archived, counted or reported as closed.
-> - **Its order is fixed**: by where, in lookup order of the path or area, and within one
->   place by the date found, oldest first. No other order, grouping, filter or view.
-> - **It is read for the place, never for the work.** The agent reads the entries for the
->   places a change already in hand touches — so a defect there is known when that change
->   reaches it — and the owner reads it whenever they like. Nothing we ship or instruct
->   tells an agent to read it to choose, propose, prefer, order or start work: an agent
->   that lists entries as candidates, offers to fix one the change in hand does not
->   touch, or opens a unit from one unasked, answers "what next", which this rule
->   forbids. The owner may open a unit for an entry, in their own words.
-> - **It is one file, written only as an entry is added or deleted.** No tool we ship
->   numbers, files or closes entries, derives anything from them, or shows them anywhere
->   else with counts, filters, statuses or controls.
+>   deferred, won't-fix or closed. The change that fixes the defect deletes its line and
+>   says so — in its analysis where it has one, otherwise in its reply. An entry proved
+>   wrong is deleted by the change that proves it; the owner's documented decision that
+>   the behaviour is intended, with the documents changed to say so, is such a proof. An
+>   entry may be corrected so it stays true (a moved path, a partial fix), by restating
+>   what is still wrong and where, never by adding what was done or is being done. Nothing is
+>   archived, counted or reported as closed.
+> - **Its order is fixed**: by where, in lookup order of the path, and within one path in
+>   the order entered; that order carries no meaning, and nothing reads it as one. No
+>   other order, grouping, heading, filter or view.
+> - **It is read for the place, never for the work.** The entries read are those whose
+>   path is a file a change in hand modifies or reaches, or holds data or input that
+>   change reaches
+>   — so a defect there is known when the change reaches it; a wider meaning of place is a
+>   wider capability, ruled again. The owner reads it whenever they like. Nothing we ship
+>   or instruct has an agent read it, or puts its entries in an agent's context, at any
+>   other moment or for any other purpose than writing, correcting or deleting an entry,
+>   or answering the owner's own question about a place they name: an agent that lists
+>   entries as candidates,
+>   relays them "for awareness", offers to fix one the change in hand does not reach, or
+>   opens a unit from one unasked, answers "what next", which this rule forbids. The owner
+>   may open a unit for an entry, in their own words. Reading is admitted at every level
+>   and owed at none by this rule; any duty to read is ruled with the capability that
+>   ships it, under the ceremony Non-Goal.
+> - **It is shown nowhere but as the file itself.** Nothing we ship, generate or instruct
+>   numbers, files or closes entries, derives anything from them (a count, an age, a
+>   list for a place the reader did not name), or shows them in any other surface — the
+>   state view, an orientation, a report — verbatim or not. A plain rendering of the file
+>   as one document among the project's others is the file itself.
 
-In the same bullet, the "In:" / "Out:" sentence gains: In — "a register line saying a
-cleanup job misses the files of deleted chats, with its evidence, found by unit F-12";
-Out — "that line with `P1`, `@bob`, `due:`, a status, a count of open defects, a wish
-filed as a defect, or a routine that reads the register at session start to suggest what
-to fix".
+In the same bullet, the paragraph "What separates this from the tracker that stays out"
+gains, after its second sentence: "The register is not a tracker for the same reason: what
+it holds is a fact about the product, written when the methodology finds it, not a unit
+of work; nothing in it is opened, numbered, assigned, scheduled or closed, and an entry
+leaves only when the defect does or is proved not to be one." The "In:" / "Out:" sentence gains: In - "a register
+line saying a cleanup job misses the files of deleted chats, with its evidence, found by
+unit F-12"; Out - "that line with `P1`, `@bob`, `due:`, a status, a count of the entries,
+a wish or a planned feature filed as a defect, or a routine that reads the register at
+session start".
 
 The header line becomes "Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7
 amendment 2026-07-31, v8 amendment 2026-08-01, v9 amendment 2026-10-17, **v10 amendment
@@ -96,18 +124,26 @@ amendment 2026-07-31, v8 amendment 2026-08-01, v9 amendment 2026-10-17, **v10 am
 
 ## Precedent ledger (`vision/rulings.md`), on approval
 
-- **r66** — "keeps one hand-written file of facts about defects found and not fixed —
-  what, where, evidence, who found it and when — with no priority, status, id, count or
-  assignment; the fixing change deletes the line; read for the places a change in hand
-  touches, never to choose work" — ADMIT; deciding line "Non-Goal 1, the known-defects
-  register (v10)". Distinction lines: from **r9** (outputs a selection of documents by
+- **r66** — "keeps one file per project of facts about defects found and not fixed —
+  what is wrong as observed, where, the evidence (for a security defect: place, kind and a
+  pointer, no evidence), which unit found it or that the owner reported it, and the date —
+  with no priority, status, id, count or assignment; the fixing change deletes the line;
+  read only for the files, data or inputs a change in hand reaches, to write an entry, or
+  to answer the owner about a place they name; shown nowhere but as the file" — ADMIT;
+  deciding line "Non-Goal 1, the known-defects register (v10)". Distinction lines: from **r9** (outputs a selection of documents by
   state, REJECT) — r9 selects work by state to answer what to do next; r66 holds facts
   about the product and is read only for the place a change already touches. From
   **r33** (nothing lists deferred claims) — r33 marks a spec claim where it lives;
   r66 is where a defect with no unit is kept at all. From **r39** (owner's post-merge
   report as a REVIEW_LOG kind) — r39 records the report of a merged change's defect; r66
   keeps the defect until a change fixes it.
-- **r65** is unchanged in substance; F-107's design moves its residual destination.
+- **r65** - its basis gains "deciding line superseded in part by v10 (owner, <date>): a
+  residual may also be written in the known-defects register (r66); nothing else lists,
+  orders, counts or assigns residuals". F-107's design rules where the residual line goes.
+- r66's distinction lines also cover **r2/r3** (collected or chosen state of documents or
+  units: r66 holds facts about the product, read as a lookup on a place the reader's change
+  already reaches, never to choose) and **r38** (a lens's own place for a kind of defect
+  keeps it).
 
 ## Disclosure (what the ruling turns on)
 
