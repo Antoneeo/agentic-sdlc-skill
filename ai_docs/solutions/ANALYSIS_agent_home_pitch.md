@@ -78,9 +78,17 @@ scan is paid only by a folder that has never answered (N2):
    most 2,000 folders: reaching the cap counts as "found", so a huge tree (a home directory)
    stays silent rather than slow.
 
-`offer_declined(S)` reads, for a repository, the marker in its common git dir; for a
-folder, the F-101 folder marker in S. Each answer is read only for the subject it was given
-for, so no answer about one folder reaches another (B1). With the hook, conditions 2 and 3
+`offer_declined(S)` reads, for a repository, the `adopt: false` line of the marker in its
+common git dir; for a folder, the `agent_home: false` line of the F-101 folder marker in S.
+One marker file may hold both lines, and each reader matches only its own key: an
+adoption "no" never silences a later F-101 question (round 3, R3-2). No answer about one
+folder reaches another (B1).
+
+**One predicate for "repository top" (R3-3).** `repo_top(root)`, with its home-directory
+exception and the S2 validity check, is the only function the offer, `agent_home_decl` and
+`cmd_agent_home` use to decide whether a folder is a repository top, so the reader and the
+writer can never disagree. A test pins a home directory with a dotfiles repository and
+projects (folder marker written and read). With the hook, conditions 2 and 3
 are usually already settled by `find_project_root`; they are kept for `--root`.
 
 **Where the text lives (R7, R8, R10).** One shared file per skill, `WHAT_I_CAN_BECOME.md`,
@@ -134,7 +142,7 @@ the F-101 marker, in the folder.
 | nothing | no docs root at or below (depth 3), no declared home above | the offer, once per session | yes: init (+ `agent-home yes` for a folder); no: `agent-home no` |
 | no (git-dir marker or folder marker) | the same | silent | nothing more is asked |
 | any | a docs root at S | normal orientation | unchanged |
-| any | projects at depth 1 | the F-101 ask (folder-keyed, unchanged) | unchanged |
+| any | projects at depth 1 | the F-101 ask (folder-keyed; at a repository top its "no" lives in the git dir, N3) | unchanged |
 | any | a docs root at depth 2–3, or the 2,000-folder cap reached | silent | — |
 
 ## Use Cases / User Needs
@@ -154,7 +162,8 @@ the F-101 marker, in the folder.
 - **FS1** — the offer prints exactly when conditions 1–4 hold for the subject, rc 0 always,
   inside the orientation budget.
 - **FS2** — `agent-home no` records the answer where FS1 reads it (git common dir for a
-  repository, the folder otherwise). A folder holding projects is unchanged from F-101.
+  repository, the folder otherwise). A folder holding projects is unchanged from F-101,
+  except at a repository top, where its "no" also lives in the git dir (N3).
 - **FS3** — `WHAT_I_CAN_BECOME.md` is identical ×4, wired in each entry point's support
   files and `package.json` files, referenced by each `SKILL.md`; its figure equals
   `ABOUT.md`'s.
@@ -185,7 +194,7 @@ the F-101 marker, in the folder.
 
 | Path (×4 where shared) | Change | Why |
 |---|---|---|
-| `scripts/sdlc_core.py` | MODIFY | NEW `repo_top`, `git_common_dir`, `offer_subject`, `docs_root_below`, `declared_home_above`, `offer_declined`, `agent_home_offer_line`; `cmd_agent_home` no-branch takes the subject rule; `cmd_orient` early branch and docstring |
+| `scripts/sdlc_core.py` | MODIFY | NEW `repo_top`, `git_common_dir`, `offer_subject`, `docs_root_below`, `declared_home_above`, `offer_declined`, `agent_home_offer_line`; `agent_home_decl` reads the git-dir marker at a repository top (N3); `cmd_agent_home` no-branch takes the subject rule; `cmd_orient` early branch and docstring |
 | `WHAT_I_CAN_BECOME.md` | ADD | the speech (R7, R10) and package table |
 | `ABOUT.md`, `SKILL.md` | MODIFY | the one unasked exception (R8) |
 | `scripts/sdlc_check.py` / `mkt_check.py`, `package.json`, `scripts/shared_files.py` | MODIFY | wire and ship the new file |
@@ -206,8 +215,9 @@ another project):
   one that reads False, `agent_home_ask_line` (4759), goes silent exactly there, as R5
   intends.
 - `cmd_agent_home` has one caller, the CLI dispatch (5680). Its no-branch changes only
-  where there is no docs root and no project; the project-holding path is pinned unchanged
-  by F-101's tests.
+  where there is no docs root. Without projects: the offer's subject rule. With projects:
+  F-101's folder marker, except at a repository top, where it writes the git-dir marker
+  (N3). Everywhere else the project-holding path stays pinned by F-101's tests.
 - `agent_home_ask_line` (2328, 5246) is unchanged.
 - The early branch of `cmd_orient` gains one line, mutually exclusive with the ask.
 
@@ -217,7 +227,7 @@ another project):
 |---|---|---|---|
 | S1 | orient call graph | no subprocess, no eval; filesystem reads only (`cmd_orient` docstring invariant) | source scan test over the new functions |
 | S2 | `.git` file names an arbitrary path | read ≤ 4,096 bytes for `.git` and `commondir` alike; one `gitdir:` line; the resolved path (and `commondir`) must be an existing, non-link folder holding `HEAD`; else the subject is the folder, and nothing is written in a git dir | `.git` file pointing outside / at a file / without HEAD; symlinked `.git` |
-| S3 | the marker write | fixed name, fixed content `agent_home: false\n`; refuse a link or folder at the target; reads capped at `AGENT_HOME_MARKER_CAP` | symlinked marker, oversize marker |
+| S3 | the marker write | fixed name; content one fixed line per question, `adopt: false` (adoption) or `agent_home: false` (agent home), a write adds its own line and keeps the other; refuse a link or folder at the target; reads capped at `AGENT_HOME_MARKER_CAP` | symlinked marker, oversize marker |
 | S4 | text printed into the agent's context | fixed text plus the skill's own file path and lens names from `lens_table`; no folder, repository or file-content text | test: a folder named like an instruction never appears in the output |
 | S5 | a session hook must never block | rc 0, bounded output on every failure, scan capped at 2,000 folders | fault-injection tests |
 | S6 | someone else's repository | nothing written without the person's answer; the "no" stays in the local git dir, never committed | write test checks `git status` clean |
@@ -283,3 +293,4 @@ batteries ×4 and `test_clients.js`.
 - 2026-11-21: R6 (F-103 merged first) and R7 (text in a file, Italian and English, copied word for word) folded into the design.
 - 2026-11-21: design review round 1 FAIL (4 BLOCK, 7 WARN, 2 CANNOT VERIFY); owner answered R8-R10; design rewritten: subject rule, depth-3 scan, folder-keyed F-101 answer untouched, security table, full Impact.
 - 2026-11-21: design review round 2 PASS provisional (7 WARN); N1-N7 folded in: offer yields to the F-101 ask, check order, home excluded, git-dir no for a repo top holding projects, walk bounds, yes-path wording, harness shapes.
+- 2026-11-21: scoped re-review round 3 PASS (3 WARN: R3-1 artifact alignment, R3-2 distinct keys adopt/agent_home, R3-3 one repo_top predicate) - all folded in. Design accepted by the agent (team rule).
