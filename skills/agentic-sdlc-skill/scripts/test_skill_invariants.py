@@ -2226,6 +2226,7 @@ class F107_KnownDefects(unittest.TestCase):
                        "No heading, grouping or second file.",
                        "or to delete the line of a defect the L1 change fixes",
                        "the change modifies or reaches",
+                       "answered as `review.md` §Receiving answers a reached finding",
                        "Never list, relay or offer the other lines",
                        "never open a unit from one unasked",
                        "deletes its line and says so",

@@ -63,7 +63,8 @@ every rule below serves them.
   within one path, appended. No heading, grouping or second file.
 - **Reading, owed at L2 and L3.** During orientation, read the lines whose path is a file
   the change modifies or reaches, or holds data or input it reaches: a defect there is
-  one the change reaches (`review.md` §Receiving). Read the file for nothing else except
+  one the change reaches, answered as `review.md` §Receiving answers a reached finding —
+  the fix covers the change's own path and data, in this change. Read the file for nothing else except
   to write, correct or delete a line, or to answer the owner about a place they name.
   Never list, relay or offer the other lines, and never open a unit from one unasked:
   that is "what next", which the register exists without. At L1 it is read only to write

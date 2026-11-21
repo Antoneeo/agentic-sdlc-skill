@@ -144,6 +144,9 @@ Surfaces: `audit/known_defects.md`; `memory.md` at orientation and `review.md` a
 - **T3 — a missing path silently deletes a live defect.** FS4/FS5: proves nothing; asked.
 - **T4 — the check reaches outside the project.** Absolute, `..` and UNC paths are never
   stat-ed (`confine_under`); an `OSError` skips the line; tests on both.
+  Accepted limit: a dotted non-path token in backticks (`Engine.start`) is noted as a
+  missing path; the doctrine keeps such tokens out of backticks, so the note marks that
+  line's own defect.
 
 ## Action Plan
 
@@ -162,4 +165,6 @@ Surfaces: `audit/known_defects.md`; `memory.md` at orientation and `review.md` a
 ## Diary
 
 - 2026-11-21 — Opened (R1); Vision v10 approved (R5); design answers R6. Replay old: both
-  readers red on C4, one each on C1 and C3; new: green on all four.
+  readers red on C4, one each on C1 and C3; new: green on all four. Design review FAIL ->
+  PASS; the corrected text replayed (v2 one C1 fail; v3, the read rule tied to the reach
+  rule, green on all four).
