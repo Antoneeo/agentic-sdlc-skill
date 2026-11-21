@@ -5,7 +5,7 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-107 Known-defects register | L3 | feat/known-defects | PLANNED | 2026-11-21 | Blind Vision round 1 on PROPOSAL_vision_v10_known_defects.md; answer findings; then owner approval of the amendment. | HANDOFF_known_defects.md · audit/requests/REQUEST_known_defects.md |
+| F-107 Known-defects register | L3 | feat/known-defects | PLANNED | 2026-11-21 | Vision v10 approved and applied (REQUEST R5); next the register design (ANALYSIS, replay, design review, ceremony cost for the owner). | HANDOFF_known_defects.md · audit/requests/REQUEST_known_defects.md |
 
 ## Project-wide notes
 

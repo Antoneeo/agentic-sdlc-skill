@@ -37,3 +37,7 @@ Context (agent): answered that one line costs nothing to keep and is deleted by 
 ### R4 — 2026-11-21 — add the path check, then verify (owner)
 Context (agent): answered that a line goes stale only when the defect is fixed by a change that does not pass through its place (dependency upgrade, rename, deletion, a fix made without the skill), and lives until the next change there proves it false; proposed one more sentence letting `check` report entries whose path no longer exists, verified by the same blind reviewer. Asked: add it and verify, or approve as written?
 > sì, aggiungi la frase e fallo verificare
+
+### R5 — 2026-11-21 — Vision v10 approved (owner)
+Context (agent): presented the v10 amendment of Non-Goal 1 (the known-defects register, with the advisory path check) after three blind rounds, round-3 rewords applied after the cap and not re-reviewed; two consequences named (entry text not validated; a declared residual also written in the register at L3, cost stated in F-107's design). Asked: "Approvi l'emendamento v10 alla Non-Goal 1, con il controllo dei percorsi?"
+> Approvo

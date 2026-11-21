@@ -4,7 +4,7 @@ level: L3
 branch: feat/known-defects
 status: PLANNED
 since: 2026-11-21
-next: Blind Vision round 1 on PROPOSAL_vision_v10_known_defects.md; answer findings; then owner approval of the amendment.
+next: Vision v10 approved and applied (REQUEST R5); next the register design (ANALYSIS, replay, design review, ceremony cost for the owner).
 details: audit/requests/REQUEST_known_defects.md
 updated: 2026-11-21
 ---
