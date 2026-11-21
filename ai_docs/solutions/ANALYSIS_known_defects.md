@@ -2,9 +2,10 @@
 id: F-107
 feature: Known-defects register - one line per defect found and not fixed, read for the place a change reaches, deleted by the fixing change
 description: F-107 - a defect seen and not fixed had no home outside one unit's analysis; the register (Vision v10, Non-Goal 1) keeps it in one file, read at L2/L3 for the files a change reaches, with one advisory check for lines whose path is gone.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-11-21
+end_date: 2026-11-21
 domain: code
 ---
 # Feature Analysis: Known-defects register (F-107)
@@ -146,7 +147,9 @@ Surfaces: `audit/known_defects.md`; `memory.md` at orientation and `review.md` a
   stat-ed (`confine_under`); an `OSError` skips the line; tests on both.
   Accepted limit: a dotted non-path token in backticks (`Engine.start`) is noted as a
   missing path; the doctrine keeps such tokens out of backticks, so the note marks that
-  line's own defect.
+  line's own defect. A root file with neither "/" nor "." (`Makefile`, `Dockerfile`) is
+  never checked: a missed note, never a wrong one (closure review CV-1). Tests: absolute,
+  `..`, UNC, and an `OSError` from the stat (closure review WARN-3).
 
 ## Action Plan
 
@@ -170,3 +173,6 @@ Surfaces: `audit/known_defects.md`; `memory.md` at orientation and `review.md` a
   rule, green on all four).
 - 2026-11-21 — Design and ceremony cost approved (R7 «Approvo»); r65/r66 owner notes added;
   shared copies to the distributions.
+- 2026-11-21 — Closure review PASS, 5 WARN + 1 CANNOT_VERIFY, each answered: E-level names in
+  the reading rule (mkt), OSError and L1-row tests, title admitted, CHANGELOG scoped to
+  L2/L3, a proved-wrong E2E scenario, the Makefile limit declared.

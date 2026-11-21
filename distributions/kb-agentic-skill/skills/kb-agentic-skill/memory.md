@@ -60,14 +60,14 @@ every rule below serves them.
   finding is recorded; never the evidence. Nothing else: no priority, severity, status,
   id, name, due date, and no words of consequence, reach or urgency. With no known path,
   the place as reported, without backticks, after the paths. Lines stay sorted by path;
-  within one path, appended. No heading, grouping or second file.
-- **Reading, owed at L2 and L3.** During orientation, read the lines whose path is a file
+  within one path, appended. No heading but the file's title, no grouping, no second file.
+- **Reading, owed at L2 and L3** (E2 and E3 in a lens that counts E-levels). During orientation, read the lines whose path is a file
   the change modifies or reaches, or holds data or input it reaches: a defect there is
   one the change reaches, answered as `review.md` §Receiving answers a reached finding —
   the fix covers the change's own path and data, in this change. Read the file for nothing else except
   to write, correct or delete a line, or to answer the owner about a place they name.
   Never list, relay or offer the other lines, and never open a unit from one unasked:
-  that is "what next", which the register exists without. At L1 it is read only to write
+  that is "what next", which the register exists without. At L1 (E1) it is read only to write
   a line, or to delete the line of a defect the L1 change fixes.
 - **Deleting.** The change that fixes a defect deletes its line and says so — in its
   analysis where it has one, otherwise in its reply. A line proved wrong is deleted by

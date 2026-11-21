@@ -5,7 +5,6 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-107 Known-defects register | L3 | feat/known-defects | IN_PROGRESS | 2026-11-21 | Distribution copies, batteries, CHANGELOG; then closure (E2E, closure review, MERGE_REVIEW). | HANDOFF_known_defects.md · audit/requests/REQUEST_known_defects.md |
 
 ## Project-wide notes
 

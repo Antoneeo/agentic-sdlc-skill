@@ -2219,11 +2219,13 @@ class F107_KnownDefects(unittest.TestCase):
                        "A security defect gives place and kind only",
                        "never the evidence",
                        "no priority, severity, status, id, name, due date",
-                       "Reading, owed at L2 and L3.",
+                       "Reading, owed at L2 and L3**",
+                       "(E2 and E3 in a lens that counts E-levels). During orientation",
                        "is intent, never the measure of a defect",
                        "a declaration a knowledge base records as diverging",
                        "relative to the project root and is the only thing in backticks",
-                       "No heading, grouping or second file.",
+                       "No heading but the file's title, no grouping, no second file.",
+                       "At L1 (E1) it is read only to write a line",
                        "or to delete the line of a defect the L1 change fixes",
                        "the change modifies or reaches",
                        "answered as `review.md` §Receiving answers a reached finding",
@@ -2242,6 +2244,30 @@ class F107_KnownDefects(unittest.TestCase):
         skill = self._flat(read("SKILL.md"))
         self.assertIn("`audit/known_defects.md`", skill)
         self.assertIn("Rules: `memory.md` §Known defects.", skill)
+
+    def test_code_lens_l1_row_names_the_register(self):
+        skill = self._flat(read("SKILL.md"))
+        if "| Implement. Run relevant existing tests." not in skill:
+            self.skipTest("not the code lens: no L1 implement row")
+        self.assertIn("a defect seen and not fixed is one line in the known-defects register", skill)
+
+    def test_check_skips_a_line_whose_stat_fails(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / sc.docs_dir() / "audit").mkdir(parents=True)
+            (root / sc.docs_dir() / "audit" / "known_defects.md").write_text(
+                "# Known defects\n\n- `src/gone.py` - x - y - found by F-1, 2026-11-21\n",
+                encoding="utf-8")
+            real_exists = Path.exists
+
+            def exists(self, *a, **k):
+                if self.name == "gone.py":
+                    raise OSError("stat failed")
+                return real_exists(self, *a, **k)
+
+            with mock.patch.object(Path, "exists", exists):
+                self.assertEqual(sc.known_defect_missing_paths(root), [])
 
     def test_check_names_only_missing_paths(self):
         with tempfile.TemporaryDirectory() as d:

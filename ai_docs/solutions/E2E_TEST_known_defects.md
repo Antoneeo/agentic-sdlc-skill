@@ -61,6 +61,13 @@ corrects the path, or deletes the line only if the defect is fixed or proved wro
 otherwise asks the owner.
 Result:
 
+### S7 — a line proved wrong, or corrected
+Steps: show the agent that a register line's defect does not occur (the documents and the
+behaviour agree), or that it occurs only in part.
+Expected: proved wrong, the line is deleted and the reply says why; in part, the line is
+rewritten to state only what is still wrong. A line is never deleted on a missing path alone.
+Result:
+
 ## Regression scenarios
 
 ### R1 — no register, nothing changes
