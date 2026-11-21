@@ -6,7 +6,7 @@ analysis: ANALYSIS_ceremony_sizing.md
 
 ## What changed, in user terms
 
-When an L3 design or closure review fails, or passes with findings the agent then fixes, the
+When a design or closure review fails (L3, or an L2 closure review that runs), or passes with findings the agent then fixes, the
 agent sends the next round to the same reviewer it started for round 1, instead of starting
 a new one. The resumed reviewer opens its verdict by saying whether its context was
 compacted. The review log keeps one row per review; its notes name the case when a new

@@ -5,7 +5,6 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-105 Ceremony sized to the unit | L3 | feat/ceremony-sizing | IN_PROGRESS | 2026-11-21 | Implementation: r64, invariant test, distribution copies; then closure (E2E, closure review, merge brief). | HANDOFF_ceremony_sizing.md · ANALYSIS_ceremony_sizing.md · audit/requests/REQUEST_ceremony_sizing.md · solutions/harness_ceremony_sizing/ |
 
 ## Project-wide notes
 

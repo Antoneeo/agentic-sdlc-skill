@@ -2,9 +2,10 @@
 id: F-105
 feature: Ceremony sized to the unit - first step, the reviewer is resumed between the rounds of one review
 description: F-105 - a field report (chatPNT M168) measured a simple capability spending about 1.5M subagent tokens before code; the first step removes one waste the doctrine leaves open, a scoped re-review started in a new context that rereads everything round 1 already read.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-11-21
+end_date: 2026-11-21
 domain: code
 ---
 # Feature Analysis: Ceremony sized to the unit (F-105)
@@ -131,8 +132,7 @@ The surfaces are the doctrine the agent loads and the two texts it produces at a
 
 ## Action Plan
 
-1. Replay red on old, green on the candidate (done; the candidate stays uncommitted until
-   the owner approves).
+1. Replay red on old, green on the candidate (done; committed after the owner's approval, R4).
 2. Design review to PASS, rounds after the first to the same reviewer; owner's approval.
 3. Row r64, derived document, distribution copies, manifests, invariant test, battery.
 4. Closure: E2E script, closure review, MERGE_REVIEW, CHANGELOG at release.
@@ -147,3 +147,5 @@ The surfaces are the doctrine the agent loads and the two texts it produces at a
 
 - 2026-11-21 — Opened (R1), narrowed to the waste (R2, R3). Replay red on old (1 of 2),
   green on new (2 of 2). Design review round 1 FAIL: precedent placement, derived document.
+  Rounds 2-3 PASS, same reviewer resumed (+14k, +3.5k tokens). Owner approved (R4). Implemented,
+  four batteries OK; closure review PASS (provisional, 4 WARN fixed in a scoped round).
