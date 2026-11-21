@@ -5,7 +5,6 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-106 Scope of review findings | L3 | feat/finding-scope | IN_PROGRESS | 2026-11-21 | Scoped re-review of the closure fixes (same reviewer); then MERGE_REVIEW, index, mark, COMPLETED. | HANDOFF_finding_scope.md · audit/requests/REQUEST_finding_scope.md |
 
 ## Project-wide notes
 
