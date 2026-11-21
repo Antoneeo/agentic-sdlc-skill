@@ -39,3 +39,7 @@ Context (agent): judged the register worth it (the valve M168 had in chatPNT's o
 ### R5 — 2026-11-21 — design approved (owner)
 Context (agent): presented the F-106 design after the design review FAIL -> FAIL -> PASS (3 rounds, same reviewer resumed; round-3 WARNs fixed after the cap, left to the closure review): a pre-existing defect's fix follows what the change does to it (reached: its path and data, wider fix only if evident, else offered; unreached and evident: fixed; otherwise a declared residual listed at the design presentation, late ones at closure); reviewer marks unreached ones at most WARN `pre-existing`; row r65; ceremony cost about 30 shared lines, a per-finding tag, a conditional section, one presentation item. Asked: "Do you approve the F-106 design, including its ceremony cost?"
 > Approve
+
+### R6 — 2026-11-21 — merge (owner)
+Context (agent): F-106 closed on feat/finding-scope (closure review PASS in 2 rounds, check CLEAN, code battery 805 OK); nothing merged or pushed. Asked: "Merge feat/finding-scope into main?"
+> Yes, merge
