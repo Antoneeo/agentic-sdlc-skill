@@ -217,7 +217,8 @@ presents the design and asks the owner whether to proceed, in the form
 is a short summary — what the change does (the Functional Spec, or the lens's
 equivalent), for whom and through which surfaces (use cases, contract), what it
 touches (Impact), the threats and their mitigations, the review's verdict with any
-open findings — and the path of the full design. At the round cap, the hand-over the
+open findings, the declared residuals and any wider fix offered (§Receiving) — and
+the path of the full design. At the round cap, the hand-over the
 cap prescribes, followed by this one question, takes the place of the form, and the
 owner's answer settles both. An approval is recorded verbatim in the request record
 under a label that begins `design approved`; a no or a correction takes its own
@@ -350,7 +351,10 @@ The binding inputs, by review type:
   false claim about existing code, a published falsehood, a missing impacted
   file, an unresolvable internal contradiction, a real regression; an
   improvement idea, a wish, or a style preference is at most a WARN and never
-  fails the artifact. An uncalibrated "hunt hard" mandate produces
+  fails the artifact. A defect that predates the change and that the change does
+  not reach is at most a WARN, marked `pre-existing`; the reviewer says, for each
+  such finding, whether the change reaches it (§Receiving, how far a fix
+  reaches). An uncalibrated "hunt hard" mandate produces
   blocker-inflated rounds that fail artifacts on wishes — each one burns a
   round from the cap of 3 and patches the artifact for prose, the accretion
   failure the round-cap rule names. Stating the taxonomy calibrates the
@@ -396,6 +400,35 @@ If you disagree with a finding, say so explicitly with your reasoning; never
 resolve a disagreement by rewording the finding until it goes away. When the
 project keeps a `REVIEW_LOG` (or equivalent), log the outcome of each
 finding there.
+
+**How far a fix reaches, for a defect that predates the change.** A finding about
+a defect the product already had is answered by what this change does to it:
+
+- **The change reaches it** — its own path, its own data or its new inputs pass
+  through the defect (a new input fed to an existing parser that trusts it; records
+  the change writes, missed by an existing cleanup job): the fix covers the change's
+  own path and data, as a threat or requirement of this design. The same fix for the
+  rest of the product is taken too when it is itself evident (next bullet); otherwise
+  it is offered at the design presentation, never asked before it.
+- **The change does not reach it, and the fix is evident** — cause and fix already
+  known from the evidence in hand, with no new design choice, no question and no new
+  impact analysis (a wrong label, an off-by-one in a message): fix it in this unit
+  and say so in one line.
+- **The change does not reach it, and fixing it needs new analysis**: a **declared
+  residual** — one line (what, where, evidence; for a security defect, never how to
+  exploit it) under a `Declared residuals` heading of the unit's design document
+  (code lens: the ANALYSIS section its template defines; Hybrid: the `E-ISP`),
+  outside this unit's scope, listed at the design presentation, where the owner pulls
+  one in with a word. No question before then: the rule settles the choice, so no
+  doubt is left to ask (`elicitation.md` §Ask before the write). A residual or a wider
+  fix found after the design presentation — by a closure review or a later round — is
+  listed, or offered, in the closure message (code lens: and the `MERGE_REVIEW` brief)
+  instead; below L3/E3, in the reply.
+
+Why: a review that finds real defects around a change turns each into a question
+and then into scope, and every widening adds files the next round must check
+(field case, 2026-11: a capability reached 65 files in its impact map and 30 owner
+decisions before any code, much of it from defects its reviews found around it).
 
 ### Review-driven corrections (scoped re-review)
 
@@ -605,4 +638,6 @@ When you are the reviewer:
   resolved without changing the code or providing evidence it is a
   non-issue.
 - **Scope-creep findings**: raising issues unrelated to the change under
-  review instead of filing them separately.
+  review instead of filing them separately. A defect that predates the change and that
+  the change does not reach is raised once, marked `pre-existing` (§Receiving), and never
+  fails the artifact.
