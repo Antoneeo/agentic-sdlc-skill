@@ -19,7 +19,7 @@
     "scripts/knowledge.py": "45a178bf79ddc89ca1cb386eba61cda561651a4b8c7e89e14623c8979e34a33b",
     "scripts/sdlc_core.py": "859c4711626352e0fdddb395a04d31d6b5eb1934aec4b0eca558f2c23a345d0d",
     "scripts/shared_files.py": "9aba451fb2e796f41c82e102a5c49971a7e83b4db328786f6e008ba417de1b04",
-    "scripts/test_agent_home.py": "d9f25a116069935df2ce9ef639eaa3af6993748ff1103cf3ffcbb2d2fefd67c3",
+    "scripts/test_agent_home.py": "4c34187b687703bee1bfb378846cda3cf13943ede6b1ebb41bb61f884d8574c1",
     "scripts/test_audit_refs.py": "5c207be46da566db47069b08373195e748fca19c047418f09cc2f78841dfd9a5",
     "scripts/test_chronology.py": "cd595dcfa6d75b44c3b37483dec2c678c87dab9874ad3f6a60a28f9ec361cdc7",
     "scripts/test_constraints.py": "cf174c4f001bf889428efb19c671b004bf1a85fdea8649acf5d5419d7bafa079",

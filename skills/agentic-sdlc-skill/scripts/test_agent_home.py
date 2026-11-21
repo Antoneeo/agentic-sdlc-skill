@@ -1429,13 +1429,29 @@ class ClosureReviewFixes(OfferCase):
     def test_w8_a_fault_in_the_offer_keeps_the_agent_home_ask(self):
         (self.w / "p1" / "ai_docs").mkdir(parents=True)
         (self.w / "p1" / "ai_docs" / "README.md").write_bytes(b"# p1\n")
+        real_ask = sdlc_core.agent_home_ask_line
         for name in ("offer_subject", "docs_root_below", "declared_home_above",
                      "offer_declined", "repo_top"):
-            with patch.object(sdlc_core, name, side_effect=RuntimeError("boom")):
+            calls = []
+
+            def ask(*a, **kw):
+                # cmd_orient's own call gets the real ask; the offer's guard call
+                # sees none, so the offer path runs and meets the injected fault.
+                calls.append(1)
+                return real_ask(*a, **kw) if len(calls) == 1 else None
+            reached = []
+
+            def boom(*a, **kw):
+                reached.append(name)
+                raise RuntimeError("boom")
+            with patch.object(sdlc_core, "agent_home_ask_line", side_effect=ask), \
+                    patch.object(sdlc_core, name, side_effect=boom):
                 rc, out = self.orient(self.w)
             self.assertEqual(rc, 0, name)
             self.assertIn("[agent home]", out, name)
             self.assertEqual(offer_lines(out), [], name)
+            if name in ("offer_subject", "offer_declined", "repo_top"):
+                self.assertTrue(reached, f"{name}: the fault was never injected")
 
 
 if __name__ == "__main__":
