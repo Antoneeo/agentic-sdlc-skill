@@ -422,7 +422,7 @@ a defect the product already had is answered by what this change does to it:
   one in with a word. No question before then: the rule settles the choice, so no
   doubt is left to ask (`elicitation.md` §Ask before the write). One found after the
   design presentation — by a closure review or a later round — is listed in the
-  closure report instead; below L3, in the reply.
+  closure message and the `MERGE_REVIEW` brief instead; below L3, in the reply.
 
 Why: a review that finds real defects around a change turns each into a question
 and then into scope, and every widening adds files the next round must check
@@ -637,5 +637,6 @@ When you are the reviewer:
   resolved without changing the code or providing evidence it is a
   non-issue.
 - **Scope-creep findings**: raising issues unrelated to the change under
-  review instead of filing them separately. A defect that predates the change is raised
-  once, marked `pre-existing` (§Receiving), and never fails the artifact.
+  review instead of filing them separately. A defect that predates the change and that
+  the change does not reach is raised once, marked `pre-existing` (§Receiving), and never
+  fails the artifact.
