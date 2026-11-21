@@ -4,7 +4,7 @@ level: L3
 branch: feat/finding-scope
 status: PLANNED
 since: 2026-11-21
-next: Design review round 2 (same reviewer) on rule v2; then owner's design approval.
+next: Owner's design approval (design review PASS after 3 rounds); then implementation.
 details: audit/requests/REQUEST_finding_scope.md
 updated: 2026-11-21
 ---

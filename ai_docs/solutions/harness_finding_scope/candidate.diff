@@ -1,5 +1,5 @@
 diff --git a/skills/agentic-sdlc-skill/review.md b/skills/agentic-sdlc-skill/review.md
-index c45b0f71..d7fb8dbf 100644
+index c45b0f71..8edf6c73 100644
 --- a/skills/agentic-sdlc-skill/review.md
 +++ b/skills/agentic-sdlc-skill/review.md
 @@ -217,7 +217,8 @@ presents the design and asks the owner whether to proceed, in the form
@@ -24,7 +24,7 @@ index c45b0f71..d7fb8dbf 100644
    blocker-inflated rounds that fail artifacts on wishes — each one burns a
    round from the cap of 3 and patches the artifact for prose, the accretion
    failure the round-cap rule names. Stating the taxonomy calibrates the
-@@ -397,6 +401,34 @@ resolve a disagreement by rewording the finding until it goes away. When the
+@@ -397,6 +401,35 @@ resolve a disagreement by rewording the finding until it goes away. When the
  project keeps a `REVIEW_LOG` (or equivalent), log the outcome of each
  finding there.
  
@@ -49,7 +49,8 @@ index c45b0f71..d7fb8dbf 100644
 +  one in with a word. No question before then: the rule settles the choice, so no
 +  doubt is left to ask (`elicitation.md` §Ask before the write). One found after the
 +  design presentation — by a closure review or a later round — is listed in the
-+  closure message and the `MERGE_REVIEW` brief instead; below L3, in the reply.
++  closure message (code lens: and the `MERGE_REVIEW` brief) instead; below L3, in the
++  reply.
 +
 +Why: a review that finds real defects around a change turns each into a question
 +and then into scope, and every widening adds files the next round must check
@@ -59,7 +60,7 @@ index c45b0f71..d7fb8dbf 100644
  ### Review-driven corrections (scoped re-review)
  
  A fix made in response to a finding is new, unreviewed work — stopping after
-@@ -605,4 +637,6 @@ When you are the reviewer:
+@@ -605,4 +638,6 @@ When you are the reviewer:
    resolved without changing the code or providing evidence it is a
    non-issue.
  - **Scope-creep findings**: raising issues unrelated to the change under

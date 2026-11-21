@@ -28,6 +28,8 @@ Reading:
   answers; v2 uses examples from other domains and stays green on all four. Reader A takes the
   upload-path purge only if the same hook covers it with no new choice — the v2 "wider fix
   taken when itself evident" clause, not a default widening.
+- **Revision replayed:** v2 at `8768dd4a`. Two later sentence fixes (the anti-pattern's
+  "does not reach" qualifier, the late-residual referent) bear on none of C1-C4.
 - **Not probed:** FS4 (the reviewer's `pre-existing` marking). The fixture gives the author
   the findings already marked; a reviewer-side probe is declared absent, the invariant test
   pins the text.
