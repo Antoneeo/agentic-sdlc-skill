@@ -43,8 +43,8 @@ their cost):
   it; never a failure, never counted. Resolving it is a path correction, or, where the
   agent cannot show fixed or wrong, one question to the owner.
 - **Doctrine size** (LF bytes): shared `memory.md` about +3,100 (read at orientation by
-  every lens); each `SKILL.md` +330 (row) and the code-lens L1 row +120; `review.md`
-  about −30; code-lens `templates.md` −572.
+  every lens); each `SKILL.md` +330 (row) and the code-lens L1 row +100; `review.md`
+  about 0; code-lens `templates.md` −572.
 
 ### Placement against the ruling ledger (before the prose)
 
