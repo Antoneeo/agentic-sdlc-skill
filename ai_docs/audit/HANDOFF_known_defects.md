@@ -4,7 +4,7 @@ level: L3
 branch: feat/known-defects
 status: PLANNED
 since: 2026-11-21
-next: Vision v10 approved and applied (REQUEST R5); next the register design (ANALYSIS, replay, design review, ceremony cost for the owner).
+next: Design review of ANALYSIS_known_defects.md (later rounds to the same reviewer); then owner's design approval.
 details: audit/requests/REQUEST_known_defects.md
 updated: 2026-11-21
 ---

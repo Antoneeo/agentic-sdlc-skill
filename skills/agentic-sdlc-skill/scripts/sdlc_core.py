@@ -1095,6 +1095,39 @@ def closed_workstream_advisories(root):
             for p, word in closed_workstreams(root)]
 
 
+KNOWN_DEFECT_PATH_RE = re.compile(r"^- `([^`]+)`")
+
+
+def known_defect_missing_paths(root):
+    """[path] of each line of `audit/known_defects.md` whose path no longer exists
+    in the project (F-107; Vision v10, Non-Goal 1). A finding on named lines:
+    no count, age or order, nothing about what a line says, and a line with no
+    path is never reported. Paths resolve against the project root, the docs
+    root's parent; a trailing `:line` or `::symbol` is not part of the path."""
+    f = ai_path(root, "audit", "known_defects.md")
+    if not f.is_file():
+        return []
+    base = ai_path(root).parent
+    out = []
+    for line in read_text(f).splitlines():
+        m = KNOWN_DEFECT_PATH_RE.match(line.strip())
+        if not m:
+            continue
+        rel = re.split(r"::|:(?=\d)", m.group(1), maxsplit=1)[0].strip()
+        if rel and not (base / rel).exists():
+            out.append(rel)
+    return out
+
+
+def known_defect_advisories(root):
+    """One advisory per missing path -- never a warning, never a failure, not
+    even --strict (Vision v10: advisory only)."""
+    return [f"audit/known_defects.md: the path `{rel}` no longer exists -- correct the "
+            "path; delete the line only if its defect is fixed or proved wrong, otherwise "
+            "ask the owner (memory.md \u00a7Known defects)"
+            for rel in known_defect_missing_paths(root)]
+
+
 def uncarried_analyses(root):
     """[path] of each ANALYSIS that declares IN_PROGRESS while no workstream
     source names it (F-097): no file means no row, so the unit is invisible in
@@ -2323,6 +2356,7 @@ def cmd_validate(root, strict=False, hybrid=False):
     advisories.extend(chronology_advisories(root))   # A1, A2 (F-073)
     advisories.extend(closed_workstream_advisories(root))   # F-096
     advisories.extend(uncarried_analysis_advisories(root))  # F-097
+    advisories.extend(known_defect_advisories(root))   # F-107
     # F-101: the agent home question (a note: never counted, never a failure,
     # not even --strict) and units that belong in one of its projects (FS4).
     ask = agent_home_ask_line(root, docs_dir())

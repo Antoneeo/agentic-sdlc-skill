@@ -217,7 +217,8 @@ presents the design and asks the owner whether to proceed, in the form
 is a short summary — what the change does (the Functional Spec, or the lens's
 equivalent), for whom and through which surfaces (use cases, contract), what it
 touches (Impact), the threats and their mitigations, the review's verdict with any
-open findings, the declared residuals and any wider fix offered (§Receiving) — and
+open findings, the register lines this unit added and any wider fix offered
+(§Receiving) — and
 the path of the full design. At the round cap, the hand-over the
 cap prescribes, followed by this one question, takes the place of the form, and the
 owner's answer settles both. An approval is recorded verbatim in the request record
@@ -415,11 +416,10 @@ a defect the product already had is answered by what this change does to it:
   impact analysis (a wrong label, an off-by-one in a message): fix it in this unit
   and say so in one line.
 - **The change does not reach it, and fixing it needs new analysis**: a **declared
-  residual** — one line (what, where, evidence; for a security defect, never how to
-  exploit it) under a `Declared residuals` heading of the unit's design document
-  (code lens: the ANALYSIS section its template defines; Hybrid: the `E-ISP`),
-  outside this unit's scope, listed at the design presentation, where the owner pulls
-  one in with a word. No question before then: the rule settles the choice, so no
+  residual** — one line in the known-defects register (`memory.md` §Known defects: what,
+  where, evidence; for a security defect, place, kind and where the finding is recorded,
+  never the evidence), outside this unit's scope, listed at the design presentation,
+  where the owner pulls one in with a word. No question before then: the rule settles the choice, so no
   doubt is left to ask (`elicitation.md` §Ask before the write). A residual or a wider
   fix found after the design presentation — by a closure review or a later round — is
   listed, or offered, in the closure message (code lens: and the `MERGE_REVIEW` brief)

@@ -54,6 +54,7 @@ Before authoring a governed artifact, know which tier is authoring and follow `r
 | L3 design or closure review | Append a `REVIEW_LOG.md` row with findings, tier, reviewer and verdict before claiming the gate passed. |
 | Concurrent work | Write `audit/HANDOFF_[course].md` with resume logistics; `audit/handoff.md` is the generated workstream registry rebuilt by `index`. Its `next:` is the next concrete step in one sentence; what happened, and the state of the work, go to the Diary as a dated entry. |
 | A repeatable lesson from source or work | PROPOSE distilling a guide with provenance under `reference/`; Propose proactively when the knowledge would otherwise be lost. |
+| A defect found and not fixed, at any level — a declared residual or one seen in passing — or reported by the owner | One line in `audit/known_defects.md`; the change that fixes it deletes the line. Read at L2/L3 for the files the change modifies or reaches, never to choose work. Rules: `memory.md` §Known defects. |
 
 An operative guide is not a dumping ground. Follow `guides.md`: source provenance and section-level fidelity make a guide useful in a later session.
 
