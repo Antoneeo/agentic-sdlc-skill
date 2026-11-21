@@ -25,3 +25,15 @@ Earlier owner words carried by this unit (quoted from `REQUEST_finding_scope.md`
 > R2 Q1: Serve buon senso.. la conoscenza per sistemare un difetto visto se è già presente (difetto evidente) deve correggerlo. Se si tratta di un lavoro grosso di analisi aggiuntiva allora occorre demandarlo ad dopo eventualmente collezionando i difetti trovati in un file dedicato per non dimenticarli
 > R3: mi viene in mente che forse la Skill dovrebbe tenere e mantenere un registro dei difetti noti in modo da poter depositare un difetto senza affrontarlo subito. Che ne pensi?
 > R4: sì, procedi così
+
+### R2 — 2026-11-21 — why one line and not a real tracker (owner)
+Context (agent): presented the v10 amendment after two blind rounds; asked "Do you approve the v10 amendment to Non-Goal 1 as written?" The owner asked instead:
+> aspetta.. e cosa ci guadagniamo per scrivere una riga anziché quello che serve per fare un vero tracker?
+
+### R3 — 2026-11-21 — a line about a fixed defect goes stale (owner)
+Context (agent): answered that one line costs nothing to keep and is deleted by the fixing change, covers what R3/R4 of REQUEST_finding_scope.md asked (not to forget, known when a change reaches the place), and leaves "what next" to the owner; recommended keeping the line. The owner asked:
+> ma una riga che descrire un difetto che è stato corretto non invecchia?
+
+### R4 — 2026-11-21 — add the path check, then verify (owner)
+Context (agent): answered that a line goes stale only when the defect is fixed by a change that does not pass through its place (dependency upgrade, rename, deletion, a fix made without the skill), and lives until the next change there proves it false; proposed one more sentence letting `check` report entries whose path no longer exists, verified by the same blind reviewer. Asked: add it and verify, or approve as written?
+> sì, aggiungi la frase e fallo verificare

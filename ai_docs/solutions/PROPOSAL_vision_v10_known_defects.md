@@ -4,7 +4,7 @@ status: DRAFT
 ---
 # Proposal: Vision v10 — the known-defects register
 
-**Status: draft, awaiting the owner's decision.** Blind round 1 (fresh context, a different model from the author, the full candidate Vision and ledger only): PASS-conditional, four BLOCK (planned feature as defect, place inflation, security evidence in the file and r65, deletion at L1) and seven WARN, all reworded. Confirming round 2, same reviewer resumed: PASS-conditional, one BLOCK (the reading ban forbade the register's own writes) and four WARN, reworded; no attack got a reject-side item admitted. The standing fixtures stay rejected.
+**Status: draft, awaiting the owner's decision.** Blind round 1 (fresh context, a different model from the author, the full candidate Vision and ledger only): PASS-conditional, four BLOCK (planned feature as defect, place inflation, security evidence in the file and r65, deletion at L1) and seven WARN, all reworded. Confirming round 2, same reviewer resumed: PASS-conditional, one BLOCK (the reading ban forbade the register's own writes) and four WARN, reworded; no attack got a reject-side item admitted. The standing fixtures stay rejected. At the owner's request (REQUEST_known_defects.md R4) the last condition gained an advisory path check; round 3, same reviewer: PASS-conditional, one BLOCK (a missing path read as licence to delete an entry) and three WARN (advisory never a failure, naming by path only, entries with no path), reworded after the round cap and not re-reviewed.
 
 ## Decision being proposed
 
@@ -80,7 +80,9 @@ from the tracker that stays out":
 >   archived, counted or reported as closed.
 > - **Its order is fixed**: by where, in lookup order of the path, and within one path in
 >   the order entered; that order carries no meaning, and nothing reads it as one. No
->   other order, grouping, heading, filter or view.
+>   other order, grouping, heading, filter or view. Where no path is known, the entry
+>   gives the place as reported and comes after the paths, and the check below does not
+>   report it.
 > - **It is read for the place, never for the work.** The entries read are those whose
 >   path is a file a change in hand modifies or reaches, or holds data or input that
 >   change reaches
@@ -89,8 +91,7 @@ from the tracker that stays out":
 >   or instruct has an agent read it, or puts its entries in an agent's context, at any
 >   other moment or for any other purpose than writing, correcting or deleting an entry,
 >   or answering the owner's own question about a place they name: an agent that lists
->   entries as candidates,
->   relays them "for awareness", offers to fix one the change in hand does not reach, or
+>   entries as candidates, relays them "for awareness", offers to fix one the change in hand does not reach, or
 >   opens a unit from one unasked, answers "what next", which this rule forbids. The owner
 >   may open a unit for an entry, in their own words. Reading is admitted at every level
 >   and owed at none by this rule; any duty to read is ruled with the capability that
@@ -99,7 +100,14 @@ from the tracker that stays out":
 >   numbers, files or closes entries, derives anything from them (a count, an age, a
 >   list for a place the reader did not name), or shows them in any other surface — the
 >   state view, an orientation, a report — verbatim or not. A plain rendering of the file
->   as one document among the project's others is the file itself.
+>   as one document among the project's others is the file itself. One check is
+>   admitted: a validator we ship may report, as an advisory and never a failure, an
+>   entry whose path no longer exists in the project, naming it by its path only, so that
+>   its path is corrected, or it is deleted as the rule above allows: fixed or proved
+>   wrong. A missing path proves neither; where the agent cannot show which, it asks the
+>   owner. Any stronger form is ruled under the ceremony Non-Goal. It reports nothing
+>   else about the register — no count, no age, no entry whose path exists, nothing
+>   about what an entry says.
 
 In the same bullet, the paragraph "What separates this from the tracker that stays out"
 gains, after its second sentence: "The register is not a tracker for the same reason: what
