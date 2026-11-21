@@ -88,7 +88,13 @@ Qualunque lente sia attiva, l'agente:
    quali portare al proprietario; la domanda sui membri dice in una o due righe che cosa
    costano e che cosa danno più sessioni rispetto a una sessione con sottoagenti, senza
    consigliare una forma (F-100). `orient` avvisa con una riga costante finché la sezione
-   manca in un progetto che ha già un registro delle richieste (F-098, `team.md`). Legge: registro dei workstream (`handoff.md`, una riga
+   manca in un progetto che ha già un registro delle richieste (F-098, `team.md`).
+   In una cartella o un repository senza `ai_docs/` vicino (né sotto fino a tre livelli,
+   né una agent home sopra), `orient` chiede all'agente di copiare parola per parola il
+   discorso dell'autore (`WHAT_I_CAN_BECOME.md`) nella lingua della persona e di chiedere
+   una volta se farne la sua agent home o adottare le skill nel repository; il «no» resta
+   nella cartella o dentro `.git/`. Lo stesso discorso risponde a «che cosa fanno le
+   skill?» (F-104). Legge: registro dei workstream (`handoff.md`, una riga
    per lavoro aperto), indici generati (mai scritti a mano — il validator
    fallisce su uno editato), guide operative con fedeltà alla fonte (snapshot
    verbatim + hash, `stale` rileva il drift); una guida che corrisponde al lavoro
