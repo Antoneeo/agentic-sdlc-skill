@@ -134,9 +134,11 @@ Qualunque lente sia attiva, l'agente:
    REVIEW_LOG, mai nell'artefatto;
    blocker = solo evidenza unfit-to-proceed, dichiarato con la richiesta;
    un difetto che precede la modifica si corregge sul percorso della modifica se
-   questa lo raggiunge, subito se la correzione è evidente, altrimenti resta un
-   residuo dichiarato nell'ANALYSIS che il proprietario può tirare dentro
-   all'approvazione del progetto, senza domande prima (F-106);
+   questa lo raggiunge (il resto del prodotto solo se la correzione è evidente,
+   altrimenti offerto all'approvazione), subito se è evidente, altrimenti resta un
+   residuo dichiarato nel documento di progetto, senza dettagli di sfruttamento, che
+   il proprietario può tirare dentro all'approvazione del progetto, senza domande
+   prima; il revisore lo segna al massimo WARN `pre-existing` (F-106);
    pre-audit scriptato delle ancore `file:line` prima di chiedere la review),
    una riga di log
    per ogni review, PASS invalido su "non ho trovato niente" (serve il conformance

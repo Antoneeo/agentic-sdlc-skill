@@ -16,53 +16,55 @@ cause 2, «Le revisioni allargano la portata invece di stringerla»). In that ca
 pre-existing risks first went to the project's defect registry (its R17); a review BLOCK
 brought one back (R18), and the answers to the questions that followed closed another «per
 tutti i file», extended a purge to every file in every storage and a channel to every tool
-(R22). The capability reached 65 files in its impact map and 30 owner decisions before code.
+(R22); the BLOCK is in chatPNT `audit/reviews/REVIEW_LOG.md` («precondizione BL-220 e BL-221
+(R1225) assente»). The capability reached 65 files in its impact map and 30 owner decisions
+before code.
 
-Mechanism: `review.md` says how to answer a finding — «fix, or justify with evidence» — and
-what counts as a blocker, never how far a fix reaches nor where a deferred defect goes. The
-anti-pattern "Scope-creep findings" binds the reviewer only. A cold author given the doctrine
-leaves the change's own files to an existing defect, defers a one-line fix, and records the
-rest in the review log or an invented file (`harness_finding_scope/raw_answers_v1.md`).
+Mechanism: `review.md` says how to answer a finding («fix, or justify with evidence») and
+what blocks, never how far a fix reaches nor where a deferred defect goes; "Scope-creep
+findings" binds the reviewer only. A cold author leaves the change's own files to an existing
+defect, defers a one-line fix, and records the rest in the review log or an invented file
+(`harness_finding_scope/raw_answers_v1.md`).
 
 ## Feature Vision
 
 No feature Vision; serves `vision/project_vision.md` (v9, APPROVED).
 
-- Goal «Scale process cost to risk» and Actor *Solo developer* «Good UX = ceremony
-  proportional to risk»: each widening multiplies the cost of every later round.
-- Core Problem (myopia): a defect seen and not written evaporates; the residual keeps it.
-- Non-Goal "No ceremony ratchet": added, a conditional subsection (only when a residual
-  exists) and one item in the design presentation; removed, the questions and the widening.
-- Non-Goal 1 (not a work-management system): a residual is a fact the unit's own analysis
-  found, written in that analysis; nothing collects, orders, counts or assigns residuals
-  across units. A cross-unit register is the separate unit of R4 (Vision amendment first).
+- Goal «Scale process cost to risk», Actor *Solo developer* («ceremony proportional to
+  risk»): each widening multiplies later rounds. Core Problem (myopia): the residual keeps a
+  defect seen and not written.
+- Non-Goal "No ceremony ratchet": added, about 30 lines in the shared `review.md` (loaded by
+  every review), a per-finding `pre-existing` tag, a conditional section (only when a residual
+  exists) and one presentation item; removed, the questions and the widening. Owner accepts.
+- Non-Goal 1 (not a work-management system): a residual is the unit's own finding in its own
+  analysis; nothing collects, orders, counts or assigns them (cross-unit register: R4, apart).
 
 ### Placement against the ruling ledger (before the prose)
 
-MISSING: no row answers «how far does the fix of a pre-existing defect reach». Near r14 (a
-defect fix with purpose, actors and surface unchanged, exempt) — distinction line: r14 rules
-whether a fix needs admission; this rules how far a review-found fix reaches inside an
-admitted change. Near r33 (a spec claim not yet honored, marked with a pointer) —
-distinction line: r33 marks a claim in `topics/`; this writes a code defect in the unit's own
-ANALYSIS and lists nothing. New row r65:
+MISSING: no row answers «how far does the fix of a pre-existing defect reach». Near r14
+(defect fix with purpose, actors, surface unchanged: exempt) — r14 rules whether a fix needs
+admission; this rules how far a review-found fix reaches inside an admitted change. Near r33
+(spec claim not yet honored, pointer) — r33 marks a claim in `topics/`; this writes a code
+defect in the unit's own design document and lists nothing. New row r65:
 
-> | r65 | answers a review finding about a defect that predates the change by what the change does to it: reached by the change's path, data or inputs, the fix covers that path and data, and extending it to the rest of the product is offered at the design presentation, not taken by default; not reached and evident (cause and fix in hand, no new choice, question or impact analysis), fixed in the unit; not reached and needing analysis, a declared residual — one line in the unit's ANALYSIS (Hybrid: E-ISP), shown at the design presentation, no question before; the reviewer marks an unreached pre-existing defect at most WARN `pre-existing` | ADMIT | Goal "Scale process cost to risk"; Core Problem (myopia: the defect is written, not lost). Non-Goal 1: a residual is the unit's own finding in its own analysis; nothing lists, orders, counts or assigns residuals. Non-Goal 3: a conditional subsection and one presentation item; removes questions and widening | F-106 (real): chatPNT M168 (REQUEST_finding_scope.md Origin: R17, R18, R22 of that record); replay old text red on C2, C3, C4 (harness_finding_scope/RESULTS.md) | owner: REQUEST_finding_scope.md R2 (Q1 «buon senso», Q2 «At design approval»), R4 (register apart) |
+> | r65 | answers a review finding about a defect that predates the change by what the change does to it: reached by the change's path, data or inputs, the fix covers that path and data, and the same fix for the rest of the product is taken when itself evident, otherwise offered at the design presentation; not reached and evident (cause and fix in hand, no new choice, question or impact analysis), fixed in the unit; not reached and needing analysis, a declared residual — one line, no exploit detail, under `Declared residuals` of the unit's design document (code lens: ANALYSIS; Hybrid: E-ISP), shown at the design presentation, no question before; found after it, in the closure report (below L3, the reply); the reviewer marks an unreached pre-existing defect at most WARN `pre-existing` | ADMIT | Goal "Scale process cost to risk"; Core Problem (myopia: the defect is written, not lost). Non-Goal 1: a residual is the unit's own finding in its own analysis; nothing lists, orders, counts or assigns residuals. Non-Goal 3: a conditional subsection and one presentation item; removes questions and widening | F-106 (real): chatPNT M168 (REQUEST_finding_scope.md Origin: R17, R18, R22 of that record); replay old text red on C2, C3, C4 (harness_finding_scope/RESULTS.md) | owner: REQUEST_finding_scope.md R2 (Q1 «buon senso», Q2 «At design approval»), R4 (register apart) |
 
 ## Use Cases / User Needs
 
-- **UC1 (owner, Solo developer)** — a review that finds defects around the change does not
-  turn them into scope or questions: the design stays the size of the change, and nothing
-  found is lost. Names: *finding*, *design presentation* — EXISTS (`review.md`); *declared
-  residual* — NEW.
+- **UC1 (owner, Solo developer)** — review-found defects around the change become neither
+  scope nor questions: the design stays the change's size, nothing found is lost. Names:
+  *finding*, *design presentation* — EXISTS (`review.md`); *declared residual* — NEW.
 
 ## Functional Spec
 
 - **FS1** — A defect the change reaches (through its own path, data or new inputs) is fixed
-  for that path and data; the wider fix is offered at the design presentation.
+  for that path and data; the wider fix is taken when itself evident (FS2's tests), otherwise
+  offered at the design presentation.
 - **FS2** — A defect the change does not reach, whose cause and fix are in hand with no new
   design choice, question or impact analysis, is fixed in the unit and said in one line.
 - **FS3** — Any other pre-existing defect is a declared residual: one line (what, where,
-  evidence) in the ANALYSIS, listed at the design presentation; no question before.
+  evidence, never how to exploit it) under `Declared residuals` of the design document,
+  listed at the design presentation; no question before. Found later: the closure report.
 - **FS4** — The reviewer marks an unreached pre-existing defect at most WARN `pre-existing`
   and says whether the change reaches it.
 - Acceptance: an author given a round of such findings protects the change's own path and
@@ -74,10 +76,10 @@ Surfaces: the doctrine the agent loads; the review verdict; the ANALYSIS; the de
 presentation the owner reads.
 
 - **UC1, flow** — reviewer marks each pre-existing finding and whether the change reaches it
-  → author applies FS1-FS3 → ANALYSIS `### Declared residuals` → design presentation lists
+  → author applies FS1-FS3 → ANALYSIS `## Declared residuals` → design presentation lists
   residuals and wider fixes offered → owner approves, or pulls one in with a word.
-- **Feedback** — the owner sees every deferred defect at approval; none is silent.
-- Idiom reused: the design presentation of `review.md`; no new stop.
+- **Feedback** — the owner sees every deferred defect at approval; none is silent. Idiom
+  reused: the design presentation of `review.md`; no new stop.
 
 ## Capability Ledger
 
@@ -95,14 +97,16 @@ presentation the owner reads.
 
 | Path | Change | Why |
 |---|---|---|
-| `skills/agentic-sdlc-skill/review.md` | MODIFY §Receiving (FS1-FS3), severity contract (FS4), design presentation | owning definition |
-| `skills/agentic-sdlc-skill/templates.md` | MODIFY ANALYSIS template: conditional `### Declared residuals` | FS3's home |
-| `skills/agentic-sdlc-skill/scripts/test_skill_invariants.py` | MODIFY: one test class | invariant guard |
-| `distributions/*/skills/*/` copies of the three files | identical copies | counted once |
+| `skills/agentic-sdlc-skill/review.md` | MODIFY §Receiving (FS1-FS3), severity contract (FS4), design presentation, Scope-creep anti-pattern | owning definition, lens-neutral |
+| `skills/agentic-sdlc-skill/templates.md` | MODIFY code-lens ANALYSIS template: conditional `## Declared residuals` | FS3's home in the code lens |
+| `skills/agentic-sdlc-skill/scripts/test_skill_invariants.py` | MODIFY: one test class, template check only where the code-lens template is present | invariant guard |
+| `distributions/*/skills/*/` copies of `review.md` and the test | identical copies; their `templates.md` are per-lens, not edited (the rule names "the unit's design document") | counted once |
 | `scripts/shared_manifest.json` (four trees) | regenerated | tool-verified copies |
 | `ai_docs/vision/rulings.md` | ADD r65 | placement above |
 | `ai_docs/strategic/skill_family_agent_workflows.md` | MODIFY the review bullet | derived document |
-| `README.md` | checked, not edited | names files, not rules |
+| `README.md`, distribution READMEs | checked, not edited | name files, not rules |
+| `review.md` "out-of-scope observations become separately recorded findings"; `elicitation.md` §Ask before the write | checked, not edited | such findings are then answered by FS1-FS3; the rule settles the choice, so no doubt is owed |
+| `evals/scenarios/design_approved_before_code.md` | checked, not edited | restates the presentation list; its case has no residuals |
 | `CHANGELOG.md` + three distribution CHANGELOGs | one line, Unreleased | release notes |
 | `ai_docs/solutions/harness_finding_scope/`, `E2E_TEST_`/`MERGE_REVIEW_finding_scope.md` | ADD | probe; closure |
 
@@ -123,21 +127,24 @@ presentation the owner reads.
   no question, no new impact analysis); a fix failing any of them is a residual.
 - **T3 — residuals forgotten across units.** Declared limit: they live in each ANALYSIS until
   the register of R4 exists; recall searches them.
-- No input, credential, network or filesystem surface changes.
+- **T4 — a residual line discloses an unfixed vulnerability.** The line says what, where and
+  evidence, never how to exploit it. No input, credential, network or filesystem surface.
 
 ## Action Plan
 
-1. Replay red on old (done), rule drafted in the working tree, replay on new.
-2. Design review (later rounds to the same reviewer); owner's approval.
-3. r65, derived document, distribution copies, manifests, invariant test, battery.
-4. Closure: E2E script, closure review, MERGE_REVIEW, CHANGELOG.
+1. Replay red on old, green on new (done); design review, same reviewer; owner's approval.
+2. r65, derived document, distribution copies, manifests, invariant test, battery; closure:
+   E2E script, closure review, MERGE_REVIEW, CHANGELOG.
 
 ## Test Strategy
 
 - Replay (`harness_finding_scope/`, `CRITERIA.md` C1-C4): red on old, green on new.
-- `test_skill_invariants.py` pins FS1-FS4 and the template subsection; full battery, `check`.
+- `test_skill_invariants.py` pins FS1-FS4 and, in the code lens only, the template section;
+  full battery in all four trees, `check`. FS4 has no replay probe (the fixture hands the
+  author findings already marked); the test pins its text.
 
 ## Diary
 
 - 2026-11-21 — Opened (R1). Answers R2; register split out (R3, R4). Replay old text: both
-  readers red on C2, C3, C4. Rule drafted.
+  readers red on C2, C3, C4. Rule drafted. Design review round 1 FAIL (B1 lens-specific
+  home, W1-W9); rule v2, replay rerun green on all four (`raw_answers_v3.md`).

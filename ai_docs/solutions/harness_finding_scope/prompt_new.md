@@ -437,19 +437,24 @@ finding there.
 a defect the product already had is answered by what this change does to it:
 
 - **The change reaches it** — its own path, its own data or its new inputs pass
-  through the defect (downloaded files opened by an existing viewer; the files the
-  change creates, left behind by an existing deletion): the fix covers the change's
-  own path and data, as a threat or requirement of this design. Extending it to the
-  rest of the product — every file, every tool, data already stored — is not the
-  default: it is offered at the design presentation, never asked before it.
+  through the defect (a new input fed to an existing parser that trusts it; records
+  the change writes, missed by an existing cleanup job): the fix covers the change's
+  own path and data, as a threat or requirement of this design. The same fix for the
+  rest of the product is taken too when it is itself evident (next bullet); otherwise
+  it is offered at the design presentation, never asked before it.
 - **The change does not reach it, and the fix is evident** — cause and fix already
   known from the evidence in hand, with no new design choice, no question and no new
-  impact analysis (a missing string, a wrong constant): fix it in this unit and say
-  so in one line.
+  impact analysis (a wrong label, an off-by-one in a message): fix it in this unit
+  and say so in one line.
 - **The change does not reach it, and fixing it needs new analysis**: a **declared
-  residual** — one line (what, where, evidence) in the ANALYSIS `### Declared
-  residuals` (Hybrid: the `E-ISP`), outside this unit's scope, listed at the design
-  presentation, where the owner pulls one in with a word. No question before then.
+  residual** — one line (what, where, evidence; for a security defect, never how to
+  exploit it) under a `Declared residuals` heading of the unit's design document
+  (code lens: the ANALYSIS section its template defines; Hybrid: the `E-ISP`),
+  outside this unit's scope, listed at the design presentation, where the owner pulls
+  one in with a word. No question before then: the rule settles the choice, so no
+  doubt is left to ask (`elicitation.md` §Ask before the write). One found after the
+  design presentation — by a closure review or a later round — is listed in the
+  closure report instead; below L3, in the reply.
 
 Why: a review that finds real defects around a change turns each into a question
 and then into scope, and every widening adds files the next round must check
@@ -664,7 +669,8 @@ When you are the reviewer:
   resolved without changing the code or providing evidence it is a
   non-issue.
 - **Scope-creep findings**: raising issues unrelated to the change under
-  review instead of filing them separately.
+  review instead of filing them separately. A defect that predates the change is raised
+  once, marked `pre-existing` (§Receiving), and never fails the artifact.
 
 
 ### skills/agentic-sdlc-skill/elicitation.md

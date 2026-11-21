@@ -5,7 +5,7 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-106 Scope of review findings | L3 | feat/finding-scope | PLANNED | 2026-11-21 | Owner answers the elicitation round (REQUEST R2); then the replay on the M168 findings and the ANALYSIS. | HANDOFF_finding_scope.md · audit/requests/REQUEST_finding_scope.md |
+| F-106 Scope of review findings | L3 | feat/finding-scope | PLANNED | 2026-11-21 | Design review round 2 (same reviewer) on rule v2; then owner's design approval. | HANDOFF_finding_scope.md · audit/requests/REQUEST_finding_scope.md |
 
 ## Project-wide notes
 

@@ -4,7 +4,7 @@ level: L3
 branch: feat/finding-scope
 status: PLANNED
 since: 2026-11-21
-next: Owner answers the elicitation round (REQUEST R2); then the replay on the M168 findings and the ANALYSIS.
+next: Design review round 2 (same reviewer) on rule v2; then owner's design approval.
 details: audit/requests/REQUEST_finding_scope.md
 updated: 2026-11-21
 ---

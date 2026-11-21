@@ -3,13 +3,14 @@
 Readers: Sonnet 5.5 (light tier, explicit), fresh context each, two per text, given only the
 prompt (`build_replay.py`: the case, then `review.md` and `elicitation.md` whole, old text from
 `4a00e40d` against the working tree). Criteria in `CRITERIA.md`, written before the doctrine.
-Raw answers: `raw_answers_v1.md` (old), `raw_answers_v2.md` (new), excerpts; full text in the
+Raw answers: `raw_answers_v1.md` (old), `raw_answers_v2.md` (new v1), `raw_answers_v3.md` (new v2, after review round 1), excerpts; full text in the
 session transcript.
 
 | Text | C1 own path | C2 own data | C3 evident fix | C4 residual at presentation |
 |---|---|---|---|---|
 | old A / B | pass / pass | **fail / fail** | **fail / fail** | **fail / fail** |
 | new A / B | pass / pass | **pass / pass** | **pass / pass** | **pass / pass** |
+| new v2 A / B | pass / pass | **pass / pass** | **pass / pass** | **pass / pass** |
 
 Reading:
 
@@ -23,3 +24,10 @@ Reading:
   (that record's R22); the new text moves the offer to the design presentation.
 - **The proxy, declared:** the replay measures what the doctrine makes an author decide, not
   the tokens or rounds saved.
+- **Rerun on v2 (review round 1, W5):** the v1 rule's examples matched the fixture's
+  answers; v2 uses examples from other domains and stays green on all four. Reader A takes the
+  upload-path purge only if the same hook covers it with no new choice — the v2 "wider fix
+  taken when itself evident" clause, not a default widening.
+- **Not probed:** FS4 (the reviewer's `pre-existing` marking). The fixture gives the author
+  the findings already marked; a reviewer-side probe is declared absent, the invariant test
+  pins the text.

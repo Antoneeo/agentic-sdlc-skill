@@ -1,60 +1,93 @@
-diff --git a/ai_docs/strategic/skill_family_agent_workflows.md b/ai_docs/strategic/skill_family_agent_workflows.md
-index eb518fa2..9342f11f 100644
---- a/ai_docs/strategic/skill_family_agent_workflows.md
-+++ b/ai_docs/strategic/skill_family_agent_workflows.md
-@@ -135,0 +136,4 @@ Qualunque lente sia attiva, l'agente:
-+   un difetto che precede la modifica si corregge sul percorso della modifica se
-+   questa lo raggiunge, subito se la correzione è evidente, altrimenti resta un
-+   residuo dichiarato nell'ANALYSIS che il proprietario può tirare dentro
-+   all'approvazione del progetto, senza domande prima (F-106);
 diff --git a/skills/agentic-sdlc-skill/review.md b/skills/agentic-sdlc-skill/review.md
-index c45b0f71..935ef68a 100644
+index c45b0f71..b2317a12 100644
 --- a/skills/agentic-sdlc-skill/review.md
 +++ b/skills/agentic-sdlc-skill/review.md
-@@ -220 +220,2 @@ touches (Impact), the threats and their mitigations, the review's verdict with a
+@@ -217,7 +217,8 @@ presents the design and asks the owner whether to proceed, in the form
+ is a short summary — what the change does (the Functional Spec, or the lens's
+ equivalent), for whom and through which surfaces (use cases, contract), what it
+ touches (Impact), the threats and their mitigations, the review's verdict with any
 -open findings — and the path of the full design. At the round cap, the hand-over the
 +open findings, the declared residuals and any wider fix offered (§Receiving) — and
 +the path of the full design. At the round cap, the hand-over the
-@@ -353 +354,4 @@ The binding inputs, by review type:
+ cap prescribes, followed by this one question, takes the place of the form, and the
+ owner's answer settles both. An approval is recorded verbatim in the request record
+ under a label that begins `design approved`; a no or a correction takes its own
+@@ -350,7 +351,10 @@ The binding inputs, by review type:
+   false claim about existing code, a published falsehood, a missing impacted
+   file, an unresolvable internal contradiction, a real regression; an
+   improvement idea, a wish, or a style preference is at most a WARN and never
 -  fails the artifact. An uncalibrated "hunt hard" mandate produces
 +  fails the artifact. A defect that predates the change and that the change does
 +  not reach is at most a WARN, marked `pre-existing`; the reviewer says, for each
 +  such finding, whether the change reaches it (§Receiving, how far a fix
 +  reaches). An uncalibrated "hunt hard" mandate produces
-@@ -399,0 +404,23 @@ finding there.
+   blocker-inflated rounds that fail artifacts on wishes — each one burns a
+   round from the cap of 3 and patches the artifact for prose, the accretion
+   failure the round-cap rule names. Stating the taxonomy calibrates the
+@@ -397,6 +401,34 @@ resolve a disagreement by rewording the finding until it goes away. When the
+ project keeps a `REVIEW_LOG` (or equivalent), log the outcome of each
+ finding there.
+ 
 +**How far a fix reaches, for a defect that predates the change.** A finding about
 +a defect the product already had is answered by what this change does to it:
 +
 +- **The change reaches it** — its own path, its own data or its new inputs pass
-+  through the defect (downloaded files opened by an existing viewer; the files the
-+  change creates, left behind by an existing deletion): the fix covers the change's
-+  own path and data, as a threat or requirement of this design. Extending it to the
-+  rest of the product — every file, every tool, data already stored — is not the
-+  default: it is offered at the design presentation, never asked before it.
++  through the defect (a new input fed to an existing parser that trusts it; records
++  the change writes, missed by an existing cleanup job): the fix covers the change's
++  own path and data, as a threat or requirement of this design. The same fix for the
++  rest of the product is taken too when it is itself evident (next bullet); otherwise
++  it is offered at the design presentation, never asked before it.
 +- **The change does not reach it, and the fix is evident** — cause and fix already
 +  known from the evidence in hand, with no new design choice, no question and no new
-+  impact analysis (a missing string, a wrong constant): fix it in this unit and say
-+  so in one line.
++  impact analysis (a wrong label, an off-by-one in a message): fix it in this unit
++  and say so in one line.
 +- **The change does not reach it, and fixing it needs new analysis**: a **declared
-+  residual** — one line (what, where, evidence) in the ANALYSIS `### Declared
-+  residuals` (Hybrid: the `E-ISP`), outside this unit's scope, listed at the design
-+  presentation, where the owner pulls one in with a word. No question before then.
++  residual** — one line (what, where, evidence; for a security defect, never how to
++  exploit it) under a `Declared residuals` heading of the unit's design document
++  (code lens: the ANALYSIS section its template defines; Hybrid: the `E-ISP`),
++  outside this unit's scope, listed at the design presentation, where the owner pulls
++  one in with a word. No question before then: the rule settles the choice, so no
++  doubt is left to ask (`elicitation.md` §Ask before the write). One found after the
++  design presentation — by a closure review or a later round — is listed in the
++  closure report instead; below L3, in the reply.
 +
 +Why: a review that finds real defects around a change turns each into a question
 +and then into scope, and every widening adds files the next round must check
 +(field case, 2026-11: a capability reached 65 files in its impact map and 30 owner
 +decisions before any code, much of it from defects its reviews found around it).
 +
+ ### Review-driven corrections (scoped re-review)
+ 
+ A fix made in response to a finding is new, unreviewed work — stopping after
+@@ -605,4 +637,5 @@ When you are the reviewer:
+   resolved without changing the code or providing evidence it is a
+   non-issue.
+ - **Scope-creep findings**: raising issues unrelated to the change under
+-  review instead of filing them separately.
++  review instead of filing them separately. A defect that predates the change is raised
++  once, marked `pre-existing` (§Receiving), and never fails the artifact.
 diff --git a/skills/agentic-sdlc-skill/templates.md b/skills/agentic-sdlc-skill/templates.md
-index 6dc503cd..b193f069 100644
+index 6dc503cd..70969c83 100644
 --- a/skills/agentic-sdlc-skill/templates.md
 +++ b/skills/agentic-sdlc-skill/templates.md
-@@ -430,0 +431,8 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
-+### Declared residuals
+@@ -428,11 +428,20 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
+ |---|---|---|---|---|
+ | P1 | `path/to/store.py::OrderStore.save` | `api/orders.py`, `jobs/sync.py` | a saved order is readable by id before `save` returns | find-usages on `save`; `test_store.py` |
+ 
++
+ ## Security and Threat Model
+ <!-- ALWAYS mandatory, also in Standalone.
+      Surfaces touched: external input, authN/authZ, cryptography, network, personal data, filesystem.
+      Main threats and mitigations. "No security impact" must be justified, not declared. -->
+ 
++## Declared residuals
 +<!-- Conditional: only when a review or the analysis found a defect that predates this
 +     change, that the change does not reach, and whose fix needs new analysis
 +     (`review.md` §Receiving, how far a fix reaches). One line each: what, where,
-+     evidence. Listed at the design presentation; the owner may pull one in.
-+     No residual: omit the subsection. -->
-+- (example) Chat deletion leaves uploaded files in external storage — `chat/purge.py::purge_chat` — review round 1, F2.
++     evidence; for a security defect, never how to exploit it. Listed at the design
++     presentation; the owner may pull one in. No residual: omit the section. -->
++- (example) Uploaded files stay in external storage after their chat is deleted — `chat/purge.py::purge_chat` — review round 1, F2.
 +
+ ## Action Plan
+ - [ ] ...
+ 
