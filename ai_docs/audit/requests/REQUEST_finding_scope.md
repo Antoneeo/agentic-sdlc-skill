@@ -22,3 +22,8 @@ and the view channel to every tool (Q4-A, taken by the session).
 Context (agent): F-105 step one merged (reviewer resumed between rounds). Listed what the
 report leaves open and offered the scope of findings as the next step.
 > sì, apri la portata delle finding
+
+### R2 — 2026-11-21 — elicitation answers (owner)
+Context (agent): Q1 what the design fixes by default for a pre-existing defect the feature amplifies (feature's own path vs the whole class if cheap); Q2 when the owner decides whether to pull a declared residual in (at design approval vs one question each).
+> Q1: Serve buon senso.. la conoscenza per sistemare un difetto visto se è già presente (difetto evidente) deve correggerlo. Se si tratta di un lavoro grosso di analisi aggiuntiva allora occorre demandarlo ad dopo eventualmente collezionando i difetti trovati in un file dedicato per non dimenticarli
+> Q2: At design approval (Recommended)
