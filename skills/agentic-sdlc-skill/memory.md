@@ -43,24 +43,31 @@ every rule below serves them.
 
 - **When.** At any level, when a change finds a defect it does not fix — a declared
   residual (`review.md` §Receiving), or one seen in passing — or when the owner reports
-  one. Write the line; ask nothing. Only a defect: behaviour or content that contradicts
-  what the documents say it does today, or is faulty on its face (a wrong result, a
-  crash, data lost, a security hole). A wish, a missing feature, an idea, a task or a
-  to-do is never entered; a `topics/` claim marked `not-yet-honored-by` keeps its own
-  place.
-- **The line.** ``- `path` - what is wrong, as observed - evidence - found by <unit>,
-  <date>`` (or ``reported by the owner, <date>``; an owner's report is its own evidence).
-  A security defect gives place and kind only, and where the finding is recorded; never
-  the evidence. Nothing else: no priority, severity, status, id, name, due date, and no
-  words of consequence, reach or urgency. With no known path, the place as reported,
-  after the paths. Lines stay sorted by path; within one path, appended.
+  one that the change in hand does not fix. Write the line; ask nothing. Only a defect:
+  behaviour or content that contradicts what the documents say it does today, or is
+  faulty on its face (a wrong result, a crash, data lost, a security hole). What a
+  Vision, roadmap, plan, design or use case says it will or should do is intent, never
+  the measure of a defect. A wish, a missing feature, an idea, a task or a to-do is never
+  entered. A kind a lens keeps in its own place stays there: a `topics/` claim marked
+  `not-yet-honored-by`, a declaration a knowledge base records as diverging.
+- **The line.** ``- `path` - what is wrong, as observed - evidence - where it is
+  recorded, <date>``. The path is relative to the project root and is the only thing in
+  backticks; a line number goes after it (`` `src/a.py` line 42``). Where it is recorded:
+  a review finding names its review (the `REVIEW_LOG.md` row and the finding's id); an
+  owner's report made inside a unit names its request-record entry; otherwise "reported
+  by the owner" or "found by <unit>" — the line itself is the record, and an owner's
+  report is its own evidence. A security defect gives place and kind only and where the
+  finding is recorded; never the evidence. Nothing else: no priority, severity, status,
+  id, name, due date, and no words of consequence, reach or urgency. With no known path,
+  the place as reported, without backticks, after the paths. Lines stay sorted by path;
+  within one path, appended. No heading, grouping or second file.
 - **Reading, owed at L2 and L3.** During orientation, read the lines whose path is a file
   the change modifies or reaches, or holds data or input it reaches: a defect there is
   one the change reaches (`review.md` §Receiving). Read the file for nothing else except
   to write, correct or delete a line, or to answer the owner about a place they name.
   Never list, relay or offer the other lines, and never open a unit from one unasked:
   that is "what next", which the register exists without. At L1 it is read only to write
-  a line.
+  a line, or to delete the line of a defect the L1 change fixes.
 - **Deleting.** The change that fixes a defect deletes its line and says so — in its
   analysis where it has one, otherwise in its reply. A line proved wrong is deleted by
   the change that proves it; the owner's decision that the behaviour is intended, with

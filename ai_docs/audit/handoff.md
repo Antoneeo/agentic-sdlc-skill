@@ -5,7 +5,7 @@ Date: 2026-11-21 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-107 Known-defects register | L3 | feat/known-defects | PLANNED | 2026-11-21 | Design review of ANALYSIS_known_defects.md (later rounds to the same reviewer); then owner's design approval. | HANDOFF_known_defects.md · audit/requests/REQUEST_known_defects.md |
+| F-107 Known-defects register | L3 | feat/known-defects | PLANNED | 2026-11-21 | Design review round 2 (same reviewer) on the revised design; then owner's design approval and cost acceptance. | HANDOFF_known_defects.md · audit/requests/REQUEST_known_defects.md |
 
 ## Project-wide notes
 

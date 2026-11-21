@@ -1096,6 +1096,7 @@ def closed_workstream_advisories(root):
 
 
 KNOWN_DEFECT_PATH_RE = re.compile(r"^- `([^`]+)`")
+KNOWN_DEFECT_ANCHOR_RE = re.compile(r"(::|#|:L?\d| \().*$")
 
 
 def known_defect_missing_paths(root):
@@ -1110,12 +1111,22 @@ def known_defect_missing_paths(root):
     base = ai_path(root).parent
     out = []
     for line in read_text(f).splitlines():
-        m = KNOWN_DEFECT_PATH_RE.match(line.strip())
+        m = KNOWN_DEFECT_PATH_RE.match(line)
         if not m:
             continue
-        rel = re.split(r"::|:(?=\d)", m.group(1), maxsplit=1)[0].strip()
-        if rel and not (base / rel).exists():
-            out.append(rel)
+        rel = KNOWN_DEFECT_ANCHOR_RE.sub("", m.group(1)).strip()
+        # A place, a bare symbol or a pattern is not a path: never reported.
+        if (not rel or " " in rel or any(c in rel for c in "*?[")
+                or not ("/" in rel or "." in rel)):
+            continue
+        # Outside the project is never looked at (absolute, '..', UNC).
+        if confine_under(base, rel) is None:
+            continue
+        try:
+            if not (base / rel).exists():
+                out.append(rel)
+        except OSError:
+            continue
     return out
 
 
@@ -2356,7 +2367,8 @@ def cmd_validate(root, strict=False, hybrid=False):
     advisories.extend(chronology_advisories(root))   # A1, A2 (F-073)
     advisories.extend(closed_workstream_advisories(root))   # F-096
     advisories.extend(uncarried_analysis_advisories(root))  # F-097
-    advisories.extend(known_defect_advisories(root))   # F-107
+    # F-107: register notes are printed, never counted (Vision v10: no count).
+    register_notes = known_defect_advisories(root)
     # F-101: the agent home question (a note: never counted, never a failure,
     # not even --strict) and units that belong in one of its projects (FS4).
     ask = agent_home_ask_line(root, docs_dir())
@@ -2365,7 +2377,7 @@ def cmd_validate(root, strict=False, hybrid=False):
         errors.extend(agent_home_prefix_errors(root))
     except Exception:
         pass
-    for a in advisories:
+    for a in advisories + register_notes:
         print(f"[note]  {a}")
     if ask:
         print(f"[note]  {ask}")

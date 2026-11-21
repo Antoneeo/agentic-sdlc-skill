@@ -4,15 +4,16 @@ level: L3
 branch: feat/known-defects
 status: PLANNED
 since: 2026-11-21
-next: Design review of ANALYSIS_known_defects.md (later rounds to the same reviewer); then owner's design approval.
+next: Design review round 2 (same reviewer) on the revised design; then owner's design approval and cost acceptance.
 details: audit/requests/REQUEST_known_defects.md
 updated: 2026-11-21
 ---
 
 ## Resume state
 
-Unit opened (REQUEST R1). Worktree `.claude/worktrees/f107-known-defects`. No ANALYSIS yet.
+Vision v10 approved (REQUEST R5); design answers R6; replay red/green; design review round 1
+FAIL, revised. Core, tests and write-index rows on the branch; distribution copies after approval.
 
 ## Next command
 
-Read `vision/project_vision.md` Non-Goal 1 and its rulings; draft the amendment.
+Send the scoped re-review; then present the design and its ceremony cost.
