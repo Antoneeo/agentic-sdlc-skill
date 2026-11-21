@@ -97,3 +97,10 @@ Answer to "Do you approve that wording as final?" (edits listed: '(script python
 
 > approvo, correggi i warning ma mi viene un idea.. questa risposta dovrebbe essere usata
 > anche se qualcuno chiede cosa fanno le skills che ne pensi?
+
+### R12 — 2026-11-21 — design approved (delta): the speech also answers "what do the skills do?"
+
+Answer to "Add 'what do the skills do?' answered with the speech to F-104?", after the delta was
+presented (SKILL.md Author line x4, one sentence in ABOUT.md, one line in the speech header):
+
+> Yes, in F-104

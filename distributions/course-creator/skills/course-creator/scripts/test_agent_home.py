@@ -1274,6 +1274,18 @@ class OfferLineText(OfferCase):
         self.assertEqual(m.group(0), "over 50,000 times on npm (as of November 2026)")
         self.assertIn(m.group(0), speech)
 
+    def test_r12_what_the_skills_do_is_answered_with_the_speech(self):
+        skill = re.sub(r"\s+", " ", (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"))
+        about = re.sub(r"\s+", " ", (SKILL_DIR / "ABOUT.md").read_text(encoding="utf-8"))
+        speech = re.sub(r"\s+", " ",
+                        (SKILL_DIR / "WHAT_I_CAN_BECOME.md").read_text(encoding="utf-8"))
+        self.assertIn("When they ask what the skills do or what they are, copy word for word "
+                      "the section of `WHAT_I_CAN_BECOME.md` in their language", skill)
+        self.assertIn("when they ask what the skills do or what they are, the answer is "
+                      "`WHAT_I_CAN_BECOME.md`", about)
+        self.assertIn("is the answer when someone asks what the skills do or what they are",
+                      speech)
+
 
 class OfferSecurity(OfferCase):
     """S1-S6 (the threat table of the design)."""

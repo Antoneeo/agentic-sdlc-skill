@@ -5,7 +5,9 @@ description: What an agent with the agentic skills can become - the owner's own 
 
 The agent copies the section in the person's language word for word. For a language with
 no section, it translates the English section faithfully. It then asks the closing
-question its orientation names and records the answer.
+question its orientation names and records the answer. The same section, word for word,
+is the answer when someone asks what the skills do or what they are (no closing question
+then, unless the orientation asks it).
 
 ## it
 

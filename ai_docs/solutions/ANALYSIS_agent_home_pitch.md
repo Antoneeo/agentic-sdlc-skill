@@ -12,7 +12,7 @@ domain: code
 **Level: L3 · lens: code · router: `GUIDE_hooks.md` (orient is the SessionStart command),
 `GUIDE_shared_project_memory.md` (docs-root discovery), `GUIDE_skill_family_changes.md`
 (copies in four distributions) — each to be read whole before design.** Request record:
-`audit/requests/REQUEST_agent_home_pitch.md` (R1–R11). Builds on F-101 (merged, `e38d09c2`):
+`audit/requests/REQUEST_agent_home_pitch.md` (R1–R12). Builds on F-101 (merged, `e38d09c2`):
 the agent-home ask, `agent-home yes|no`, the `.agentic-sdlc-agent-home` marker.
 
 ## Objective
@@ -265,6 +265,9 @@ batteries ×4 and `test_clients.js`.
 
 ## Decisions
 
+- **The speech also answers "what do the skills do?" (R11 idea, R12).** `SKILL.md` x4
+  (Author line), `ABOUT.md` and the speech header route that question to the
+  speech, word for word; "who made it" stays on `ABOUT.md`.
 - **Where a "no" lives in a git repository: inside the git dir (R5).** Never committed,
   per clone.
 - **Outside a repository, a "no" is per folder (R9).** The F-101 marker.
@@ -295,3 +298,4 @@ batteries ×4 and `test_clients.js`.
 - 2026-11-21: design review round 2 PASS provisional (7 WARN); N1-N7 folded in: offer yields to the F-101 ask, check order, home excluded, git-dir no for a repo top holding projects, walk bounds, yes-path wording, harness shapes.
 - 2026-11-21: scoped re-review round 3 PASS (3 WARN: R3-1 artifact alignment, R3-2 distinct keys adopt/agent_home, R3-3 one repo_top predicate) - all folded in. Design accepted by the agent (team rule).
 - 2026-11-21: implemented (d79d573f tests red, a23e37df code) BEFORE the owner's design approval: a process breach the closure review caught (B1). Design presented late; owner approved (R11). Batteries green 795/1148/811/801, test_clients green.
+- 2026-11-21: R12 delta: the speech answers "what do the skills do?" (SKILL.md x4, ABOUT.md, speech header), test pins the routing.
