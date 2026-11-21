@@ -161,6 +161,7 @@ Regenerate with the installed validator's index command. Paths are relative to t
 | solutions/E2E_TEST_working_model.md | code |  | E2E test: constraints at the moment of action | 4d7c28c0e3a4cac2a805bfdb9649070f4dd41dbf209614073140dcec5041005b |
 | solutions/MERGE_REVIEW_agent_home_pitch.md | code |  | Merge review: what I can become | 271f95e36242ee37a6ab7565e395b8e2b73ddf06eb2fb7f25be8c4f93e663164 |
 | solutions/MERGE_REVIEW_author_attribution.md | code |  | Merge review: the skills credit their author | eb3d53256c5acbad3257f0ef6a53f61e5bf272dc9eef28e999ae0d1a96f74f60 |
+| solutions/MERGE_REVIEW_ceremony_sizing.md | code |  | Merge review: the reviewer is resumed between rounds | ede76c2fe233f8f022ebdff2bab23da7e1d24a724f260f734b72c156ccd8ffea |
 | solutions/MERGE_REVIEW_codex_hooks.md | code |  | Integration brief: Codex hook parity | f7df96b9404ceea0148d62e8cb60b5a72a6561c4f9d48b379b747f6cde2154f3 |
 | solutions/MERGE_REVIEW_coordinator_delegates.md | code |  | Merge review: the coordinator does not do a part's work | 60e2264a5b0f6def029d1dd0052bb35ec8f09bdbc8219b524c46cf849f811172 |
 | solutions/MERGE_REVIEW_family_hook_wiring.md | code |  | Merge review: per-turn reminder on single- and multi-lens installs | b241140c4565c25e142c5c26ca2504c91b27716c7232ce6070faae0f538236f9 |
