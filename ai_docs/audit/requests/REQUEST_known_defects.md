@@ -47,3 +47,7 @@ Context (agent): before the design, three ceremony doubts with pros and cons. Q1
 > Q1: Dovuta a L2/L3 (Consigliata)
 > Q2: Solo nel registro (Consigliata)
 > Q3: Sì, a ogni livello (Consigliata)
+
+### R7 — 2026-11-21 — design approved, with its ceremony cost (owner)
+Context (agent): presented the F-107 design (register in `memory.md`, residuals moved from the ANALYSIS template, advisory `check` note) with its ceremony cost per level, the review outcome (FAIL -> PASS, 2 rounds), the replay (v3 green; the sentence tying reading to the reach rule added after the review PASS, not re-reviewed) and the declared limits. Asked: "Approvi il progetto del registro, compreso il suo costo in cerimonia, o vuoi discuterne?"
+> Approvo

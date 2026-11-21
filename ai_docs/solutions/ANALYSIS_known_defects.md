@@ -2,7 +2,7 @@
 id: F-107
 feature: Known-defects register - one line per defect found and not fixed, read for the place a change reaches, deleted by the fixing change
 description: F-107 - a defect seen and not fixed had no home outside one unit's analysis; the register (Vision v10, Non-Goal 1) keeps it in one file, read at L2/L3 for the files a change reaches, with one advisory check for lines whose path is gone.
-status: PLANNED
+status: IN_PROGRESS
 level: L3
 start_date: 2026-11-21
 domain: code
@@ -168,3 +168,5 @@ Surfaces: `audit/known_defects.md`; `memory.md` at orientation and `review.md` a
   readers red on C4, one each on C1 and C3; new: green on all four. Design review FAIL ->
   PASS; the corrected text replayed (v2 one C1 fail; v3, the read rule tied to the reach
   rule, green on all four).
+- 2026-11-21 — Design and ceremony cost approved (R7 «Approvo»); r65/r66 owner notes added;
+  shared copies to the distributions.
