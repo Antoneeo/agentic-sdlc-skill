@@ -2156,8 +2156,9 @@ class F106_FindingScope(unittest.TestCase):
     """F-106 -- a review finding about a defect that predates the change is answered
     by what the change does to it: reached, fixed on its path and data; unreached and
     evident, fixed; otherwise a declared residual shown at the design presentation.
-    Home: the shared `review.md`; the code lens's ANALYSIS template carries the
-    section (the other lenses' templates do not, so that check is lens-guarded)."""
+    Home: the shared `review.md`. Since F-107 the residual's line lives in the
+    known-defects register (`memory.md` §Known defects), so the code lens's ANALYSIS
+    template no longer carries a residual section (lens-guarded check)."""
 
     def _flat(self, text):
         return " ".join(text.split())
@@ -2172,8 +2173,8 @@ class F106_FindingScope(unittest.TestCase):
                        "The change does not reach it, and the fix is evident",
                        "fix it in this unit and say so in one line",
                        "declared residual",
-                       "never how to exploit it",
-                       "the unit's design document",
+                       "one line in the known-defects register",
+                       "never the evidence",
                        "No question before then",
                        "closure message (code lens: and the `MERGE_REVIEW` brief)"):
             self.assertIn(anchor, rv)
@@ -2189,17 +2190,170 @@ class F106_FindingScope(unittest.TestCase):
                       "reaches it", rv)
 
     def test_design_presentation_lists_residuals(self):
-        self.assertIn("the declared residuals and any wider fix offered",
+        self.assertIn("the findings it answered as declared residuals (from its own log)",
                       self._flat(read("review.md")))
 
-    def test_code_lens_template_has_conditional_section(self):
+    def test_code_lens_template_has_no_residual_section(self):
         tpl = read("templates.md")
         if "### Preservation constraints" not in tpl:
             self.skipTest("not the code lens: its ANALYSIS template has no such section")
-        i = tpl.index("## Declared residuals")
-        self.assertLess(tpl.index("## Security and Threat Model"), i)
-        self.assertLess(i, tpl.index("## Action Plan"))
-        self.assertIn("never how to exploit it", self._flat(tpl[i:i + 600]))
+        self.assertNotIn("## Declared residuals", tpl)
+
+
+class F107_KnownDefects(unittest.TestCase):
+    """F-107 -- the known-defects register (Vision v10, Non-Goal 1): one line per
+    defect found and not fixed, read at L2/L3 for the place a change reaches, never
+    to choose work; deleted by the fixing change; one advisory names a line whose
+    path no longer exists. Home: the shared `memory.md`; every lens's write index
+    points at it; the check lives in the shared core."""
+
+    def _flat(self, text):
+        return " ".join(text.split())
+
+    def test_memory_states_the_register(self):
+        mem = self._flat(read("memory.md"))
+        for anchor in ("## Known defects",
+                       "is written in `audit/known_defects.md`, one line",
+                       "At any level, when a change finds a defect it does not fix",
+                       "A wish, a missing feature, an idea, a task or a to-do is never entered",
+                       "A security defect gives place and kind only",
+                       "never the evidence",
+                       "no priority, severity, status, id, name, due date",
+                       "Reading, owed at L2 and L3**",
+                       "(E2 and E3 in a lens that counts E-levels). During orientation",
+                       "is intent, never the measure of a defect",
+                       "a declaration a knowledge base records as diverging",
+                       "relative to the project root and is the only thing in backticks",
+                       "No heading but the file's title, no grouping, no second file.",
+                       "At L1 (E1) it is read only to write a line",
+                       "or to delete the line of a defect the L1 change fixes",
+                       "the change modifies or reaches",
+                       "answered as `review.md` §Receiving answers a reached finding",
+                       "Never list, relay or offer the other lines",
+                       "never open a unit from one unasked",
+                       "deletes its line and says so",
+                       "a missing path proves neither"):
+            self.assertIn(anchor, mem)
+
+    def test_review_sends_the_residual_to_the_register(self):
+        rv = self._flat(read("review.md"))
+        self.assertIn("one line in the known-defects register (`memory.md` §Known defects", rv)
+        self.assertNotIn("under a `Declared residuals` heading", rv)
+
+    def test_write_index_points_at_the_register(self):
+        skill = self._flat(read("SKILL.md"))
+        self.assertIn("`audit/known_defects.md`", skill)
+        self.assertIn("Rules: `memory.md` §Known defects.", skill)
+
+    def test_code_lens_l1_row_names_the_register(self):
+        skill = self._flat(read("SKILL.md"))
+        if "| Implement. Run relevant existing tests." not in skill:
+            self.skipTest("not the code lens: no L1 implement row")
+        self.assertIn("a defect seen and not fixed is one line in the known-defects register", skill)
+
+    def test_check_skips_a_line_whose_stat_fails(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / sc.docs_dir() / "audit").mkdir(parents=True)
+            (root / sc.docs_dir() / "audit" / "known_defects.md").write_text(
+                "# Known defects\n\n- `src/gone.py` - x - y - found by F-1, 2026-11-21\n",
+                encoding="utf-8")
+            real_exists = Path.exists
+
+            def exists(self, *a, **k):
+                if self.name == "gone.py":
+                    raise OSError("stat failed")
+                return real_exists(self, *a, **k)
+
+            with mock.patch.object(Path, "exists", exists):
+                self.assertEqual(sc.known_defect_missing_paths(root), [])
+
+    def test_check_names_only_missing_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / sc.docs_dir() / "audit").mkdir(parents=True)
+            (root / "src").mkdir()
+            (root / "src" / "a.py").write_text("x", encoding="utf-8")
+            (root / sc.docs_dir() / "audit" / "known_defects.md").write_text(
+                "# Known defects\n\n"
+                "- `src/a.py:3` - wrong total - a.py:3 - found by F-1, 2026-11-21\n"
+                "- `src/gone.py::run` - crash on empty input - gone.py:9 - found by F-1, 2026-11-21\n"
+                "- export screen - accents dropped - reported by the owner, 2026-11-21\n",
+                encoding="utf-8")
+            self.assertEqual(sc.known_defect_missing_paths(root), ["src/gone.py"])
+            notes = sc.known_defect_advisories(root)
+            self.assertEqual(len(notes), 1)
+            self.assertIn("`src/gone.py` no longer exists", notes[0])
+            self.assertNotIn("crash", notes[0])
+
+    def test_check_skips_places_patterns_and_outside_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "proj"
+            (root / sc.docs_dir() / "audit").mkdir(parents=True)
+            (root / "src").mkdir()
+            (root / "src" / "a.py").write_text("x", encoding="utf-8")
+            outside = Path(d) / "outside.txt"
+            outside.write_text("x", encoding="utf-8")
+            lines = ["# Known defects", "",
+                     "- `src/a.py` line 3 - x - y - found by F-1, 2026-11-21",
+                     "- `src/a.py#L3` - x - y - found by F-1, 2026-11-21",
+                     "- `src/a.py:L3` - x - y - found by F-1, 2026-11-21",
+                     "- `src/a.py (total)` - x - y - found by F-1, 2026-11-21",
+                     "- `export screen` - x - reported by the owner, 2026-11-21",
+                     "- `purge_chat` - x - y - found by F-1, 2026-11-21",
+                     "- `src/*.py` - x - y - found by F-1, 2026-11-21",
+                     "- `../outside.txt` - x - y - found by F-1, 2026-11-21",
+                     "- `../missing.txt` - x - y - found by F-1, 2026-11-21",
+                     "- `" + str(outside.with_name("nope.txt")) + "` - x - y - found by F-1, 2026-11-21",
+                     "- `//host/share/x.py` - x - y - found by F-1, 2026-11-21",
+                     "- `src/b.py` - x - y - found by F-1, 2026-11-21"]
+            (root / sc.docs_dir() / "audit" / "known_defects.md").write_text(
+                "\n".join(lines) + "\n", encoding="utf-8")
+            self.assertEqual(sc.known_defect_missing_paths(root), ["src/b.py"])
+
+    def test_register_notes_never_change_the_exit_code_or_the_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / sc.docs_dir() / "audit").mkdir(parents=True)
+            (root / sc.docs_dir() / "audit" / "known_defects.md").write_text(
+                "# Known defects\n\n- `src/gone.py` - x - y - found by F-1, 2026-11-21\n",
+                encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_with = sc.cmd_validate(root, strict=True)
+            out = buf.getvalue()
+            (root / sc.docs_dir() / "audit" / "known_defects.md").unlink()
+            buf2 = io.StringIO()
+            with contextlib.redirect_stdout(buf2):
+                rc_without = sc.cmd_validate(root, strict=True)
+            self.assertEqual(rc_with, rc_without)
+            self.assertIn("`src/gone.py` no longer exists", out)
+            summary = [l for l in out.splitlines() if l.startswith("Validation:")]
+            summary2 = [l for l in buf2.getvalue().splitlines() if l.startswith("Validation:")]
+            self.assertEqual(summary, summary2)
+
+    def test_index_and_recall_carry_no_register_text(self):
+        import knowledge
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            docs = root / sc.docs_dir()
+            (docs / "audit").mkdir(parents=True)
+            (docs / "audit" / "known_defects.md").write_text(
+                "# Known defects\n\n- `src/a.py` - zebracrash on empty input - a.py:1 - found by F-1, 2026-11-21\n",
+                encoding="utf-8")
+            self.assertNotIn("zebracrash", knowledge.memory_build_index(docs))
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                try:
+                    knowledge.memory_recall(docs, "zebracrash")
+                except SystemExit:
+                    pass
+            self.assertNotIn("zebracrash on empty input", buf.getvalue())
+
+    def test_no_register_no_note(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(sc.known_defect_missing_paths(Path(d)), [])
 
 
 if __name__ == "__main__":

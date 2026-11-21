@@ -136,7 +136,8 @@ Qualunque lente sia attiva, l'agente:
    un difetto che precede la modifica si corregge sul percorso della modifica se
    questa lo raggiunge (il resto del prodotto solo se la correzione è evidente,
    altrimenti offerto all'approvazione), subito se è evidente, altrimenti resta un
-   residuo dichiarato nel documento di progetto, senza dettagli di sfruttamento, che
+   residuo dichiarato in una riga del registro dei difetti noti (`audit/known_defects.md`,
+   F-107), senza dettagli di sfruttamento, che
    il proprietario può tirare dentro all'approvazione del progetto, senza domande
    prima (se trovato dopo, nel messaggio di chiusura); se la modifica non lo
    raggiunge, il revisore lo segna al massimo WARN `pre-existing` (F-106);

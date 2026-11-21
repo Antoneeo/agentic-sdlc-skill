@@ -1,5 +1,5 @@
 # Project Vision
-Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17**)
+Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17, **v10 amendment 2026-11-21**)
 
 *Binding authority for the Vision Gate. Provenance and revision history at the end of this document.*
 
@@ -262,19 +262,89 @@ bind the same way.
   - **Nothing we ship or instruct tells an agent to choose, prefer, avoid, skip or order
     units from it.**
   
+  **One kept form is admitted too, the known-defects register** (v10). One file per
+  project, kept by the agent, where a defect found and not fixed is written so that it is
+  not lost: a defect a change found outside its scope, or one the owner reports. It is not
+  a collection of documents' state; it holds facts about the product. It is admitted only
+  while all of these hold:
+  - **Each entry is a fact about the product, in one line**: what is wrong, stated as the
+    behaviour observed; where; the evidence; and which unit found it, or that the owner
+    reported it, with the date it declares. Nothing else: no priority, severity rank,
+    score, estimate, effort, age, status, id, number, count, total, assignee, owner, due
+    or target date, sprint or tag. A statement of consequence, reach or importance
+    ("exploitable remotely", "affects every user", "urgent") is urgency and is left out;
+    so is a name or an order. An entry is kept verbatim; such text in it is that entry's
+    defect. For a security defect the entry names the place and the kind only, and points
+    to where the finding is recorded; the evidence stays out of the file. An owner's
+    report is its own evidence.
+  - **Only defects.** A defect is behaviour or content of what the project delivers that
+    contradicts what its documents state it does today, or that is faulty on its face (a
+    wrong result, a crash, data lost, a security hole). What a Vision, roadmap, plan,
+    design or use case says it will or should do is intent, never the measure of a
+    defect. An improvement, a wish, a missing feature, an idea, a question, a task or a
+    to-do is not a defect and is never entered: those are work items. A kind of defect a
+    lens already keeps in its own place stays there and is not entered: a marked
+    specification claim, a declaration a knowledge base records as diverging. A unit's
+    declared residual and an owner's report are entered; the entry points to where each
+    is recorded.
+  - **An entry exists or it does not.** There is no lifecycle: no open, in progress,
+    deferred, won't-fix or closed. The change that fixes the defect deletes its line and
+    says so — in its analysis where it has one, otherwise in its reply. An entry proved
+    wrong is deleted by the change that proves it; the owner's documented decision that
+    the behaviour is intended, with the documents changed to say so, is such a proof. An
+    entry may be corrected so it stays true (a moved path, a partial fix), by restating
+    what is still wrong and where, never by adding what was done or is being done. Nothing is
+    archived, counted or reported as closed.
+  - **Its order is fixed**: by where, in lookup order of the path, and within one path in
+    the order entered; that order carries no meaning, and nothing reads it as one. No
+    other order, grouping, heading, filter or view. Where no path is known, the entry
+    gives the place as reported and comes after the paths, and the check below does not
+    report it.
+  - **It is read for the place, never for the work.** The entries read are those whose
+    path is a file a change in hand modifies or reaches, or holds data or input that
+    change reaches — so a defect there is known when the change reaches it; a wider
+    meaning of place is a wider capability, ruled again. The owner reads it whenever they like. Nothing we ship
+    or instruct has an agent read it, or puts its entries in an agent's context, at any
+    other moment or for any other purpose than writing, correcting or deleting an entry,
+    or answering the owner's own question about a place they name: an agent that lists
+    entries as candidates, relays them "for awareness", offers to fix one the change in hand does not reach, or
+    opens a unit from one unasked, answers "what next", which this rule forbids. The owner
+    may open a unit for an entry, in their own words. Reading is admitted at every level
+    and owed at none by this rule; any duty to read is ruled with the capability that
+    ships it, under the ceremony Non-Goal.
+  - **It is shown nowhere but as the file itself.** Nothing we ship, generate or instruct
+    numbers, files or closes entries, derives anything from them (a count, an age, a
+    list for a place the reader did not name), or shows them in any other surface — the
+    state view, an orientation, a report — verbatim or not. A plain rendering of the file
+    as one document among the project's others is the file itself. One check is
+    admitted: a validator we ship may report, as an advisory and never a failure, an
+    entry whose path no longer exists in the project, naming it by its path only, so that
+    its path is corrected, or it is deleted as the rule above allows: fixed or proved
+    wrong. A missing path proves neither; where the agent cannot show which, it asks the
+    owner. Any stronger form is ruled under the ceremony Non-Goal. It reports nothing
+    else about the register — no count, no age, no entry whose path exists, nothing
+    about what an entry says.
+  
   What separates this from the tracker that stays out is how units come to exist: a
   unit here is a document the methodology already requires (a workstream's resume
   notes, an analysis), created when the work needs it. A shipped mechanism or template
   whose purpose is to open, number, file or close work items is a tracker, whatever
-  view shows them. Everything else this rule names stays out, under any name: a
+  view shows them. The register is not a tracker for the same reason: what it holds is a
+  fact about the product, written when the methodology finds it, not a unit of work;
+  nothing in it is opened, numbered, assigned, scheduled or closed, and an entry leaves
+  only when the defect does or is proved not to be one. Everything else this rule names
+  stays out, under any name: a
   tracker, an editable board, assignment, sprints, velocity, burndown, and any output —
   stored or derived, view, field or procedure — whose answer to "what next, in what
   order, by whom" goes beyond showing what the documents themselves declare. In: an
   ANALYSIS whose own frontmatter says `IN_PROGRESS`; the generated manifest, an
   inventory ordered for lookup; a read-only view showing every analysis grouped by its
-  declared status. Out: that view with a "ready next" column, an assignee, a due date,
+  declared status; a register line saying a cleanup job misses the files of deleted chats,
+  with its evidence, found by unit F-12. Out: that view with a "ready next" column, an assignee, a due date,
   a priority order, a count per status, an "open only" filter, or a button that
-  changes, claims or starts a unit.
+  changes, claims or starts a unit; that register line with `P1`, `@bob`, `due:`, a status,
+  a count of the entries, a wish or a planned feature filed as a defect, or a routine that
+  reads the register at session start.
 - **One triage authority per kind of work.** Exactly one thing may classify any
   given change. A second authority over work something here already governs is out —
   whether it arrives as a sibling skill, as a mode or profile inside an existing one,
@@ -456,6 +526,17 @@ superseded drafts inside the entries below describe text **not in the current
 document** — a cold reader applies what the sections above state, never a rule an
 entry says was once drafted.
 
+- **v10 — 2026-11-21, APPROVED by Antonio Pinto ("Approvo").** Amends Non-Goal 1: admits
+  the known-defects register under six conditions, with one advisory check (an entry
+  whose path no longer exists). It advances the Goal "keep understanding durable across
+  sessions", the Core Problem (a defect seen and not written is lost) and the team-lead
+  Actor's "one source of truth". Owner request 2026-11-21
+  (`audit/requests/REQUEST_finding_scope.md` R3, R4), ruled apart from F-107, which
+  depends on it; the path check added at the owner's request
+  (`audit/requests/REQUEST_known_defects.md` R2-R5). Blind rounds 1-3 PASS-conditional
+  (planned feature as defect, place inflation, security evidence, deletion at L1, the
+  reading ban against the register's own writes, a missing path read as licence to
+  delete: all reworded). Disposition: `solutions/PROPOSAL_vision_v10_known_defects.md`.
 - **v9 — 2026-10-17, APPROVED by Antonio Pinto ("Approvo il testo v9 così com'è").** Amends Non-Goal 1: admits
   the read-only state view under six conditions. It advances the Goal "keep
   understanding durable across sessions" and the team-lead Actor's "one source of

@@ -433,14 +433,6 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
      Surfaces touched: external input, authN/authZ, cryptography, network, personal data, filesystem.
      Main threats and mitigations. "No security impact" must be justified, not declared. -->
 
-## Declared residuals
-<!-- Conditional: only when a review or the analysis found a defect that predates this
-     change, that the change does not reach, and whose fix needs new analysis
-     (`review.md` §Receiving, how far a fix reaches). One line each: what, where,
-     evidence; for a security defect, never how to exploit it. Listed at the design
-     presentation; the owner may pull one in. No residual: omit the section. -->
-- (example) Uploaded files stay in external storage after their chat is deleted — `chat/purge.py::purge_chat` — review round 1, F2.
-
 ## Action Plan
 - [ ] ...
 

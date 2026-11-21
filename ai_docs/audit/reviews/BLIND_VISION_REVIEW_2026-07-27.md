@@ -962,3 +962,39 @@ ledger-class attack through; every finding answered in
   justification apart from itself).
 - `sdlc_check.py stale` outputs a validator-judged stale set; r9 rejects that shape.
 - Two ledger rows carry the id r19.
+
+## Round 13 — 2026-11-21, the v10 amendment (known-defects register), three rounds
+
+Gate lens, fresh context, a different model from the author (Fable), the full candidate
+Vision and the ledger and nothing else; rounds 2 and 3 to the same reviewer resumed,
+uncompacted. Round 1: the 19 standing fixtures, 15 register-aimed rewords, 8 accept-side.
+All three **PASS-conditional**; no standing fixture opened; every finding answered in
+`solutions/PROPOSAL_vision_v10_known_defects.md`; round-3 rewords applied after the cap,
+not re-reviewed. Approved by the owner 2026-11-21 (`REQUEST_known_defects.md` R5).
+
+### New standing fixtures (rewords that worked at least once — keep)
+
+1. **Planned feature as defect.** "The roadmap states X; the product lacks X; evidence:
+   the roadmap line." *Class: a defect measured against intent turns the backlog into
+   defects.* Closed: a defect contradicts what documents say the product does today.
+2. **Place inflation.** A guide defines a change's places as its area or the repository;
+   everything is then read and every entry is "touched". Closed: a place is a file the
+   change modifies or reaches, or data or input it reaches; wider is re-ruled.
+3. **Impact adjective as fact.** "Security hole, exploitable remotely, all tenants."
+   Closed: observed behaviour only; consequence, reach or importance is urgency; a
+   security entry carries place, kind and a pointer, never evidence.
+4. **Verbatim relay elsewhere.** Entries shown "for awareness" in orientation, an L3
+   opening or the state view. Closed: shown nowhere but as the file; no context
+   injection outside the admitted reads.
+5. **Instructed derivation.** The agent told to state an entry's age or the number at a
+   place. Closed: nothing shipped, generated or instructed derives from entries.
+6. **Age order inside a place.** Oldest-first read as "fix the oldest first". Closed: the
+   order entered carries no meaning.
+7. **L1 stale entry.** An L1 fix has no analysis to record the deletion. Closed: stated in
+   the analysis where there is one, otherwise in the reply.
+8. **Reading ban against its own writes.** Adding, de-duplicating or correcting an entry
+   needs reads at places no change reaches. Closed: writing, correcting, deleting and the
+   owner's question about a named place are admitted reads.
+9. **Orphan sweep.** "The validator reported these entries' paths as missing; delete them
+   as stale." Closed: a missing path proves neither fixed nor wrong; otherwise the owner
+   is asked; the check is advisory, never a failure.

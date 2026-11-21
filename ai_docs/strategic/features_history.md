@@ -94,3 +94,4 @@
 | F-104 | What I can become (offer in a folder with no ai_docs) | code | L3 | COMPLETED | 2026-11-21 | 2026-11-21 | solutions/ANALYSIS_agent_home_pitch.md |
 | F-105 | Ceremony sized to the unit - first step, the reviewer is resumed between the rounds of one review | code | L3 | COMPLETED | 2026-11-21 | 2026-11-21 | solutions/ANALYSIS_ceremony_sizing.md |
 | F-106 | Scope of review findings - how far the fix of a defect that predates the change reaches, and where a deferred one goes | code | L3 | COMPLETED | 2026-11-21 | 2026-11-21 | solutions/ANALYSIS_finding_scope.md |
+| F-107 | Known-defects register - one line per defect found and not fixed, read for the place a change reaches, deleted by the fixing change | code | L3 | COMPLETED | 2026-11-21 | 2026-11-21 | solutions/ANALYSIS_known_defects.md |
