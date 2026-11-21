@@ -4,7 +4,7 @@ level: L3
 branch: feat/known-defects
 status: PLANNED
 since: 2026-11-21
-next: Draft the Vision amendment to Non-Goal 1 and run the blind Vision battery; then owner approval.
+next: Blind Vision round 1 on PROPOSAL_vision_v10_known_defects.md; answer findings; then owner approval of the amendment.
 details: audit/requests/REQUEST_known_defects.md
 updated: 2026-11-21
 ---
