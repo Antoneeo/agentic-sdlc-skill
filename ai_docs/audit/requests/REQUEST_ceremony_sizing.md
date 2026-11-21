@@ -25,3 +25,12 @@ question filter); two belong to devPNT (propose from file, doctrine-free mechani
 subagents); the token budget line to weigh with the cost class. Asked: "Apro un'unità
 L3 per le tre lacune della skill?"
 > Sì, apri l'unità
+
+### R2 — 2026-11-21 — focus on waste first (owner)
+Context (agent): the elicitation round on the compact L3 (what it cuts, who declares it, token budget) was open; the owner sent this instead of answering it.
+> aspetta un attimo.. dobbiamo concentrarci prima sullo spreco. 
+> Mi pare di aver capito che uno dei problemi sia quello di non riutilizzare lo stesso sub agente per le correzioni delle review. Ho capito bene?
+
+### R3 — 2026-11-21 — scope: waste first, compact L3 later (owner)
+Context (agent): answered R2 — the author fixing its own work is covered (`dispatch.md`, since 1.57.0); the reviewer resumed between rounds of one review is not: `review.md` is silent and `dispatch.md` says the review "keeps its fresh context", readable as "relaunch every round", the waste the report measured (cause 5: resuming halved rounds 2 and 3). Corrected the earlier claim that this was covered. Asked: start F-105 from the waste and leave the compact L3 for later?
+> sì, partiamo dallo spreco
