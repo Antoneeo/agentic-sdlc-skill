@@ -41,3 +41,9 @@ Context (agent): answered that a line goes stale only when the defect is fixed b
 ### R5 — 2026-11-21 — Vision v10 approved (owner)
 Context (agent): presented the v10 amendment of Non-Goal 1 (the known-defects register, with the advisory path check) after three blind rounds, round-3 rewords applied after the cap and not re-reviewed; two consequences named (entry text not validated; a declared residual also written in the register at L3, cost stated in F-107's design). Asked: "Approvi l'emendamento v10 alla Non-Goal 1, con il controllo dei percorsi?"
 > Approvo
+
+### R6 — 2026-11-21 — design doubts: reading, residual home, levels (owner)
+Context (agent): before the design, three ceremony doubts with pros and cons. Q1 reading the entries for the files a change touches: owed at L2/L3 (one lookup) or only admitted. Q2 a declared residual's line: register only (F-106's `Declared residuals` section removed) or both. Q3 a defect found and not fixed during an L1 or L2 change: entered at every level, or from L2 up.
+> Q1: Dovuta a L2/L3 (Consigliata)
+> Q2: Solo nel registro (Consigliata)
+> Q3: Sì, a ogni livello (Consigliata)
