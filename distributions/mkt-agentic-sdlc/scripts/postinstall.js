@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const {
-  SKILL_SOURCE, CLIENTS, clientDetected, skillTarget, copyRecursive,
+  SKILL_SOURCE, CLIENTS, attributionStatement, clientDetected, skillTarget, copyRecursive,
   wireGlobalOrientHook, wireGlobalRemindHook, detectPython,
 } = require('./lib');
 
@@ -83,4 +83,6 @@ if (!detected) {
 
 console.log('\nTo initialize a project with the marketing protocol, run:');
 console.log('👉 npx mkt-sdlc-init');
+const statement = attributionStatement(SKILL_SOURCE);
+if (statement) console.log('\n' + statement);
 console.log('------------------------------------\n');

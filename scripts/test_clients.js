@@ -935,6 +935,24 @@ test('F-042: detectPython finds an interpreter on this machine', () => {
   assert.ok(detectPython(), 'detectPython() returns a runnable interpreter name');
 });
 
+test('F-103: the install step shows who made the skill, read from ABOUT.md (child process)', () => {
+  const { attributionStatement } = require('./lib');
+  const statement = attributionStatement(SKILL_SOURCE);
+  assert.match(statement, /created by Antonio Pinto/, 'ABOUT.md carries the statement');
+  assert.strictEqual(attributionStatement(path.join(os.tmpdir(), 'f103-no-such-skill')), '',
+    'an unreadable ABOUT.md yields nothing, never a throw');
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'f103-post-'));
+  try {
+    const childEnv = { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome,
+      AGENTIC_SDLC_KB_ROOT: path.join(tmpHome, 'kbroot') };
+    for (const k of ['CLAUDE_CONFIG_DIR', 'GEMINI_HOME', 'CODEX_HOME', 'ANTIGRAVITY_HOME']) delete childEnv[k];
+    const out = execFileSync(process.execPath, [POSTINSTALL], { env: childEnv, encoding: 'utf8' });
+    assert.ok(out.includes(statement), 'the install output carries the ABOUT.md statement');
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
 test('F-042: postinstall wires the user settings in a stubbed home (child process)', () => {
   const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'f042-post-'));
   try {

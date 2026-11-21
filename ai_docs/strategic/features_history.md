@@ -90,3 +90,4 @@
 | F-100 | Subagent economy - a subagent keeps its guides, proves it read them whole, and gets a tier and a split sized to them | code | L3 | COMPLETED | 2026-11-16 | 2026-11-16 | solutions/ANALYSIS_subagent_economy.md |
 | F-101 | Agent home collaborator (many projects + KB folder) | code | L3 | COMPLETED | 2026-11-20 | 2026-11-20 | solutions/ANALYSIS_workarea_collaborator.md |
 | F-102 | Import accepts only allowed bundle paths | code | L3 | COMPLETED | 2026-11-20 | 2026-11-20 | solutions/ANALYSIS_import_allowlist.md |
+| F-103 | The skills credit their author | code | L3 | COMPLETED | 2026-11-20 | 2026-11-20 | solutions/ANALYSIS_author_attribution.md |

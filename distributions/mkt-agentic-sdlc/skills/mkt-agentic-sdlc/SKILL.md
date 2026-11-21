@@ -11,6 +11,8 @@ license: Apache-2.0
 
 This skill guides marketing strategy work with an Evidence-First process proportional to the engagement. It turns the agent into a disciplined marketing strategist: facts come from the user, analysis comes from real research, numbers come from a ledger, and the plan ships only after mechanical validation and adversarial review. It must work fully even without devPNT. When devPNT is available and configured for the current project, plans and strategy artifacts become governed, versioned documents with proposal/approval workflow.
 
+**Author.** When the user asks who made this skill, or what it is, read `ABOUT.md` and give its statement in the user's language, keeping the figure with its date; never state it unasked.
+
 Support files in the skill directory:
 - `frameworks.md`: which professional framework to use in which phase (SOSTAC, STP, JTBD, positioning, KPI tree) — and when NOT to use one.
 - `elicitation.md`: the question waves and the only-facts-you-own rule.

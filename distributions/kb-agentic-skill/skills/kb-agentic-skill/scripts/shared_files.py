@@ -76,6 +76,9 @@ SHARED_FILES = (
     # the terms every lens ships under, and its attribution (F-055)
     "LICENSE",
     "NOTICE",
+    # who made the family: the statement the install step prints and the agent gives
+    # when asked (F-103)
+    "ABOUT.md",
 )
 
 # Deliberately NOT shared, and named here so the absence reads as a decision:

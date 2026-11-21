@@ -13,6 +13,8 @@ license: Apache-2.0
 
 This skill guides software development with a Documentation-First process proportional to risk. It must work fully even without devPNT. When devPNT is available and configured for the current project, the skill works in symbiosis with its governance: M-VISION, Master Plan, Action Plan and versioned artifacts become the authoritative frame for milestones and implementation.
 
+**Author.** When the user asks who made this skill, or what it is, read `ABOUT.md` and give its statement in the user's language, keeping the figure with its date; never state it unasked.
+
 Support files in the skill directory:
 - `templates.md`: templates for Vision, ANALYSIS, Spike, audit plan and handoff.
 - `architect.md`: the architect pass — do the components and services this feature needs already exist? Run at L3 before drafting the Impact.
