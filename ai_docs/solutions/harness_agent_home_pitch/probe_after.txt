@@ -1,9 +1,9 @@
 [O] empty     offer
-[O] docs      offer
+[O] notes     offer
 [O] repo      offer
 [O] repo/src  offer
 [O] group     silent
 [O] withproj  silent
 [O] home/kb   silent
 [O] no@src    silent
-[O] marker   /tmp/tmp.CYHkMjBych/shapes/repo/.git/agentic-sdlc-agent-home
+[O] marker   <tmp>/shapes/repo/.git/agentic-sdlc-agent-home

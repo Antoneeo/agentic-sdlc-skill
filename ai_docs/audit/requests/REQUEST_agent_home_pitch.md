@@ -92,3 +92,8 @@ Answer to "Do you approve that wording as final?" (edits listed: '(script python
 'you never edit' paragraphs added):
 
 > Approve, restore (script Python)
+
+### R11 — 2026-11-21 — design approved (after the late presentation; code had been written before it, closure review B1)
+
+> approvo, correggi i warning ma mi viene un idea.. questa risposta dovrebbe essere usata
+> anche se qualcuno chiede cosa fanno le skills che ne pensi?

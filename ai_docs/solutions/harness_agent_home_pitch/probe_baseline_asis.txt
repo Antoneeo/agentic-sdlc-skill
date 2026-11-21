@@ -1,5 +1,5 @@
 [O] empty     silent
-[O] docs      silent
+[O] notes     silent
 [O] repo      silent
 [O] repo/src  silent
 [O] group     silent

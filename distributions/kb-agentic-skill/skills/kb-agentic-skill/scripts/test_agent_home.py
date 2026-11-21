@@ -1404,6 +1404,39 @@ class OfferSecurity(OfferCase):
                             capture_output=True, text=True)
         self.assertEqual(st.stdout.strip(), "")
 
+class ClosureReviewFixes(OfferCase):
+    """F-104 closure review W4, W5, W8."""
+
+    def test_w4_unknown_home_keeps_the_no_in_the_git_dir(self):
+        make_git_dir(self.w)
+        (self.w / "src").mkdir()
+        rc, out = self.no(self.w / "src", home_error=RuntimeError("no home"))
+        self.assertEqual(rc, 0, out)
+        self.assertTrue((self.w / ".git" / GIT_MARKER).is_file())
+        self.assertFalse((self.w / "src" / ".agentic-sdlc-agent-home").exists())
+        self.assertFalse((self.w / ".agentic-sdlc-agent-home").exists())
+        rc, out = self.orient(self.w / "src", home_error=RuntimeError("no home"))
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(offer_lines(out), [])
+
+    def test_w5_files_count_against_the_scan_cap(self):
+        for i in range(12):
+            (self.w / f"f{i}.txt").write_bytes(b"x")
+        self.assertOffered(self.w, FOLDER_Q)
+        with patch.object(sdlc_core, "DOCS_BELOW_ENTRY_CAP", 5):
+            self.assertSilent(self.w)
+
+    def test_w8_a_fault_in_the_offer_keeps_the_agent_home_ask(self):
+        (self.w / "p1" / "ai_docs").mkdir(parents=True)
+        (self.w / "p1" / "ai_docs" / "README.md").write_bytes(b"# p1\n")
+        for name in ("offer_subject", "docs_root_below", "declared_home_above",
+                     "offer_declined", "repo_top"):
+            with patch.object(sdlc_core, name, side_effect=RuntimeError("boom")):
+                rc, out = self.orient(self.w)
+            self.assertEqual(rc, 0, name)
+            self.assertIn("[agent home]", out, name)
+            self.assertEqual(offer_lines(out), [], name)
+
 
 if __name__ == "__main__":
     unittest.main()

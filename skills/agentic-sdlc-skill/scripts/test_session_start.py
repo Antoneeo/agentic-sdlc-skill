@@ -144,7 +144,8 @@ class OrientTests(unittest.TestCase):
             base = Path(d).resolve()
             root = base / "fresh"
             root.mkdir()
-            with patch.object(Path, "home", return_value=base / "home"),                     patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": str(base)}):
+            with patch.object(Path, "home", return_value=base / "home"), \
+                    patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": str(base)}):
                 rc, out = run_orient(root=root)
                 self.assertEqual(rc, 0)
                 self.assertIn("[what I can become]", out)

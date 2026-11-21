@@ -7,7 +7,7 @@ Date: 2026-11-21 (UTC)
 |---|---|---|---|---|---|---|
 | C-001 Corso kb-agentic e agentic-sdlc | L3 | main | IN_PROGRESS | 2026-09-27 | Owner reviews the delivered 4.0 PPTX; 4.0 source is committed on main, incorporate feedback there. No devPNT. | HANDOFF_course_agentic_sdlc_kb_agentic.md · ANALYSIS_course_agentic-sdlc-kb-agentic.md |
 | F-082 Codex skills in $HOME/.agents/skills | L3 | fix/codex-agents-skills | PLANNED | 2026-10-23 | POSIX run of the probe harness (FS-7); then RED tests in scripts/test_clients.js on the other PC (Q1 = link, Q5 = document, REQUEST R3). | HANDOFF_codex_agents_skills.md · ANALYSIS_codex_agents_skills.md · audit/requests/REQUEST_codex_agents_skills.md · harness_codex_agents_skills/ |
-| F-104 What I can become (offer in a folder with no ai_docs) | L3 | feat/agent-home-pitch | PLANNED | 2026-11-21 | Read the router guides whole, probe the as-is, design (a "no" in a git repository lives inside .git/, R5). | HANDOFF_agent_home_pitch.md · ANALYSIS_agent_home_pitch.md · audit/requests/REQUEST_agent_home_pitch.md |
+| F-104 What I can become (offer in a folder with no ai_docs) | L3 | feat/agent-home-pitch | IN_PROGRESS | 2026-11-21 | Fix closure-review warnings W2-W8, scoped re-review, then E2E_TEST, MERGE_REVIEW, mark, check. | HANDOFF_agent_home_pitch.md · ANALYSIS_agent_home_pitch.md · audit/requests/REQUEST_agent_home_pitch.md |
 
 ## Project-wide notes
 

@@ -4792,6 +4792,7 @@ GIT_FILE_CAP = 4096
 REPO_WALK_MAX = 32
 DOCS_BELOW_DEPTH = 3
 DOCS_BELOW_CAP = 2000
+DOCS_BELOW_ENTRY_CAP = 20000
 WHAT_I_CAN_BECOME_FILE = "WHAT_I_CAN_BECOME.md"
 MARKER_KEYS = ("agent_home", "adopt")
 
@@ -4894,19 +4895,18 @@ def repo_top(root):
     Walks up from `root` (always examined) looking for a `.git` entry; stops
     before entering a GIT_CEILING_DIRECTORIES parent, at the filesystem root and
     after REPO_WALK_MAX levels. The first `.git` found decides: None when its
-    folder is the home directory (a dotfiles repository) or when it fails the S2
+    folder is the home directory (a dotfiles repository; skipped when the home is
+    unknown, so a writer never falls back to a working-tree marker) or when it fails the S2
     check (`git_common_dir`). Filesystem reads only (S1)."""
     try:
-        home = _home_dir()
-        if home is None:
-            return None
+        home = _home_dir()  # None: unknown -- only the home exception is skipped (W4)
         here = Path(root).resolve()
         ceilings = _git_ceilings()
         for level in range(REPO_WALK_MAX):
             if level and os.path.normcase(str(here)) in ceilings:
                 return None
             if os.path.lexists(here / ".git"):
-                if _same_path(here, home) or git_common_dir(here) is None:
+                if (home is not None and _same_path(here, home)) or git_common_dir(here) is None:
                     return None
                 return here
             if here.parent == here:
@@ -4936,30 +4936,37 @@ def offer_subject(root):
 def docs_root_below(folder):
     """W2: True when a subfolder of `folder`, to depth DOCS_BELOW_DEPTH, holds a
     docs root (an ambiguous one counts). Hidden folders, `node_modules`, links and
-    junctions are skipped (`_memory_safe`); past DOCS_BELOW_CAP folders it answers
-    True, so a huge tree stays silent rather than slow."""
+    junctions are skipped (`_memory_safe`); past DOCS_BELOW_CAP folders, or
+    DOCS_BELOW_ENTRY_CAP entries of any kind examined (a flat folder of many
+    files), it answers True, so a huge tree stays silent rather than slow."""
     base = Path(folder).resolve()
-    level, visited = [base], 0
+    level, visited, examined = [base], 0, 0
     for _depth in range(DOCS_BELOW_DEPTH):
         nxt = []
         for parent in level:
             try:
-                children = list(parent.iterdir())
+                with os.scandir(parent) as it:
+                    for entry in it:
+                        examined += 1
+                        if examined > DOCS_BELOW_ENTRY_CAP:
+                            return True
+                        try:
+                            if (entry.name.startswith(".") or entry.name == "node_modules"
+                                    or not entry.is_dir(follow_symlinks=False)):
+                                continue
+                            child = Path(entry.path)
+                            if not _memory_safe(base, child):
+                                continue
+                        except OSError:
+                            continue
+                        if visited >= DOCS_BELOW_CAP:
+                            return True
+                        visited += 1
+                        if docs_root_at(child) is not None:
+                            return True
+                        nxt.append(child)
             except OSError:
                 continue
-            for child in children:
-                try:
-                    if (child.name.startswith(".") or child.name == "node_modules"
-                            or not child.is_dir() or not _memory_safe(base, child)):
-                        continue
-                except OSError:
-                    continue
-                if visited >= DOCS_BELOW_CAP:
-                    return True
-                visited += 1
-                if docs_root_at(child) is not None:
-                    return True
-                nxt.append(child)
         level = nxt
     return False
 
