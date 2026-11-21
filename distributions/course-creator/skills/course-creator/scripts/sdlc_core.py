@@ -4657,21 +4657,22 @@ def agent_home_decl(root, docs_name=None):
 
     With a docs root, its README's `agent_home:`; with none, a "no" kept in the
     folder's AGENT_HOME_MARKER (only `agent_home: false` means anything there:
-    yes needs a docs root). Two docs roots side by side record nothing."""
+    yes needs a docs root) or -- at a repository top only (F-104 N3) -- in the
+    marker of its common git dir. Two docs roots side by side record nothing."""
     try:
         root = Path(root)
         name = _own_docs_name(root, docs_name)
         if isinstance(name, AmbiguousDocsRoot):
             return None
         if name is None:
-            marker = root / AGENT_HOME_MARKER
-            if (marker.is_symlink() or not marker.is_file()
-                    or marker.stat().st_size > AGENT_HOME_MARKER_CAP):
-                return None
-            for line in read_text(marker).splitlines():
-                m = re.match(r"^\s*agent_home\s*:\s*(.*)$", line)
-                if m:
-                    return False if _bool_value(m.group(1)) is False else None
+            if _marker_says_false(root / AGENT_HOME_MARKER, "agent_home"):
+                return False
+            if os.path.lexists(root / ".git"):
+                top = repo_top(root)
+                common = git_common_dir(top) if top is not None and _same_path(top, root) else None
+                if common is not None and _marker_says_false(common / GIT_AGENT_HOME_MARKER,
+                                                             "agent_home"):
+                    return False
             return None
         return _bool_value(agent_home_meta(root, name).get("agent_home"))
     except (OSError, ValueError):
@@ -4773,6 +4774,293 @@ def agent_home_ask_line(root, docs_name=None):
                 "what an agent home is and what each answer changes (memory.md §Agent "
                 f"home), ask, and {record}. Never answer for them; once recorded, this is "
                 "not asked again.")
+    except Exception:
+        return None
+
+
+
+# --- what I can become (F-104) ------------------------------------------------
+# In a folder with no docs root, holding no project and lying in no declared
+# agent home, orientation offers what the skills let the agent become: adoption
+# for a repository, an agent home for any other folder (never the home directory
+# itself). The person's "no" is kept in the repository's common git dir (per
+# clone, never committed) or in the folder's AGENT_HOME_MARKER; one marker holds
+# at most one fixed line per question, and each reader matches only its own key.
+# Filesystem reads only -- no subprocess, no eval (S1); every reader fails open.
+GIT_AGENT_HOME_MARKER = "agentic-sdlc-agent-home"
+GIT_FILE_CAP = 4096
+REPO_WALK_MAX = 32
+DOCS_BELOW_DEPTH = 3
+DOCS_BELOW_CAP = 2000
+WHAT_I_CAN_BECOME_FILE = "WHAT_I_CAN_BECOME.md"
+MARKER_KEYS = ("agent_home", "adopt")
+
+
+def _is_link(p):
+    """A symlink or (Windows) a junction."""
+    return p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction())
+
+
+def _same_path(a, b):
+    return (os.path.normcase(str(Path(a).resolve()))
+            == os.path.normcase(str(Path(b).resolve())))
+
+
+def _home_dir():
+    """The person's home directory, or None when it cannot be known (S5)."""
+    try:
+        return Path.home().resolve()
+    except Exception:
+        return None
+
+
+def _git_ceilings():
+    """GIT_CEILING_DIRECTORIES, normalized: a ceiling bounds ancestors only."""
+    out = set()
+    for entry in os.environ.get("GIT_CEILING_DIRECTORIES", "").split(os.pathsep):
+        if entry.strip():
+            try:
+                out.add(os.path.normcase(str(Path(entry.strip()).resolve())))
+            except (OSError, RuntimeError, ValueError):
+                continue
+    return out
+
+
+def _read_small(path):
+    """The text of a plain file of at most GIT_FILE_CAP bytes, else None (S2)."""
+    try:
+        if _is_link(path) or not path.is_file():
+            return None
+        with open(path, "rb") as fh:
+            data = fh.read(GIT_FILE_CAP + 1)
+        if len(data) > GIT_FILE_CAP:
+            return None
+        return data.decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _one_line(text):
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    return lines[0] if len(lines) == 1 else None
+
+
+def _git_dir_ok(p):
+    """S2: an existing folder, not a link, holding HEAD."""
+    try:
+        return not _is_link(p) and p.is_dir() and (p / "HEAD").is_file()
+    except OSError:
+        return False
+
+
+def git_common_dir(top):
+    """The common git dir of the repository whose top is `top`, or None (S2).
+
+    `.git` is that dir itself, or a file (worktree, submodule) whose one
+    `gitdir:` line names it -- and then that dir's `commondir`, when present.
+    Each file is read to at most GIT_FILE_CAP bytes; each dir must be an
+    existing folder, not a link, holding HEAD; anything else is None."""
+    try:
+        top = Path(top)
+        dotgit = top / ".git"
+        if _is_link(dotgit):
+            return None
+        if dotgit.is_dir():
+            gitdir = dotgit
+        else:
+            line = _one_line(_read_small(dotgit))
+            if not line or not line.startswith("gitdir:") or not line[7:].strip():
+                return None
+            gitdir = top / line[7:].strip()
+        if not _git_dir_ok(gitdir):
+            return None
+        common = gitdir
+        if os.path.lexists(gitdir / "commondir"):
+            line = _one_line(_read_small(gitdir / "commondir"))
+            if not line:
+                return None
+            common = gitdir / line
+            if not _git_dir_ok(common):
+                return None
+        return common.resolve()
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
+def repo_top(root):
+    """R3-3: the top of the repository around `root`, or None -- the one
+    predicate the offer, `agent_home_decl` and `agent-home no` use.
+
+    Walks up from `root` (always examined) looking for a `.git` entry; stops
+    before entering a GIT_CEILING_DIRECTORIES parent, at the filesystem root and
+    after REPO_WALK_MAX levels. The first `.git` found decides: None when its
+    folder is the home directory (a dotfiles repository) or when it fails the S2
+    check (`git_common_dir`). Filesystem reads only (S1)."""
+    try:
+        home = _home_dir()
+        if home is None:
+            return None
+        here = Path(root).resolve()
+        ceilings = _git_ceilings()
+        for level in range(REPO_WALK_MAX):
+            if level and os.path.normcase(str(here)) in ceilings:
+                return None
+            if os.path.lexists(here / ".git"):
+                if _same_path(here, home) or git_common_dir(here) is None:
+                    return None
+                return here
+            if here.parent == here:
+                return None
+            here = here.parent
+        return None
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
+def offer_subject(root):
+    """Which folder the offer is about (B1): ("repo", top) inside a repository,
+    else ("folder", root); None when that folder is the home directory or the
+    home directory cannot be known (S5)."""
+    home = _home_dir()
+    if home is None:
+        return None
+    root = Path(root).resolve()
+    top = repo_top(root)
+    if top is not None:
+        return ("repo", top)
+    if _same_path(root, home):
+        return None
+    return ("folder", root)
+
+
+def docs_root_below(folder):
+    """W2: True when a subfolder of `folder`, to depth DOCS_BELOW_DEPTH, holds a
+    docs root (an ambiguous one counts). Hidden folders, `node_modules`, links and
+    junctions are skipped (`_memory_safe`); past DOCS_BELOW_CAP folders it answers
+    True, so a huge tree stays silent rather than slow."""
+    base = Path(folder).resolve()
+    level, visited = [base], 0
+    for _depth in range(DOCS_BELOW_DEPTH):
+        nxt = []
+        for parent in level:
+            try:
+                children = list(parent.iterdir())
+            except OSError:
+                continue
+            for child in children:
+                try:
+                    if (child.name.startswith(".") or child.name == "node_modules"
+                            or not child.is_dir() or not _memory_safe(base, child)):
+                        continue
+                except OSError:
+                    continue
+                if visited >= DOCS_BELOW_CAP:
+                    return True
+                visited += 1
+                if docs_root_at(child) is not None:
+                    return True
+                nxt.append(child)
+        level = nxt
+    return False
+
+
+def declared_home_above(folder):
+    """W3/N5: True when an ancestor of `folder` declares `agent_home: true`.
+    Bounded by REPO_WALK_MAX levels only, never by the git ceiling."""
+    here = Path(folder).resolve()
+    for _ in range(REPO_WALK_MAX):
+        parent = here.parent
+        if parent == here:
+            return False
+        if agent_home_decl(parent) is True:
+            return True
+        here = parent
+    return False
+
+
+def _marker_says_false(marker, key):
+    """True when `marker` records `<key>: false` (its first `<key>:` line);
+    a link, a non-file or one over AGENT_HOME_MARKER_CAP records nothing."""
+    try:
+        marker = Path(marker)
+        if (_is_link(marker) or not marker.is_file()
+                or marker.stat().st_size > AGENT_HOME_MARKER_CAP):
+            return False
+        for line in read_text(marker).splitlines():
+            m = re.match(r"^\s*([a-z_]+)\s*:\s*(.*)$", line)
+            if m and m.group(1) == key:
+                return _bool_value(m.group(2)) is False
+        return False
+    except (OSError, ValueError):
+        return False
+
+
+def _write_marker_no(marker, key):
+    """S3: record `<key>: false` in `marker`, keeping the other question's line;
+    fixed content only. The refusal text, or None once written."""
+    marker = Path(marker)
+    if _is_link(marker) or marker.is_dir():
+        return f"{marker} is not a plain file"
+    keep = {k for k in MARKER_KEYS if k != key and _marker_says_false(marker, k)} | {key}
+    marker.write_bytes("".join(f"{k}: false\n" for k in MARKER_KEYS if k in keep)
+                       .encode("ascii"))
+    return None
+
+
+def offer_declined(subject):
+    """The recorded "no" for an offer subject: for a repository, `adopt: false`
+    in the marker of its common git dir; for a folder, `agent_home: false` in
+    its AGENT_HOME_MARKER. Never another folder's answer (B1, R3-2)."""
+    kind, folder = subject
+    if kind == "repo":
+        common = git_common_dir(folder)
+        return common is not None and _marker_says_false(common / GIT_AGENT_HOME_MARKER, "adopt")
+    return _marker_says_false(Path(folder) / AGENT_HOME_MARKER, "agent_home")
+
+
+def agent_home_offer_line(root):
+    """FS1: the `[what I can become]` line, or None. Never with the F-101 ask
+    (N1). Then, in this order (N2): no recorded "no" for the subject, no docs root
+    at it, no declared agent home above it, no docs root below it. Fixed text plus
+    the running skill's own WHAT_I_CAN_BECOME.md path and installed lens names --
+    no folder, repository or file text (S4). Fail-open: None on any failure."""
+    try:
+        if agent_home_ask_line(root, docs_dir()) is not None:
+            return None
+        subject = offer_subject(root)
+        if subject is None:
+            return None
+        kind, folder = subject
+        if (offer_declined(subject) or docs_root_at(folder) is not None
+                or declared_home_above(folder) or docs_root_below(folder)):
+            return None
+        speech = Path(__file__).resolve().parent.parent / WHAT_I_CAN_BECOME_FILE
+        if not speech.is_file():
+            return None
+        own = profile()["skill_name"]
+        lenses = [own] + [s for s in installed_sibling_lenses() if s != own]
+        ep = running_entry_point()
+        init = "the lens's init (agentic-sdlc-init for the code lens)"
+        if kind == "repo":
+            what = "This git repository"
+            ask = ("\"Do you want me to adopt the skills for this project?\" On yes, run "
+                   f"{init} in the nearest folder at or above the working directory that "
+                   f"holds .git; on no, run `{ep} agent-home no`.")
+        else:
+            what = "This folder"
+            ask = ("\"Do you want this folder to be your agent home?\" On yes, run "
+                   f"{init} in this folder, then `{ep} agent-home yes`; on no, run "
+                   f"`{ep} agent-home no`.")
+        return (f"[what I can become] {what} has no docs root, holds no project with one "
+                "and lies in no agent home. Only when a person is in this conversation (in "
+                "a headless or delegated session, say nothing and record nothing): at the "
+                f"start of your first reply, copy word for word the section of {speech} in "
+                "the person's language (for another language, translate its English section "
+                "faithfully), then serve their request. Installed here: "
+                f"{', '.join(lenses)}; for distill, check your own skill list. Present a "
+                "skill the text names that is not installed as installable, with its "
+                "package from the file's table, never as available. Then ask: "
+                f"{ask} Once the answer is recorded, this is never asked again.")
     except Exception:
         return None
 
@@ -4949,7 +5237,10 @@ def cmd_agent_home(folder, answer, prefix=None, documents=None, docs_name=None):
     """FS1, FS6, FS9: record the person's answer. Writes `agent_home:` (and, on
     yes, the keys named) into the docs root's README frontmatter, a minimal
     README when there is none; on no in a folder without docs root, the one-line
-    AGENT_HOME_MARKER. Exit 2 with the reason, nothing written, on anything else."""
+    AGENT_HOME_MARKER -- or, F-104 (FS2), in the marker of the common git dir: the
+    `adopt: false` line inside a repository for a folder holding no project, the
+    `agent_home: false` line at a repository top holding projects (N3). Exit 2
+    with the reason, nothing written, on anything else."""
     folder = Path(folder).resolve()
     ep = running_entry_point()
 
@@ -4978,12 +5269,27 @@ def cmd_agent_home(folder, answer, prefix=None, documents=None, docs_name=None):
             return refuse(f"{folder} has no docs root, and an agent home has its own: create it "
                           "first with the lens's init (agentic-sdlc-init for the code lens), "
                           f"then run `{ep} agent-home yes` again")
-        marker = folder / AGENT_HOME_MARKER
-        if marker.is_symlink() or marker.is_dir():
-            return refuse(f"{marker} is not a plain file")
-        marker.write_bytes(b"agent_home: false\n")
-        print(f"[ok] wrote {marker}: agent_home: false -- this folder is not an agent home; "
-              "the question is not asked again here.")
+        marker, key = folder / AGENT_HOME_MARKER, "agent_home"
+        top = repo_top(folder)
+        common = git_common_dir(top) if top is not None else None
+        if common is not None:
+            if not agent_home_projects(folder):
+                marker, key = common / GIT_AGENT_HOME_MARKER, "adopt"
+            elif _same_path(top, folder):
+                marker = common / GIT_AGENT_HOME_MARKER
+        problem = _write_marker_no(marker, key)
+        if problem:
+            return refuse(problem)
+        if key == "adopt":
+            print(f"[ok] wrote {marker}: adopt: false -- the skills are not adopted for this "
+                  "repository (kept in its git dir, never committed); the question is not "
+                  "asked again in this clone.")
+        elif marker.name == GIT_AGENT_HOME_MARKER:
+            print(f"[ok] wrote {marker}: agent_home: false -- this folder is not an agent home "
+                  "(kept in its git dir, never committed); the question is not asked again here.")
+        else:
+            print(f"[ok] wrote {marker}: agent_home: false -- this folder is not an agent home; "
+                  "the question is not asked again here.")
         return 0
     readme = folder / name / "README.md"
     if readme.is_symlink() or (readme.exists() and not _memory_safe(folder / name, readme)):
@@ -5227,7 +5533,11 @@ def cmd_orient(args):
     F-075: what decides the next action comes first -- triage, the lens choice,
     the guide router, the workstream registry -- then README; INDEX is a pointer.
     Docs are READ in orient_docs() order (docs_site and the T3 test pin it) and
-    EMITTED in priority order."""
+    EMITTED in priority order.
+
+    F-104: with no document read, a folder holding no project and lying in no
+    agent home gets one `[what I can become]` line (agent_home_offer_line) --
+    never with the F-101 ask, never once the person's "no" is recorded."""
     try:
         root = Path(args.root).resolve() if getattr(args, "root", None) else find_project_root()
         rels = [rel for _, rel in orient_docs()]
@@ -5249,7 +5559,9 @@ def cmd_orient(args):
         except Exception:
             aside_line = None
         if not docs:
-            early = (["[agent home] " + ask] if ask else []) + ([aside_line] if aside_line else [])
+            offer = agent_home_offer_line(root)
+            early = ((["[agent home] " + ask] if ask else []) + ([offer] if offer else [])
+                     + ([aside_line] if aside_line else []))
             if early:
                 print("\n".join([title, ""] + early))
             return 0

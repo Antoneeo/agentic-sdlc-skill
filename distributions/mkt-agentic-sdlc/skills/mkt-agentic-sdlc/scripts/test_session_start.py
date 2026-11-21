@@ -11,7 +11,7 @@ Covers the P-TM consolidation Unit-1 [MILESTONE] requirements:
   T1 zero-execution  -> test_zero_execution_side_effect
   T2 size bound      -> test_total_size_cap
   T3 confinement     -> test_path_confinement_applied
-  T8 fail-open       -> test_missing_ai_docs_silent_exit0 / test_unreadable_doc_skipped
+  T8 fail-open       -> test_missing_ai_docs_offer_then_silent_exit0 / test_unreadable_doc_skipped
   no-dup (M-VISION)  -> test_hybrid_pointer_no_dup
 
 F-075 (what reaches the session): the whole output fits under the client's hook
@@ -136,12 +136,23 @@ def tearDownModule():
 
 class OrientTests(unittest.TestCase):
 
-    def test_missing_ai_docs_silent_exit0(self):
-        # Fresh project, no ai_docs/ at all -> emit nothing, exit 0 (fail-open T8).
+    def test_missing_ai_docs_offer_then_silent_exit0(self):
+        # Fresh folder, no ai_docs/ at all -> the F-104 offer, exit 0; after a
+        # recorded "no" -> emit nothing, exit 0 (fail-open T8 both times). The
+        # home directory and the git ceiling are pinned: hermetic.
         with tempfile.TemporaryDirectory() as d:
-            rc, out = run_orient(root=d)
-            self.assertEqual(rc, 0)
-            self.assertEqual(out.strip(), "")
+            base = Path(d).resolve()
+            root = base / "fresh"
+            root.mkdir()
+            with patch.object(Path, "home", return_value=base / "home"),                     patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": str(base)}):
+                rc, out = run_orient(root=root)
+                self.assertEqual(rc, 0)
+                self.assertIn("[what I can become]", out)
+                with redirect_stdout(StringIO()):
+                    self.assertEqual(sc.cmd_agent_home(root, "no"), 0)
+                rc, out = run_orient(root=root)
+                self.assertEqual(rc, 0)
+                self.assertEqual(out.strip(), "")
 
     def test_all_sections_emitted(self):
         with tempfile.TemporaryDirectory() as d:
