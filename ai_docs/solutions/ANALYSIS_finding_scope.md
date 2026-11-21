@@ -5,6 +5,7 @@ description: F-106 - in chatPNT M168 reviews found real defects around a simple 
 status: COMPLETED
 level: L3
 start_date: 2026-11-21
+end_date: 2026-11-21
 domain: code
 ---
 # Feature Analysis: Scope of review findings (F-106)
