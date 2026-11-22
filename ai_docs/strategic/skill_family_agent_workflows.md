@@ -146,8 +146,11 @@ Qualunque lente sia attiva, l'agente:
    per ogni review, PASS invalido su "non ho trovato niente" (serve il conformance
    statement).
 4. **Rispetta la question discipline**: ogni domanda a te è legale solo se (a) ha
-   cercato prima e nomina la ricerca col risultato, e (b) nomina la decisione
-   bloccata. Mai "procedo?", mai pesca di preferenze, mai ri-chiedere il registro.
+   cercato prima e nomina la ricerca col risultato, (b) nomina la decisione
+   bloccata e (c) a L3/E3 con una vision approvata, la vision ne ammette la risposta
+   (F-108): il resto non si chiede, si nomina in una riga alla presentazione del
+   progetto; un «sì, tutte» alle risposte consigliate vale come fonte solo fin dove
+   la vision arriva. Mai "procedo?", mai pesca di preferenze, mai ri-chiedere il registro.
    Un dubbio vero si chiede quando emerge, prima di scriverlo in un documento, con
    pro e contro di ogni opzione; una scelta i cui pro vincono chiaramente si prende
    scrivendo la pesatura accanto ("scelgo X invece di Z: pro …, contro …"); un fatto

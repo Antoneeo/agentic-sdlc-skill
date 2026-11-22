@@ -62,7 +62,11 @@ A real doubt that passes the legality test below is **owed**, not merely allowed
 Ask it before the first write that would embed its answer, grouped with every
 doubt open at that point — the next wave when one is due, otherwise one round —
 following the question style below. Never defer a doubt to the deliverable, where
-the user must find it inside the plan; never drip one question per turn. An
+the user must find it inside the plan; never drip one question per turn. At E3, an
+answer that accepts in bulk recommendations you wrote ("yes, all") approves your
+reasoning, not the user's own words: under an approved MKT-VISION it counts as the
+source of a restriction or of scope (`vision.md` §8) only for what test 3 below
+admits, and anything taken from it beyond that is a divergence, like scope added. An
 intent choice with neither a source nor a weighing is a finding (`review.md`
 §Reviewing).
 
@@ -85,7 +89,8 @@ its own candidate doubts (§When a doubt emerges).
 
 ### The legality test
 
-A question outside the waves is legal only when BOTH hold:
+A question outside the waves is legal only when these hold (the third at E3, under
+an approved MKT-VISION):
 
 1. **Searched first, and the search is named — with its result.** The answer is
    not on record (MKT-VISION, ledger, session notes) and not derivable from
@@ -97,6 +102,17 @@ A question outside the waves is legal only when BOTH hold:
 2. **It names what is blocked.** The question states the decision or fact that
    cannot be resolved without the reply — what changes in the plan depending on
    the answer. If nothing downstream changes, there is no question.
+3. **At E3, the Vision admits its answer.** Under an approved MKT-VISION, test each
+   of your own candidate doubts before writing it as a question: the Vision's own
+   admission test, as written (where it has none: its rules, Benefit and Success
+   Signals), admits the decision it blocks, or the question stops a risk this
+   engagement itself opens (`vision.md` §8). One that fails is not put to the user
+   before the design presentation, which names it in one line (found later: the
+   closure message), where the user may take it in as a Vision change; until then
+   its topic is out of this engagement — its answer could only add scope. Mandated
+   stops, the owner interview and a conflict the user's own words raise with the
+   Vision (the Vision Gate) are asked as before; scope beyond the Vision that you
+   propose is held by this test even when worded as an approval.
 
 Never legal:
 
@@ -214,14 +230,10 @@ next session and the reviewer read.
 
 ## Anti-patterns
 
-- **Deferring a doubt into the plan**: writing a guess into the artifact and
-  leaving the user to find it there.
 - **Outsourcing analysis**: asking the user for market size, competitor
   strengths, channel choice, or positioning. That is the skill's work.
 - **Jargon**: ICP, CAC, SOM, funnel — translate or don't ask.
 - **Interrogation**: more than 4 questions per round, or drip-feeding across
   many turns instead of structured rounds.
-- **Re-asking the recorded**: anything an approved vision or ledger FACT
-  already answers.
 - **Collecting without folding in**: answers that never reach a document or
   the ledger are lost to the next session.
