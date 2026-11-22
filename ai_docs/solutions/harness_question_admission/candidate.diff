@@ -1,0 +1,805 @@
+diff --git a/distributions/course-creator/CHANGELOG.md b/distributions/course-creator/CHANGELOG.md
+index bce07b2b..b1fcd155 100644
+--- a/distributions/course-creator/CHANGELOG.md
++++ b/distributions/course-creator/CHANGELOG.md
+@@ -15,6 +15,7 @@
+ 
+ - **Review rounds after the first cost a fraction of the first.** When a review fails, or passes with findings the agent then fixes, the next round now goes to the same reviewer, resumed, instead of a new one that rereads the whole design and source. The reviewer stays independent of the author; a new one runs only when the old one cannot be resumed, its memory was compacted (it says so at the top of its verdict), or the review moves to another model tier. The field report that motivated it measured rounds 2 and 3 at about half the cost of a fresh round (F-105).
+ - **A review no longer grows the work around old defects.** When a review finds a defect the product already had, the agent fixes it only as far as the change reaches it, fixes it outright when the fix is obvious, and otherwise writes it down in one line in the known-defects register and lists it in the design, where you see it when you approve and can pull it in with a word. No questions before then, and no feature that quietly grows to fix everything nearby: the field case that motivated it reached 65 files and 30 decisions before any code (F-106).
++- **Questions no longer grow the work past your Vision.** In significant work with an approved Vision, the agent asks you before the design only what the Vision needs answered: a rule it must keep, its benefit, one of its success signals, or a risk the change itself opens. Anything else it would have asked is named in one line when the design is presented, where you can still take it in; your own requests and the approvals reserved to you are asked as before. And a "yes, all" to the agent's recommended answers counts only as far as the Vision reaches: nothing beyond it enters the design on the strength of that yes. The field case that motivated it reached 65 files before any code on sixteen recommended answers accepted at once (F-108).
+ - `import` writes only knowledge: topics and corpus files, each directly in its folder. A bundle that carries anything else (a Vision, a guide, a decision record, a workstream, a nested or index path) is refused whole, every such file named with its reason; operating-system clutter (`.DS_Store`, `Thumbs.db`, `__MACOSX/`) is skipped with a note, and a bundle from a newer version asks you to update. `graph` (so every `check`) warns on a claim whose source is not a corpus file, and `export` notes each such file, since a receiver refuses the bundle: bring the source into `corpus/given/` and re-cite it (the claim id changes). Never a failed run, `--strict` included. Earlier imports could write any file a bundle carried: if you imported a bundle from someone else, look anywhere under `ai_docs/`, `README.md` included, for files you did not write (F-102).
+ 
+ ## [0.1.0-beta.23] - 2026-11-17
+diff --git a/distributions/course-creator/skills/course-creator/elicitation.md b/distributions/course-creator/skills/course-creator/elicitation.md
+index 58806f95..ba733f8f 100644
+--- a/distributions/course-creator/skills/course-creator/elicitation.md
++++ b/distributions/course-creator/skills/course-creator/elicitation.md
+@@ -82,7 +82,11 @@ one question per turn. At L3 record every answer verbatim in the request record
+ (`audit/requests/REQUEST_course_<slug>.md`) and fold it into the artifact citing that
+ entry; an
+ intent choice with neither a source nor a weighing is a finding (`review.md`
+-§Reviewing).
++§Reviewing). At L3, an answer that accepts in bulk recommendations you wrote ("yes,
++all") approves your reasoning, not the practitioner's own words: under an approved
++Vision it counts as the source of a restriction or of scope (`vision.md` §8) only
++for what test 3 below admits, and anything taken from it beyond that is a
++divergence, like scope added.
+ 
+ **Declared assumptions exist only where no question can be asked:**
+ 
+@@ -101,7 +105,8 @@ silent decision. A dispatched subagent returns its open points in its final outp
+ 
+ ### The legality test
+ 
+-Everywhere, a question is legal only when BOTH hold:
++Everywhere, a question is legal only when these hold (the third at L3, under an
++approved Vision):
+ 
+ 1. **Searched first, and the search is named — with its result.** The answer is
+    not on record and not derivable from the corpus, the topic graph, `ai_docs/`,
+@@ -115,6 +120,17 @@ Everywhere, a question is legal only when BOTH hold:
+ 2. **It names what is blocked.** The question states the specific decision or
+    fact that cannot be resolved without the reply — what you will do differently
+    depending on the answer. If nothing downstream changes, there is no question.
++3. **At L3, the Vision admits its answer.** Under an approved Vision, test each of
++   your own candidate doubts before writing it as a question: the Vision's own
++   admission test, as written (where it has none: its rules, Benefit and Success
++   Signals), admits the decision it blocks, or the question stops a threat this
++   change itself opens (`vision.md` §8). One that fails is not put to the
++   practitioner before the design presentation, which names it in one line (found
++   later: the closure message), where the practitioner may take it in as a Vision
++   change; until then its topic is out of this unit — a defect goes to the
++   known-defects register (`memory.md` §Known defects); its answer could only add
++   scope. Mandated stops, the owner interview and a conflict the practitioner's own
++   words raise with the Vision (the Vision Gate) are asked as before.
+ 
+ Never legal:
+ 
+@@ -196,18 +212,6 @@ Run a second round only when an answer opens a real fork in the design (a
+ genuinely new question the first round could not have anticipated). Do not
+ run a second round to double-check answers that were already clear.
+ 
+-## Anti-patterns
+-
+-- **Interrogation**: an endless list of questions, or drip-feeding one
+-  question at a time across many turns instead of one structured round.
+-- **Asking what the approved vision already answers**: re-asking goal or
+-  non-goals that a `Status: APPROVED` Vision or M-VISION already states.
+-- **Deferring a doubt into the document**: writing a guess into the artifact
+-  and leaving the practitioner to find it there.
+-- **Collecting answers without folding them in**: getting replies in chat
+-  and proceeding to design without writing them into the analysis document —
+-  the next reader has no record of why the scope is what it is.
+-
+ ## Course-specific elicitation
+ 
+ Ask which explanation should become possible for the named learner, what they already know with evidence, where they will use the knowledge, which surfaces they use today, and, when a tool or agent is involved, which acts are theirs and which the tool performs for them. Distinguish an unknown fact from an unknown learner prerequisite. Ask for the benefit before selecting modules.
+diff --git a/distributions/course-creator/skills/course-creator/review.md b/distributions/course-creator/skills/course-creator/review.md
+index 7ff33873..883c849f 100644
+--- a/distributions/course-creator/skills/course-creator/review.md
++++ b/distributions/course-creator/skills/course-creator/review.md
+@@ -217,8 +217,9 @@ presents the design and asks the owner whether to proceed, in the form
+ is a short summary — what the change does (the Functional Spec, or the lens's
+ equivalent), for whom and through which surfaces (use cases, contract), what it
+ touches (Impact), the threats and their mitigations, the review's verdict with any
+-open findings, the findings it answered as declared residuals (from its own log) and
+-any wider fix offered (§Receiving) — and
++open findings, the findings it answered as declared residuals (from its own log),
++any wider fix offered (§Receiving) and the questions the Vision did not admit
++(`elicitation.md` §The legality test) — and
+ the path of the full design. At the round cap, the hand-over the
+ cap prescribes, followed by this one question, takes the place of the form, and the
+ owner's answer settles both. An approval is recorded verbatim in the request record
+diff --git a/distributions/course-creator/skills/course-creator/scripts/shared_manifest.json b/distributions/course-creator/skills/course-creator/scripts/shared_manifest.json
+index f801ae2f..02601fd9 100644
+--- a/distributions/course-creator/skills/course-creator/scripts/shared_manifest.json
++++ b/distributions/course-creator/skills/course-creator/scripts/shared_manifest.json
+@@ -12,7 +12,7 @@
+     "docs_site/style.css": "1cbd71eb2e62bb9251ecb62796fe4cecf6a78eecf2f9a7493703290ae55d1244",
+     "guides.md": "0f84c55462e3bc587885dd629791211a90f5e2115c546b74e58a499511ab3ee8",
+     "memory.md": "36364c3cfc1ce95cc2ec3bc5452851b7b92712048e9fb55d0279edbd0b0ba64c",
+-    "review.md": "b22f68a1d7162eb76a283a3c0e9eac208c06645fd53bab2ff19f1099c7b48f7c",
++    "review.md": "7b643b9acc77c326f4c84c593f824a9cf050cb224d802e18cb793b8b6a68374b",
+     "routing.md": "5116e8dbd3b215919b897506f28917ac8f1c44cd91f8b64ec901048320e6c1f6",
+     "scripts/docs_site.py": "bfc7a521142251b85b229e1873ccf2e375bb5c7f1990cef574e1a78ef14f0091",
+     "scripts/entry_point.py": "4a560d4d41db989d3426182f1b24270cbb934b3db0f3246c700578a4ed93089b",
+@@ -34,9 +34,9 @@
+     "scripts/test_plan.py": "ac1a65c6df15e5ccf8e42a3a588cb769a95d7f3b13a88d76a3d00c0dbf8ce5fa",
+     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
+     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
+-    "scripts/test_skill_invariants.py": "7349838fb548d95bdf3f7af97cc96c43e2f7770d15f9493b11075afd9f375922",
++    "scripts/test_skill_invariants.py": "58b2918129a18a7d04de2e125792097fd9c83639c65b7ac54c31b531d5dbdfe0",
+     "scripts/test_verdict.py": "24e33e6cdfe3f40f0c2735687ff7933564bf8c7846ec339d4dc22148df5a4935",
+     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
+-    "vision.md": "859da770528116bd2aa38d030118be7d5cf7df3dbb20ea8e6fb1600ce3625f7c"
++    "vision.md": "15e2e359e247d362955584945e521132bb235a4cf13da89c88926554cea5e29b"
+   }
+ }
+diff --git a/distributions/course-creator/skills/course-creator/scripts/test_skill_invariants.py b/distributions/course-creator/skills/course-creator/scripts/test_skill_invariants.py
+index 42733bc3..a1850b3c 100644
+--- a/distributions/course-creator/skills/course-creator/scripts/test_skill_invariants.py
++++ b/distributions/course-creator/skills/course-creator/scripts/test_skill_invariants.py
+@@ -2152,6 +2152,49 @@ class F105_ReviewerResumed(unittest.TestCase):
+         self.assertNotIn("the independent review keeps its fresh context", block)
+ 
+ 
++
++class F108_QuestionAdmission(unittest.TestCase):
++    """F-108 -- at L3 (marketing: E3) under an approved Vision a question is asked only when the Vision's
++    admission test admits its answer; recommendations the agent wrote and the owner
++    accepted in bulk count as a source only that far. Home: each lens's
++    `elicitation.md` §The legality test; pointers in the shared `vision.md` §8 and
++    the design presentation of the shared `review.md`."""
++
++    def _flat(self, text):
++        return " ".join(text.split())
++
++    def test_legality_test_has_the_vision_condition(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r"3\. \*\*At (L3|E3), the Vision admits its answer\.\*\*")
++        self.assertRegex(el, r"the third at (L3|E3), under an approved")
++        for anchor in ("the Vision admits its answer.**",
++                       "test each of your own candidate doubts before writing it as a question",
++                       "the Vision's own admission test, as written",
++                       "(`vision.md` §8). One that fails is not put to the",
++                       "before the design presentation, which names it in one line "
++                       "(found later: the closure message)",
++                       "may take it in as a Vision change",
++                       "Mandated stops, the owner interview and a conflict"):
++            self.assertIn(anchor, el)
++        self.assertNotIn("legal only when BOTH hold", el)
++        self.assertNotIn("even where `vision.md` §8 leaves", el)
++
++    def test_bulk_acceptance_is_a_bounded_source(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r'At (L3|E3), an answer that accepts in bulk recommendations '
++                             r'you wrote \("yes, all"\) approves your reasoning')
++        self.assertIn("only for what test 3 below admits", el)
++        vi = self._flat(read("vision.md"))
++        self.assertIn("Your recommendations the owner accepted in bulk count only as far "
++                      "as the Vision admits them (`elicitation.md` §The legality test)", vi)
++        self.assertIn("ask the owner (at the design presentation, where `elicitation.md` "
++                      "§The legality test does not admit it as a question; until the owner's word "
++                      "it stays as drafted, marked unsourced)", vi)
++
++    def test_presentation_names_questions_not_asked(self):
++        self.assertIn("the questions the Vision did not admit (`elicitation.md` §The "
++                      "legality test)", self._flat(read("review.md")))
++
+ class F106_FindingScope(unittest.TestCase):
+     """F-106 -- a review finding about a defect that predates the change is answered
+     by what the change does to it: reached, fixed on its path and data; unreached and
+diff --git a/distributions/course-creator/skills/course-creator/vision.md b/distributions/course-creator/skills/course-creator/vision.md
+index c1906b7e..c0002698 100644
+--- a/distributions/course-creator/skills/course-creator/vision.md
++++ b/distributions/course-creator/skills/course-creator/vision.md
+@@ -322,7 +322,9 @@ at every step while each step conforms to the last.
+   requirement that restricts — a protection, a prohibition, a closed list, a
+   "never" or "only", a mitigation — names its source: a Vision clause
+   quoted, the owner's words with their request-record entry, or a threat of the
+-  design's own threat model. One quotation may serve several restrictions.
++  design's own threat model. One quotation may serve several restrictions. Your
++  recommendations the owner accepted in bulk count only as far as the Vision
++  admits them (`elicitation.md` §The legality test).
+ - **It asks no more than that source's test.** A Vision clause's test is its own
+   question; the owner's words, what they asked; a mitigation's, what stopping its
+   threat requires. It forbids nothing the test allows, and its wording is no
+@@ -338,7 +340,9 @@ at every step while each step conforms to the last.
+ - **Never below the source.** Tightening back stops at the source's test. This
+   section never removes a restriction because no Vision clause names it: a
+   restriction with no source that takes nothing the Vision promises is a doubt to
+-  ask the owner, or a threat to write down, never a deletion.
++  ask the owner (at the design presentation, where `elicitation.md` §The legality
++  test does not admit it as a question; until the owner's word it stays as drafted,
++  marked unsourced), or a threat to write down, never a deletion.
+ 
+ Design reviews check this direction too (`review.md`, conformance statement), and
+ a second design-review FAIL of the same class sends the author back here before
+diff --git a/distributions/kb-agentic-skill/CHANGELOG.md b/distributions/kb-agentic-skill/CHANGELOG.md
+index 1e3172fe..876f2520 100644
+--- a/distributions/kb-agentic-skill/CHANGELOG.md
++++ b/distributions/kb-agentic-skill/CHANGELOG.md
+@@ -17,6 +17,7 @@ Every significant change to this skill is recorded here.
+ 
+ - **Review rounds after the first cost a fraction of the first.** When a review fails, or passes with findings the agent then fixes, the next round now goes to the same reviewer, resumed, instead of a new one that rereads the whole design and source. The reviewer stays independent of the author; a new one runs only when the old one cannot be resumed, its memory was compacted (it says so at the top of its verdict), or the review moves to another model tier. The field report that motivated it measured rounds 2 and 3 at about half the cost of a fresh round (F-105).
+ - **A review no longer grows the work around old defects.** When a review finds a defect the product already had, the agent fixes it only as far as the change reaches it, fixes it outright when the fix is obvious, and otherwise writes it down in one line in the known-defects register and lists it in the design, where you see it when you approve and can pull it in with a word. No questions before then, and no feature that quietly grows to fix everything nearby: the field case that motivated it reached 65 files and 30 decisions before any code (F-106).
++- **Questions no longer grow the work past your Vision.** In significant work with an approved Vision, the agent asks you before the design only what the Vision needs answered: a rule it must keep, its benefit, one of its success signals, or a risk the change itself opens. Anything else it would have asked is named in one line when the design is presented, where you can still take it in; your own requests and the approvals reserved to you are asked as before. And a "yes, all" to the agent's recommended answers counts only as far as the Vision reaches: nothing beyond it enters the design on the strength of that yes. The field case that motivated it reached 65 files before any code on sixteen recommended answers accepted at once (F-108).
+ - `import` writes only knowledge: topics and corpus files, each directly in its folder. A bundle that carries anything else (a Vision, a guide, a decision record, a workstream, a nested or index path) is refused whole, every such file named with its reason; operating-system clutter (`.DS_Store`, `Thumbs.db`, `__MACOSX/`) is skipped with a note, and a bundle from a newer version asks you to update. `graph` (so every `check`) warns on a claim whose source is not a corpus file, and `export` notes each such file, since a receiver refuses the bundle: bring the source into `corpus/given/` and re-cite it (the claim id changes). Never a failed run, `--strict` included. Earlier imports could write any file a bundle carried: if you imported a bundle from someone else, look anywhere under `ai_docs/`, `README.md` included, for files you did not write (F-102).
+ 
+ ## [1.39.0] - 2026-11-17
+diff --git a/distributions/kb-agentic-skill/skills/kb-agentic-skill/SKILL.md b/distributions/kb-agentic-skill/skills/kb-agentic-skill/SKILL.md
+index cc28aa8e..5974a22e 100644
+--- a/distributions/kb-agentic-skill/skills/kb-agentic-skill/SKILL.md
++++ b/distributions/kb-agentic-skill/skills/kb-agentic-skill/SKILL.md
+@@ -79,7 +79,7 @@ Cross-cutting rules:
+ - **An open unit absorbs.** A unit is open while its `audit/HANDOFF_*.md` exists, in the checkout its `branch:` names (from another checkout, its row in the registry says so); its scope is the `scope:` field of that HANDOFF's frontmatter — the file every open unit has by construction (a unit opened on a live front declares a front-wide scope there). A source or practitioner statement the scope covers is not a new unit: work in that checkout, declare `ingestion step of <unit>` in place of a new triage, and do only this — the request-record entry; the `given/` artifact with sidecar, or the note; the claim rows; the reconciliation classification, recording any supersession or contested set at once and presenting its escalations at the end of the step (a step is a run for `reconciliation.md` §4); `graph` and `corpus`, fixed until clean (a credential in `given/` never reaches a save commit); one resume line in the HANDOFF body ("alignment pending since <date>: <what landed>"), frontmatter untouched. The step reply states what landed on the ledger, any escalation, any immediate exception (Phase 4), and that alignment is pending — this is how the practitioner knows the dependent documents lag. A step does not rewrite dependent documents, run `stale`, edit HANDOFF frontmatter or the registry, run `index` or `check`, or commit — that is the closure's work (Phase 5). One exception: on a project with no branch isolation (every session in one shared checkout), the step may end with a save commit once `graph` and `corpus` are clean, its message marked `ingestion step`, so history protects the work; such a commit has not passed the closure gate, which stays mandatory before the closure commit and before any push or integration. Without isolation the residual risk is higher — the save commit lands on the shared line itself, where other sessions read it before any closure gate, and another session's `index` or a sync tool can pick up uncommitted step files — and the step reply says so once per session. When coverage is doubtful, or two open units' scopes both cover it, ask one question before ingesting, naming the candidate units. When the step would fire an escalation trigger the approved ANALYSIS did not plan, stop, declare it, and amend the ANALYSIS with the practitioner's approval before continuing. No open unit, or outside every scope: triage as usual.
+ - If a bigger impact emerges during L1/L2 work, stop, reclassify and declare it.
+ - When in doubt, pick the higher level.
+-- **Doubts asked, questions legal.** A real doubt is asked when it emerges, before its answer is written; every question passes the legality test of the question discipline (`elicitation.md`): searched first with the search named, and the blocked decision named. Claim-conflict escalations additionally carry their own mandated form and are batched at run end (`reconciliation.md` §4).
++- **Doubts asked, questions legal.** A real doubt is asked when it emerges, before its answer is written; every question passes the legality test of the question discipline (`elicitation.md`): searched first with the search named, the blocked decision named, and at L3 under an approved Vision its answer admitted by it. Claim-conflict escalations additionally carry their own mandated form and are batched at run end (`reconciliation.md` §4).
+ 
+ ## Write Triggers
+ 
+diff --git a/distributions/kb-agentic-skill/skills/kb-agentic-skill/elicitation.md b/distributions/kb-agentic-skill/skills/kb-agentic-skill/elicitation.md
+index beb33a60..19bf68f6 100644
+--- a/distributions/kb-agentic-skill/skills/kb-agentic-skill/elicitation.md
++++ b/distributions/kb-agentic-skill/skills/kb-agentic-skill/elicitation.md
+@@ -82,7 +82,11 @@ one question per turn. At L3 record every answer verbatim in the request record
+ (`audit/requests/REQUEST_[topic].md`) and fold it into the artifact citing that
+ entry; an
+ intent choice with neither a source nor a weighing is a finding (`review.md`
+-§Reviewing).
++§Reviewing). At L3, an answer that accepts in bulk recommendations you wrote ("yes,
++all") approves your reasoning, not the practitioner's own words: under an approved
++Vision it counts as the source of a restriction or of scope (`vision.md` §8) only
++for what test 3 below admits, and anything taken from it beyond that is a
++divergence, like scope added.
+ 
+ **Declared assumptions exist only where no question can be asked:**
+ 
+@@ -101,7 +105,8 @@ silent decision. A dispatched subagent returns its open points in its final outp
+ 
+ ### The legality test
+ 
+-Everywhere, a question is legal only when BOTH hold:
++Everywhere, a question is legal only when these hold (the third at L3, under an
++approved Vision):
+ 
+ 1. **Searched first, and the search is named — with its result.** The answer is
+    not on record and not derivable from the corpus, the topic graph, `ai_docs/`,
+@@ -115,6 +120,17 @@ Everywhere, a question is legal only when BOTH hold:
+ 2. **It names what is blocked.** The question states the specific decision or
+    fact that cannot be resolved without the reply — what you will do differently
+    depending on the answer. If nothing downstream changes, there is no question.
++3. **At L3, the Vision admits its answer.** Under an approved Vision, test each of
++   your own candidate doubts before writing it as a question: the Vision's own
++   admission test, as written (where it has none: its rules, Benefit and Success
++   Signals), admits the decision it blocks, or the question stops a threat this
++   change itself opens (`vision.md` §8). One that fails is not put to the
++   practitioner before the design presentation, which names it in one line (found
++   later: the closure message), where the practitioner may take it in as a Vision
++   change; until then its topic is out of this unit — a defect goes to the
++   known-defects register (`memory.md` §Known defects); its answer could only add
++   scope. Mandated stops, the owner interview and a conflict the practitioner's own
++   words raise with the Vision (the Vision Gate) are asked as before.
+ 
+ Never legal:
+ 
+@@ -195,15 +211,3 @@ conversation, is what the next session and the next reviewer will read.
+ Run a second round only when an answer opens a real fork in the design (a
+ genuinely new question the first round could not have anticipated). Do not
+ run a second round to double-check answers that were already clear.
+-
+-## Anti-patterns
+-
+-- **Interrogation**: an endless list of questions, or drip-feeding one
+-  question at a time across many turns instead of one structured round.
+-- **Asking what the approved vision already answers**: re-asking goal or
+-  non-goals that a `Status: APPROVED` Vision or M-VISION already states.
+-- **Deferring a doubt into the document**: writing a guess into the artifact
+-  and leaving the practitioner to find it there.
+-- **Collecting answers without folding them in**: getting replies in chat
+-  and proceeding to design without writing them into the analysis document —
+-  the next reader has no record of why the scope is what it is.
+diff --git a/distributions/kb-agentic-skill/skills/kb-agentic-skill/review.md b/distributions/kb-agentic-skill/skills/kb-agentic-skill/review.md
+index 7ff33873..883c849f 100644
+--- a/distributions/kb-agentic-skill/skills/kb-agentic-skill/review.md
++++ b/distributions/kb-agentic-skill/skills/kb-agentic-skill/review.md
+@@ -217,8 +217,9 @@ presents the design and asks the owner whether to proceed, in the form
+ is a short summary — what the change does (the Functional Spec, or the lens's
+ equivalent), for whom and through which surfaces (use cases, contract), what it
+ touches (Impact), the threats and their mitigations, the review's verdict with any
+-open findings, the findings it answered as declared residuals (from its own log) and
+-any wider fix offered (§Receiving) — and
++open findings, the findings it answered as declared residuals (from its own log),
++any wider fix offered (§Receiving) and the questions the Vision did not admit
++(`elicitation.md` §The legality test) — and
+ the path of the full design. At the round cap, the hand-over the
+ cap prescribes, followed by this one question, takes the place of the form, and the
+ owner's answer settles both. An approval is recorded verbatim in the request record
+diff --git a/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/shared_manifest.json b/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/shared_manifest.json
+index f801ae2f..02601fd9 100644
+--- a/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/shared_manifest.json
++++ b/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/shared_manifest.json
+@@ -12,7 +12,7 @@
+     "docs_site/style.css": "1cbd71eb2e62bb9251ecb62796fe4cecf6a78eecf2f9a7493703290ae55d1244",
+     "guides.md": "0f84c55462e3bc587885dd629791211a90f5e2115c546b74e58a499511ab3ee8",
+     "memory.md": "36364c3cfc1ce95cc2ec3bc5452851b7b92712048e9fb55d0279edbd0b0ba64c",
+-    "review.md": "b22f68a1d7162eb76a283a3c0e9eac208c06645fd53bab2ff19f1099c7b48f7c",
++    "review.md": "7b643b9acc77c326f4c84c593f824a9cf050cb224d802e18cb793b8b6a68374b",
+     "routing.md": "5116e8dbd3b215919b897506f28917ac8f1c44cd91f8b64ec901048320e6c1f6",
+     "scripts/docs_site.py": "bfc7a521142251b85b229e1873ccf2e375bb5c7f1990cef574e1a78ef14f0091",
+     "scripts/entry_point.py": "4a560d4d41db989d3426182f1b24270cbb934b3db0f3246c700578a4ed93089b",
+@@ -34,9 +34,9 @@
+     "scripts/test_plan.py": "ac1a65c6df15e5ccf8e42a3a588cb769a95d7f3b13a88d76a3d00c0dbf8ce5fa",
+     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
+     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
+-    "scripts/test_skill_invariants.py": "7349838fb548d95bdf3f7af97cc96c43e2f7770d15f9493b11075afd9f375922",
++    "scripts/test_skill_invariants.py": "58b2918129a18a7d04de2e125792097fd9c83639c65b7ac54c31b531d5dbdfe0",
+     "scripts/test_verdict.py": "24e33e6cdfe3f40f0c2735687ff7933564bf8c7846ec339d4dc22148df5a4935",
+     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
+-    "vision.md": "859da770528116bd2aa38d030118be7d5cf7df3dbb20ea8e6fb1600ce3625f7c"
++    "vision.md": "15e2e359e247d362955584945e521132bb235a4cf13da89c88926554cea5e29b"
+   }
+ }
+diff --git a/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/test_skill_invariants.py b/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/test_skill_invariants.py
+index 42733bc3..a1850b3c 100644
+--- a/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/test_skill_invariants.py
++++ b/distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/test_skill_invariants.py
+@@ -2152,6 +2152,49 @@ class F105_ReviewerResumed(unittest.TestCase):
+         self.assertNotIn("the independent review keeps its fresh context", block)
+ 
+ 
++
++class F108_QuestionAdmission(unittest.TestCase):
++    """F-108 -- at L3 (marketing: E3) under an approved Vision a question is asked only when the Vision's
++    admission test admits its answer; recommendations the agent wrote and the owner
++    accepted in bulk count as a source only that far. Home: each lens's
++    `elicitation.md` §The legality test; pointers in the shared `vision.md` §8 and
++    the design presentation of the shared `review.md`."""
++
++    def _flat(self, text):
++        return " ".join(text.split())
++
++    def test_legality_test_has_the_vision_condition(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r"3\. \*\*At (L3|E3), the Vision admits its answer\.\*\*")
++        self.assertRegex(el, r"the third at (L3|E3), under an approved")
++        for anchor in ("the Vision admits its answer.**",
++                       "test each of your own candidate doubts before writing it as a question",
++                       "the Vision's own admission test, as written",
++                       "(`vision.md` §8). One that fails is not put to the",
++                       "before the design presentation, which names it in one line "
++                       "(found later: the closure message)",
++                       "may take it in as a Vision change",
++                       "Mandated stops, the owner interview and a conflict"):
++            self.assertIn(anchor, el)
++        self.assertNotIn("legal only when BOTH hold", el)
++        self.assertNotIn("even where `vision.md` §8 leaves", el)
++
++    def test_bulk_acceptance_is_a_bounded_source(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r'At (L3|E3), an answer that accepts in bulk recommendations '
++                             r'you wrote \("yes, all"\) approves your reasoning')
++        self.assertIn("only for what test 3 below admits", el)
++        vi = self._flat(read("vision.md"))
++        self.assertIn("Your recommendations the owner accepted in bulk count only as far "
++                      "as the Vision admits them (`elicitation.md` §The legality test)", vi)
++        self.assertIn("ask the owner (at the design presentation, where `elicitation.md` "
++                      "§The legality test does not admit it as a question; until the owner's word "
++                      "it stays as drafted, marked unsourced)", vi)
++
++    def test_presentation_names_questions_not_asked(self):
++        self.assertIn("the questions the Vision did not admit (`elicitation.md` §The "
++                      "legality test)", self._flat(read("review.md")))
++
+ class F106_FindingScope(unittest.TestCase):
+     """F-106 -- a review finding about a defect that predates the change is answered
+     by what the change does to it: reached, fixed on its path and data; unreached and
+diff --git a/distributions/kb-agentic-skill/skills/kb-agentic-skill/vision.md b/distributions/kb-agentic-skill/skills/kb-agentic-skill/vision.md
+index c1906b7e..c0002698 100644
+--- a/distributions/kb-agentic-skill/skills/kb-agentic-skill/vision.md
++++ b/distributions/kb-agentic-skill/skills/kb-agentic-skill/vision.md
+@@ -322,7 +322,9 @@ at every step while each step conforms to the last.
+   requirement that restricts — a protection, a prohibition, a closed list, a
+   "never" or "only", a mitigation — names its source: a Vision clause
+   quoted, the owner's words with their request-record entry, or a threat of the
+-  design's own threat model. One quotation may serve several restrictions.
++  design's own threat model. One quotation may serve several restrictions. Your
++  recommendations the owner accepted in bulk count only as far as the Vision
++  admits them (`elicitation.md` §The legality test).
+ - **It asks no more than that source's test.** A Vision clause's test is its own
+   question; the owner's words, what they asked; a mitigation's, what stopping its
+   threat requires. It forbids nothing the test allows, and its wording is no
+@@ -338,7 +340,9 @@ at every step while each step conforms to the last.
+ - **Never below the source.** Tightening back stops at the source's test. This
+   section never removes a restriction because no Vision clause names it: a
+   restriction with no source that takes nothing the Vision promises is a doubt to
+-  ask the owner, or a threat to write down, never a deletion.
++  ask the owner (at the design presentation, where `elicitation.md` §The legality
++  test does not admit it as a question; until the owner's word it stays as drafted,
++  marked unsourced), or a threat to write down, never a deletion.
+ 
+ Design reviews check this direction too (`review.md`, conformance statement), and
+ a second design-review FAIL of the same class sends the author back here before
+diff --git a/distributions/mkt-agentic-sdlc/CHANGELOG.md b/distributions/mkt-agentic-sdlc/CHANGELOG.md
+index bbeb4f63..b250efcf 100644
+--- a/distributions/mkt-agentic-sdlc/CHANGELOG.md
++++ b/distributions/mkt-agentic-sdlc/CHANGELOG.md
+@@ -15,6 +15,7 @@
+ 
+ - **Review rounds after the first cost a fraction of the first.** When a review fails, or passes with findings the agent then fixes, the next round now goes to the same reviewer, resumed, instead of a new one that rereads the whole design and source. The reviewer stays independent of the author; a new one runs only when the old one cannot be resumed, its memory was compacted (it says so at the top of its verdict), or the review moves to another model tier. The field report that motivated it measured rounds 2 and 3 at about half the cost of a fresh round (F-105).
+ - **A review no longer grows the work around old defects.** When a review finds a defect the product already had, the agent fixes it only as far as the change reaches it, fixes it outright when the fix is obvious, and otherwise writes it down in one line in the known-defects register and lists it in the design, where you see it when you approve and can pull it in with a word. No questions before then, and no feature that quietly grows to fix everything nearby: the field case that motivated it reached 65 files and 30 decisions before any code (F-106).
++- **Questions no longer grow the work past your Vision.** In significant work with an approved Vision, the agent asks you before the design only what the Vision needs answered: a rule it must keep, its benefit, one of its success signals, or a risk the change itself opens. Anything else it would have asked is named in one line when the design is presented, where you can still take it in; your own requests and the approvals reserved to you are asked as before. And a "yes, all" to the agent's recommended answers counts only as far as the Vision reaches: nothing beyond it enters the design on the strength of that yes. The field case that motivated it reached 65 files before any code on sixteen recommended answers accepted at once (F-108).
+ - `import` writes only knowledge: topics and corpus files, each directly in its folder. A bundle that carries anything else (a Vision, a guide, a decision record, a workstream, a nested or index path) is refused whole, every such file named with its reason; operating-system clutter (`.DS_Store`, `Thumbs.db`, `__MACOSX/`) is skipped with a note, and a bundle from a newer version asks you to update. `graph` (so every `check`) warns on a claim whose source is not a corpus file, and `export` notes each such file, since a receiver refuses the bundle: bring the source into `corpus/given/` and re-cite it (the claim id changes). Never a failed run, `--strict` included. Earlier imports could write any file a bundle carried: if you imported a bundle from someone else, look anywhere under `ai_docs/`, `README.md` included, for files you did not write (F-102).
+ 
+ ## [0.34.0] - 2026-11-17
+diff --git a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/SKILL.md b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/SKILL.md
+index 64a75546..758b61bf 100644
+--- a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/SKILL.md
++++ b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/SKILL.md
+@@ -70,7 +70,7 @@ Always classify the request before choosing the process. Declare the chosen leve
+ | **Research Spike** | Time-boxed market question that reduces uncertainty ("is there demand for X in market Y?") | Outcome in `mkt_docs/spikes/RESEARCH_[topic].md`. Ledger discipline applies. For strategy decisions, feed into E2/E3. |
+ 
+ Cross-cutting rules:
+-- A real doubt is asked when it emerges, before its answer is written; every question passes the legality test of the question discipline (`elicitation.md`): searched first with the search named, and the blocked decision named. The waves are where asking is planned; outside them the test gates each ask.
++- A real doubt is asked when it emerges, before its answer is written; every question passes the legality test of the question discipline (`elicitation.md`): searched first with the search named, the blocked decision named, and at E3 under an approved MKT-VISION its answer admitted by it. The waves are where asking is planned; outside them the test gates each ask.
+ - Anything touching pricing strategy, brand repositioning, or a new market entry is never E1: those decisions cascade.
+ - If a bigger scope emerges during E1/E2 work (e.g. the campaign reveals there is no positioning), stop, reclassify and declare it.
+ - When in doubt, pick the higher level.
+diff --git a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/elicitation.md b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/elicitation.md
+index 619157e9..fbeb8c29 100644
+--- a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/elicitation.md
++++ b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/elicitation.md
+@@ -62,7 +62,11 @@ A real doubt that passes the legality test below is **owed**, not merely allowed
+ Ask it before the first write that would embed its answer, grouped with every
+ doubt open at that point — the next wave when one is due, otherwise one round —
+ following the question style below. Never defer a doubt to the deliverable, where
+-the user must find it inside the plan; never drip one question per turn. An
++the user must find it inside the plan; never drip one question per turn. At E3, an
++answer that accepts in bulk recommendations you wrote ("yes, all") approves your
++reasoning, not the user's own words: under an approved MKT-VISION it counts as the
++source of a restriction or of scope (`vision.md` §8) only for what test 3 below
++admits, and anything taken from it beyond that is a divergence, like scope added. An
+ intent choice with neither a source nor a weighing is a finding (`review.md`
+ §Reviewing).
+ 
+@@ -85,7 +89,8 @@ its own candidate doubts (§When a doubt emerges).
+ 
+ ### The legality test
+ 
+-A question outside the waves is legal only when BOTH hold:
++A question outside the waves is legal only when these hold (the third at E3, under
++an approved MKT-VISION):
+ 
+ 1. **Searched first, and the search is named — with its result.** The answer is
+    not on record (MKT-VISION, ledger, session notes) and not derivable from
+@@ -97,6 +102,16 @@ A question outside the waves is legal only when BOTH hold:
+ 2. **It names what is blocked.** The question states the decision or fact that
+    cannot be resolved without the reply — what changes in the plan depending on
+    the answer. If nothing downstream changes, there is no question.
++3. **At E3, the Vision admits its answer.** Under an approved MKT-VISION, test each
++   of your own candidate doubts before writing it as a question: the Vision's own
++   admission test, as written (where it has none: its rules, Benefit and Success
++   Signals), admits the decision it blocks, or the question stops a risk this
++   engagement itself opens (`vision.md` §8). One that fails is not put to the user
++   before the design presentation, which names it in one line (found later: the
++   closure message), where the user may take it in as a Vision change; until then
++   its topic is out of this engagement — its answer could only add scope. Mandated
++   stops, the owner interview and a conflict the user's own words raise with the
++   Vision (the Vision Gate) are asked as before.
+ 
+ Never legal:
+ 
+@@ -214,14 +229,10 @@ next session and the reviewer read.
+ 
+ ## Anti-patterns
+ 
+-- **Deferring a doubt into the plan**: writing a guess into the artifact and
+-  leaving the user to find it there.
+ - **Outsourcing analysis**: asking the user for market size, competitor
+   strengths, channel choice, or positioning. That is the skill's work.
+ - **Jargon**: ICP, CAC, SOM, funnel — translate or don't ask.
+ - **Interrogation**: more than 4 questions per round, or drip-feeding across
+   many turns instead of structured rounds.
+-- **Re-asking the recorded**: anything an approved vision or ledger FACT
+-  already answers.
+ - **Collecting without folding in**: answers that never reach a document or
+   the ledger are lost to the next session.
+diff --git a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/review.md b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/review.md
+index 7ff33873..883c849f 100644
+--- a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/review.md
++++ b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/review.md
+@@ -217,8 +217,9 @@ presents the design and asks the owner whether to proceed, in the form
+ is a short summary — what the change does (the Functional Spec, or the lens's
+ equivalent), for whom and through which surfaces (use cases, contract), what it
+ touches (Impact), the threats and their mitigations, the review's verdict with any
+-open findings, the findings it answered as declared residuals (from its own log) and
+-any wider fix offered (§Receiving) — and
++open findings, the findings it answered as declared residuals (from its own log),
++any wider fix offered (§Receiving) and the questions the Vision did not admit
++(`elicitation.md` §The legality test) — and
+ the path of the full design. At the round cap, the hand-over the
+ cap prescribes, followed by this one question, takes the place of the form, and the
+ owner's answer settles both. An approval is recorded verbatim in the request record
+diff --git a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/shared_manifest.json b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/shared_manifest.json
+index f801ae2f..02601fd9 100644
+--- a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/shared_manifest.json
++++ b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/shared_manifest.json
+@@ -12,7 +12,7 @@
+     "docs_site/style.css": "1cbd71eb2e62bb9251ecb62796fe4cecf6a78eecf2f9a7493703290ae55d1244",
+     "guides.md": "0f84c55462e3bc587885dd629791211a90f5e2115c546b74e58a499511ab3ee8",
+     "memory.md": "36364c3cfc1ce95cc2ec3bc5452851b7b92712048e9fb55d0279edbd0b0ba64c",
+-    "review.md": "b22f68a1d7162eb76a283a3c0e9eac208c06645fd53bab2ff19f1099c7b48f7c",
++    "review.md": "7b643b9acc77c326f4c84c593f824a9cf050cb224d802e18cb793b8b6a68374b",
+     "routing.md": "5116e8dbd3b215919b897506f28917ac8f1c44cd91f8b64ec901048320e6c1f6",
+     "scripts/docs_site.py": "bfc7a521142251b85b229e1873ccf2e375bb5c7f1990cef574e1a78ef14f0091",
+     "scripts/entry_point.py": "4a560d4d41db989d3426182f1b24270cbb934b3db0f3246c700578a4ed93089b",
+@@ -34,9 +34,9 @@
+     "scripts/test_plan.py": "ac1a65c6df15e5ccf8e42a3a588cb769a95d7f3b13a88d76a3d00c0dbf8ce5fa",
+     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
+     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
+-    "scripts/test_skill_invariants.py": "7349838fb548d95bdf3f7af97cc96c43e2f7770d15f9493b11075afd9f375922",
++    "scripts/test_skill_invariants.py": "58b2918129a18a7d04de2e125792097fd9c83639c65b7ac54c31b531d5dbdfe0",
+     "scripts/test_verdict.py": "24e33e6cdfe3f40f0c2735687ff7933564bf8c7846ec339d4dc22148df5a4935",
+     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
+-    "vision.md": "859da770528116bd2aa38d030118be7d5cf7df3dbb20ea8e6fb1600ce3625f7c"
++    "vision.md": "15e2e359e247d362955584945e521132bb235a4cf13da89c88926554cea5e29b"
+   }
+ }
+diff --git a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/test_skill_invariants.py b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/test_skill_invariants.py
+index 42733bc3..a1850b3c 100644
+--- a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/test_skill_invariants.py
++++ b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/scripts/test_skill_invariants.py
+@@ -2152,6 +2152,49 @@ class F105_ReviewerResumed(unittest.TestCase):
+         self.assertNotIn("the independent review keeps its fresh context", block)
+ 
+ 
++
++class F108_QuestionAdmission(unittest.TestCase):
++    """F-108 -- at L3 (marketing: E3) under an approved Vision a question is asked only when the Vision's
++    admission test admits its answer; recommendations the agent wrote and the owner
++    accepted in bulk count as a source only that far. Home: each lens's
++    `elicitation.md` §The legality test; pointers in the shared `vision.md` §8 and
++    the design presentation of the shared `review.md`."""
++
++    def _flat(self, text):
++        return " ".join(text.split())
++
++    def test_legality_test_has_the_vision_condition(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r"3\. \*\*At (L3|E3), the Vision admits its answer\.\*\*")
++        self.assertRegex(el, r"the third at (L3|E3), under an approved")
++        for anchor in ("the Vision admits its answer.**",
++                       "test each of your own candidate doubts before writing it as a question",
++                       "the Vision's own admission test, as written",
++                       "(`vision.md` §8). One that fails is not put to the",
++                       "before the design presentation, which names it in one line "
++                       "(found later: the closure message)",
++                       "may take it in as a Vision change",
++                       "Mandated stops, the owner interview and a conflict"):
++            self.assertIn(anchor, el)
++        self.assertNotIn("legal only when BOTH hold", el)
++        self.assertNotIn("even where `vision.md` §8 leaves", el)
++
++    def test_bulk_acceptance_is_a_bounded_source(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r'At (L3|E3), an answer that accepts in bulk recommendations '
++                             r'you wrote \("yes, all"\) approves your reasoning')
++        self.assertIn("only for what test 3 below admits", el)
++        vi = self._flat(read("vision.md"))
++        self.assertIn("Your recommendations the owner accepted in bulk count only as far "
++                      "as the Vision admits them (`elicitation.md` §The legality test)", vi)
++        self.assertIn("ask the owner (at the design presentation, where `elicitation.md` "
++                      "§The legality test does not admit it as a question; until the owner's word "
++                      "it stays as drafted, marked unsourced)", vi)
++
++    def test_presentation_names_questions_not_asked(self):
++        self.assertIn("the questions the Vision did not admit (`elicitation.md` §The "
++                      "legality test)", self._flat(read("review.md")))
++
+ class F106_FindingScope(unittest.TestCase):
+     """F-106 -- a review finding about a defect that predates the change is answered
+     by what the change does to it: reached, fixed on its path and data; unreached and
+diff --git a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/vision.md b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/vision.md
+index c1906b7e..c0002698 100644
+--- a/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/vision.md
++++ b/distributions/mkt-agentic-sdlc/skills/mkt-agentic-sdlc/vision.md
+@@ -322,7 +322,9 @@ at every step while each step conforms to the last.
+   requirement that restricts — a protection, a prohibition, a closed list, a
+   "never" or "only", a mitigation — names its source: a Vision clause
+   quoted, the owner's words with their request-record entry, or a threat of the
+-  design's own threat model. One quotation may serve several restrictions.
++  design's own threat model. One quotation may serve several restrictions. Your
++  recommendations the owner accepted in bulk count only as far as the Vision
++  admits them (`elicitation.md` §The legality test).
+ - **It asks no more than that source's test.** A Vision clause's test is its own
+   question; the owner's words, what they asked; a mitigation's, what stopping its
+   threat requires. It forbids nothing the test allows, and its wording is no
+@@ -338,7 +340,9 @@ at every step while each step conforms to the last.
+ - **Never below the source.** Tightening back stops at the source's test. This
+   section never removes a restriction because no Vision clause names it: a
+   restriction with no source that takes nothing the Vision promises is a doubt to
+-  ask the owner, or a threat to write down, never a deletion.
++  ask the owner (at the design presentation, where `elicitation.md` §The legality
++  test does not admit it as a question; until the owner's word it stays as drafted,
++  marked unsourced), or a threat to write down, never a deletion.
+ 
+ Design reviews check this direction too (`review.md`, conformance statement), and
+ a second design-review FAIL of the same class sends the author back here before
+diff --git a/skills/agentic-sdlc-skill/SKILL.md b/skills/agentic-sdlc-skill/SKILL.md
+index bf9fa15f..38d16516 100644
+--- a/skills/agentic-sdlc-skill/SKILL.md
++++ b/skills/agentic-sdlc-skill/SKILL.md
+@@ -70,7 +70,7 @@ Cross-cutting rules:
+ - If a bigger impact emerges during L1/L2 work, stop, reclassify and declare it.
+ - When in doubt, pick the higher level.
+ - For L2/L3 bugs, load `debugging.md` at the start of analysis, before proposing a cause or fix: incident evidence, ranked hypotheses and causal verification precede correction.
+-- **A real doubt is asked when it emerges, before its answer is written — any phase, any level; a question is legal only after naming the search with its result and the decision it blocks.** `elicitation.md` §The question discipline owns the rule — what is a real doubt, the pros-and-cons weighing, the form — and is the only place it is stated: read it before you ask or assume, and do not work from a summary of it.
++- **A real doubt is asked when it emerges, before its answer is written — any phase, any level; a question is legal only after naming the search with its result and the decision it blocks, and at L3 under an approved Vision only when the Vision admits its answer.** `elicitation.md` §The question discipline owns the rule — what is a real doubt, the pros-and-cons weighing, the form — and is the only place it is stated: read it before you ask or assume, and do not work from a summary of it.
+ - The full audit does not start for L1/L2 unless explicitly requested.
+ 
+ Triage rationalizations — the thought on the left is the signal to STOP and re-triage:
+diff --git a/skills/agentic-sdlc-skill/elicitation.md b/skills/agentic-sdlc-skill/elicitation.md
+index 47aeec1f..3a3acacb 100644
+--- a/skills/agentic-sdlc-skill/elicitation.md
++++ b/skills/agentic-sdlc-skill/elicitation.md
+@@ -79,7 +79,11 @@ doubt to the deliverable, where the user must find it inside the document; never
+ drip one question per turn. The round below is this rule's planned occasion. At L3
+ record every answer verbatim in the request record (`audit/requests/REQUEST_[unit].md`)
+ and fold it into the artifact citing that entry (§Reflect); an intent choice with
+-neither a source nor a weighing is a finding (`review.md` §Reviewing).
++neither a source nor a weighing is a finding (`review.md` §Reviewing). At L3, an
++answer that accepts in bulk recommendations you wrote ("yes, all") approves your
++reasoning, not words of the owner's own: under an approved Vision it counts as the
++source of a restriction or of scope (`vision.md` §8) only for what test 3 below
++admits, and anything taken from it beyond that is a divergence, like scope added.
+ 
+ **Declared assumptions exist only where no question can be asked:**
+ 
+@@ -98,7 +102,8 @@ the orchestrator treats them as its own candidate doubts (§When a doubt emerges
+ 
+ ### The legality test
+ 
+-Everywhere, a question is legal only when BOTH hold:
++Everywhere, a question is legal only when these hold (the third at L3, under an
++approved Vision):
+ 
+ 1. **Searched first, and the search is named — with its result.** The answer is
+    not on record and not derivable from the repo, `ai_docs/`, the Vision or the
+@@ -114,6 +119,17 @@ Everywhere, a question is legal only when BOTH hold:
+    fact that cannot be resolved without the reply — what you will do differently
+    depending on the answer. If nothing downstream changes with the answer, there
+    is no question.
++3. **At L3, the Vision admits its answer.** Under an approved Vision (in Hybrid, the
++   M-VISION), test each of your own candidate doubts before writing it as a
++   question: the Vision's own admission test, as written (where it has none: its
++   rules, Benefit and Success Signals), admits the decision it blocks, or the
++   question stops a threat this change itself opens (`vision.md` §8). One that fails
++   is not put to the owner before the design presentation, which names it in one
++   line (found later: the closure message), where the owner may take it in as a
++   Vision change; until then its topic is out of this unit — a defect goes to the
++   known-defects register (`memory.md` §Known defects); its answer could only add
++   scope. Mandated stops, the owner interview and a conflict the owner's own words
++   raise with the Vision (the Vision Gate) are asked as before.
+ 
+ Never legal:
+ 
+@@ -215,16 +231,3 @@ conversation, is what the next session and the next reviewer will read.
+ Run a second round only when an answer opens a real fork in the design (a
+ genuinely new question the first round could not have anticipated). Do not
+ run a second round to double-check answers that were already clear.
+-
+-## Anti-patterns
+-
+-- **Interrogation**: an endless list of questions, or drip-feeding one
+-  question at a time across many turns instead of one structured round.
+-- **Deferring a doubt into the document**: writing a guess into the artifact
+-  and leaving the user to find it there.
+-- **Collecting answers without folding them in**: getting replies in chat
+-  and proceeding to design without writing them into the analysis document —
+-  the next reader has no record of why the scope is what it is.
+-
+-(The illegal question forms — generic confirmation, preference-fishing,
+-re-asking the record — are defined once, in `## The question discipline`.)
+diff --git a/skills/agentic-sdlc-skill/review.md b/skills/agentic-sdlc-skill/review.md
+index 7ff33873..883c849f 100644
+--- a/skills/agentic-sdlc-skill/review.md
++++ b/skills/agentic-sdlc-skill/review.md
+@@ -217,8 +217,9 @@ presents the design and asks the owner whether to proceed, in the form
+ is a short summary — what the change does (the Functional Spec, or the lens's
+ equivalent), for whom and through which surfaces (use cases, contract), what it
+ touches (Impact), the threats and their mitigations, the review's verdict with any
+-open findings, the findings it answered as declared residuals (from its own log) and
+-any wider fix offered (§Receiving) — and
++open findings, the findings it answered as declared residuals (from its own log),
++any wider fix offered (§Receiving) and the questions the Vision did not admit
++(`elicitation.md` §The legality test) — and
+ the path of the full design. At the round cap, the hand-over the
+ cap prescribes, followed by this one question, takes the place of the form, and the
+ owner's answer settles both. An approval is recorded verbatim in the request record
+diff --git a/skills/agentic-sdlc-skill/scripts/shared_manifest.json b/skills/agentic-sdlc-skill/scripts/shared_manifest.json
+index f801ae2f..02601fd9 100644
+--- a/skills/agentic-sdlc-skill/scripts/shared_manifest.json
++++ b/skills/agentic-sdlc-skill/scripts/shared_manifest.json
+@@ -12,7 +12,7 @@
+     "docs_site/style.css": "1cbd71eb2e62bb9251ecb62796fe4cecf6a78eecf2f9a7493703290ae55d1244",
+     "guides.md": "0f84c55462e3bc587885dd629791211a90f5e2115c546b74e58a499511ab3ee8",
+     "memory.md": "36364c3cfc1ce95cc2ec3bc5452851b7b92712048e9fb55d0279edbd0b0ba64c",
+-    "review.md": "b22f68a1d7162eb76a283a3c0e9eac208c06645fd53bab2ff19f1099c7b48f7c",
++    "review.md": "7b643b9acc77c326f4c84c593f824a9cf050cb224d802e18cb793b8b6a68374b",
+     "routing.md": "5116e8dbd3b215919b897506f28917ac8f1c44cd91f8b64ec901048320e6c1f6",
+     "scripts/docs_site.py": "bfc7a521142251b85b229e1873ccf2e375bb5c7f1990cef574e1a78ef14f0091",
+     "scripts/entry_point.py": "4a560d4d41db989d3426182f1b24270cbb934b3db0f3246c700578a4ed93089b",
+@@ -34,9 +34,9 @@
+     "scripts/test_plan.py": "ac1a65c6df15e5ccf8e42a3a588cb769a95d7f3b13a88d76a3d00c0dbf8ce5fa",
+     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
+     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
+-    "scripts/test_skill_invariants.py": "7349838fb548d95bdf3f7af97cc96c43e2f7770d15f9493b11075afd9f375922",
++    "scripts/test_skill_invariants.py": "58b2918129a18a7d04de2e125792097fd9c83639c65b7ac54c31b531d5dbdfe0",
+     "scripts/test_verdict.py": "24e33e6cdfe3f40f0c2735687ff7933564bf8c7846ec339d4dc22148df5a4935",
+     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
+-    "vision.md": "859da770528116bd2aa38d030118be7d5cf7df3dbb20ea8e6fb1600ce3625f7c"
++    "vision.md": "15e2e359e247d362955584945e521132bb235a4cf13da89c88926554cea5e29b"
+   }
+ }
+diff --git a/skills/agentic-sdlc-skill/scripts/test_skill_invariants.py b/skills/agentic-sdlc-skill/scripts/test_skill_invariants.py
+index 42733bc3..a1850b3c 100644
+--- a/skills/agentic-sdlc-skill/scripts/test_skill_invariants.py
++++ b/skills/agentic-sdlc-skill/scripts/test_skill_invariants.py
+@@ -2152,6 +2152,49 @@ class F105_ReviewerResumed(unittest.TestCase):
+         self.assertNotIn("the independent review keeps its fresh context", block)
+ 
+ 
++
++class F108_QuestionAdmission(unittest.TestCase):
++    """F-108 -- at L3 (marketing: E3) under an approved Vision a question is asked only when the Vision's
++    admission test admits its answer; recommendations the agent wrote and the owner
++    accepted in bulk count as a source only that far. Home: each lens's
++    `elicitation.md` §The legality test; pointers in the shared `vision.md` §8 and
++    the design presentation of the shared `review.md`."""
++
++    def _flat(self, text):
++        return " ".join(text.split())
++
++    def test_legality_test_has_the_vision_condition(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r"3\. \*\*At (L3|E3), the Vision admits its answer\.\*\*")
++        self.assertRegex(el, r"the third at (L3|E3), under an approved")
++        for anchor in ("the Vision admits its answer.**",
++                       "test each of your own candidate doubts before writing it as a question",
++                       "the Vision's own admission test, as written",
++                       "(`vision.md` §8). One that fails is not put to the",
++                       "before the design presentation, which names it in one line "
++                       "(found later: the closure message)",
++                       "may take it in as a Vision change",
++                       "Mandated stops, the owner interview and a conflict"):
++            self.assertIn(anchor, el)
++        self.assertNotIn("legal only when BOTH hold", el)
++        self.assertNotIn("even where `vision.md` §8 leaves", el)
++
++    def test_bulk_acceptance_is_a_bounded_source(self):
++        el = self._flat(read("elicitation.md"))
++        self.assertRegex(el, r'At (L3|E3), an answer that accepts in bulk recommendations '
++                             r'you wrote \("yes, all"\) approves your reasoning')
++        self.assertIn("only for what test 3 below admits", el)
++        vi = self._flat(read("vision.md"))
++        self.assertIn("Your recommendations the owner accepted in bulk count only as far "
++                      "as the Vision admits them (`elicitation.md` §The legality test)", vi)
++        self.assertIn("ask the owner (at the design presentation, where `elicitation.md` "
++                      "§The legality test does not admit it as a question; until the owner's word "
++                      "it stays as drafted, marked unsourced)", vi)
++
++    def test_presentation_names_questions_not_asked(self):
++        self.assertIn("the questions the Vision did not admit (`elicitation.md` §The "
++                      "legality test)", self._flat(read("review.md")))
++
+ class F106_FindingScope(unittest.TestCase):
+     """F-106 -- a review finding about a defect that predates the change is answered
+     by what the change does to it: reached, fixed on its path and data; unreached and
+diff --git a/skills/agentic-sdlc-skill/vision.md b/skills/agentic-sdlc-skill/vision.md
+index c1906b7e..c0002698 100644
+--- a/skills/agentic-sdlc-skill/vision.md
++++ b/skills/agentic-sdlc-skill/vision.md
+@@ -322,7 +322,9 @@ at every step while each step conforms to the last.
+   requirement that restricts — a protection, a prohibition, a closed list, a
+   "never" or "only", a mitigation — names its source: a Vision clause
+   quoted, the owner's words with their request-record entry, or a threat of the
+-  design's own threat model. One quotation may serve several restrictions.
++  design's own threat model. One quotation may serve several restrictions. Your
++  recommendations the owner accepted in bulk count only as far as the Vision
++  admits them (`elicitation.md` §The legality test).
+ - **It asks no more than that source's test.** A Vision clause's test is its own
+   question; the owner's words, what they asked; a mitigation's, what stopping its
+   threat requires. It forbids nothing the test allows, and its wording is no
+@@ -338,7 +340,9 @@ at every step while each step conforms to the last.
+ - **Never below the source.** Tightening back stops at the source's test. This
+   section never removes a restriction because no Vision clause names it: a
+   restriction with no source that takes nothing the Vision promises is a doubt to
+-  ask the owner, or a threat to write down, never a deletion.
++  ask the owner (at the design presentation, where `elicitation.md` §The legality
++  test does not admit it as a question; until the owner's word it stays as drafted,
++  marked unsourced), or a threat to write down, never a deletion.
+ 
+ Design reviews check this direction too (`review.md`, conformance statement), and
+ a second design-review FAIL of the same class sends the author back here before

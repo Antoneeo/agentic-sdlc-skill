@@ -217,8 +217,9 @@ presents the design and asks the owner whether to proceed, in the form
 is a short summary — what the change does (the Functional Spec, or the lens's
 equivalent), for whom and through which surfaces (use cases, contract), what it
 touches (Impact), the threats and their mitigations, the review's verdict with any
-open findings, the findings it answered as declared residuals (from its own log) and
-any wider fix offered (§Receiving) — and
+open findings, the findings it answered as declared residuals (from its own log),
+any wider fix offered (§Receiving) and the questions the Vision did not admit
+(`elicitation.md` §The legality test) — and
 the path of the full design. At the round cap, the hand-over the
 cap prescribes, followed by this one question, takes the place of the form, and the
 owner's answer settles both. An approval is recorded verbatim in the request record

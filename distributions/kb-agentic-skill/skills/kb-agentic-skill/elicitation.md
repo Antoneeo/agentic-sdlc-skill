@@ -82,7 +82,11 @@ one question per turn. At L3 record every answer verbatim in the request record
 (`audit/requests/REQUEST_[topic].md`) and fold it into the artifact citing that
 entry; an
 intent choice with neither a source nor a weighing is a finding (`review.md`
-§Reviewing).
+§Reviewing). At L3, an answer that accepts in bulk recommendations you wrote ("yes,
+all") approves your reasoning, not the practitioner's own words: under an approved
+Vision it counts as the source of a restriction or of scope (`vision.md` §8) only
+for what test 3 below admits, and anything taken from it beyond that is a
+divergence, like scope added.
 
 **Declared assumptions exist only where no question can be asked:**
 
@@ -101,7 +105,8 @@ silent decision. A dispatched subagent returns its open points in its final outp
 
 ### The legality test
 
-Everywhere, a question is legal only when BOTH hold:
+Everywhere, a question is legal only when these hold (the third at L3, under an
+approved Vision):
 
 1. **Searched first, and the search is named — with its result.** The answer is
    not on record and not derivable from the corpus, the topic graph, `ai_docs/`,
@@ -115,6 +120,17 @@ Everywhere, a question is legal only when BOTH hold:
 2. **It names what is blocked.** The question states the specific decision or
    fact that cannot be resolved without the reply — what you will do differently
    depending on the answer. If nothing downstream changes, there is no question.
+3. **At L3, the Vision admits its answer.** Under an approved Vision, test each of
+   your own candidate doubts before writing it as a question: the Vision's own
+   admission test, as written (where it has none: its rules, Benefit and Success
+   Signals), admits the decision it blocks, or the question stops a threat this
+   change itself opens (`vision.md` §8). One that fails is not put to the
+   practitioner before the design presentation, which names it in one line (found
+   later: the closure message), where the practitioner may take it in as a Vision
+   change; until then its topic is out of this unit — a defect goes to the
+   known-defects register (`memory.md` §Known defects); its answer could only add
+   scope. Mandated stops, the owner interview and a conflict the practitioner's own
+   words raise with the Vision (the Vision Gate) are asked as before.
 
 Never legal:
 
@@ -195,15 +211,3 @@ conversation, is what the next session and the next reviewer will read.
 Run a second round only when an answer opens a real fork in the design (a
 genuinely new question the first round could not have anticipated). Do not
 run a second round to double-check answers that were already clear.
-
-## Anti-patterns
-
-- **Interrogation**: an endless list of questions, or drip-feeding one
-  question at a time across many turns instead of one structured round.
-- **Asking what the approved vision already answers**: re-asking goal or
-  non-goals that a `Status: APPROVED` Vision or M-VISION already states.
-- **Deferring a doubt into the document**: writing a guess into the artifact
-  and leaving the practitioner to find it there.
-- **Collecting answers without folding them in**: getting replies in chat
-  and proceeding to design without writing them into the analysis document —
-  the next reader has no record of why the scope is what it is.

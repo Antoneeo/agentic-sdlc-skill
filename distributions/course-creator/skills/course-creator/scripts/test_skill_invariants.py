@@ -2152,6 +2152,49 @@ class F105_ReviewerResumed(unittest.TestCase):
         self.assertNotIn("the independent review keeps its fresh context", block)
 
 
+
+class F108_QuestionAdmission(unittest.TestCase):
+    """F-108 -- at L3 (marketing: E3) under an approved Vision a question is asked only when the Vision's
+    admission test admits its answer; recommendations the agent wrote and the owner
+    accepted in bulk count as a source only that far. Home: each lens's
+    `elicitation.md` §The legality test; pointers in the shared `vision.md` §8 and
+    the design presentation of the shared `review.md`."""
+
+    def _flat(self, text):
+        return " ".join(text.split())
+
+    def test_legality_test_has_the_vision_condition(self):
+        el = self._flat(read("elicitation.md"))
+        self.assertRegex(el, r"3\. \*\*At (L3|E3), the Vision admits its answer\.\*\*")
+        self.assertRegex(el, r"the third at (L3|E3), under an approved")
+        for anchor in ("the Vision admits its answer.**",
+                       "test each of your own candidate doubts before writing it as a question",
+                       "the Vision's own admission test, as written",
+                       "(`vision.md` §8). One that fails is not put to the",
+                       "before the design presentation, which names it in one line "
+                       "(found later: the closure message)",
+                       "may take it in as a Vision change",
+                       "Mandated stops, the owner interview and a conflict"):
+            self.assertIn(anchor, el)
+        self.assertNotIn("legal only when BOTH hold", el)
+        self.assertNotIn("even where `vision.md` §8 leaves", el)
+
+    def test_bulk_acceptance_is_a_bounded_source(self):
+        el = self._flat(read("elicitation.md"))
+        self.assertRegex(el, r'At (L3|E3), an answer that accepts in bulk recommendations '
+                             r'you wrote \("yes, all"\) approves your reasoning')
+        self.assertIn("only for what test 3 below admits", el)
+        vi = self._flat(read("vision.md"))
+        self.assertIn("Your recommendations the owner accepted in bulk count only as far "
+                      "as the Vision admits them (`elicitation.md` §The legality test)", vi)
+        self.assertIn("ask the owner (at the design presentation, where `elicitation.md` "
+                      "§The legality test does not admit it as a question; until the owner's word "
+                      "it stays as drafted, marked unsourced)", vi)
+
+    def test_presentation_names_questions_not_asked(self):
+        self.assertIn("the questions the Vision did not admit (`elicitation.md` §The "
+                      "legality test)", self._flat(read("review.md")))
+
 class F106_FindingScope(unittest.TestCase):
     """F-106 -- a review finding about a defect that predates the change is answered
     by what the change does to it: reached, fixed on its path and data; unreached and
