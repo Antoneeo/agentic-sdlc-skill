@@ -130,7 +130,8 @@ approved Vision):
    change; until then its topic is out of this unit — a defect goes to the
    known-defects register (`memory.md` §Known defects); its answer could only add
    scope. Mandated stops, the owner interview and a conflict the practitioner's own
-   words raise with the Vision (the Vision Gate) are asked as before.
+   words raise with the Vision (the Vision Gate) are asked as before; scope beyond the Vision that you
+   propose is held by this test even when worded as an approval.
 
 Never legal:
 

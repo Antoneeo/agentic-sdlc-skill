@@ -227,7 +227,8 @@ approved Vision):
    Vision change; until then its topic is out of this unit — a defect goes to the
    known-defects register (`memory.md` §Known defects); its answer could only add
    scope. Mandated stops, the owner interview and a conflict the owner's own words
-   raise with the Vision (the Vision Gate) are asked as before.
+   raise with the Vision (the Vision Gate) are asked as before; scope beyond the Vision that you
+   propose is held by this test even when worded as an approval.
 
 Never legal:
 
@@ -657,9 +658,9 @@ at every step while each step conforms to the last.
   requirement that restricts — a protection, a prohibition, a closed list, a
   "never" or "only", a mitigation — names its source: a Vision clause
   quoted, the owner's words with their request-record entry, or a threat of the
-  design's own threat model. One quotation may serve several restrictions. Your
-  recommendations the owner accepted in bulk count only as far as the Vision
-  admits them (`elicitation.md` §The legality test).
+  design's own threat model. One quotation may serve several restrictions. At L3,
+  your recommendations the owner accepted in bulk count only as far as the
+  Vision admits them (`elicitation.md` §The legality test).
 - **It asks no more than that source's test.** A Vision clause's test is its own
   question; the owner's words, what they asked; a mitigation's, what stopping its
   threat requires. It forbids nothing the test allows, and its wording is no
@@ -676,7 +677,8 @@ at every step while each step conforms to the last.
   section never removes a restriction because no Vision clause names it: a
   restriction with no source that takes nothing the Vision promises is a doubt to
   ask the owner (at the design presentation, where `elicitation.md` §The legality
-  test does not admit it as a question), or a threat to write down, never a deletion.
+  test does not admit it as a question; until the owner's word it stays as drafted,
+  marked unsourced), or a threat to write down, never a deletion.
 
 Design reviews check this direction too (`review.md`, conformance statement), and
 a second design-review FAIL of the same class sends the author back here before

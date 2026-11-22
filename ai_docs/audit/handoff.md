@@ -5,7 +5,6 @@ Date: 2026-11-22 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-108 Question admission | L3 | feat/question-admission | IN_PROGRESS | 2026-11-22 | Owner design approval with its ceremony cost; then closure review, MERGE_REVIEW and the owner's merge decision. | HANDOFF_question_admission.md · audit/requests/REQUEST_question_admission.md |
 
 ## Project-wide notes
 

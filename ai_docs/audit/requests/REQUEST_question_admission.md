@@ -32,3 +32,7 @@ of the skill repository is the owner's); two points only (a question is admitted
 it is asked; recommended answers accepted in bulk are a second-hand source); replay red
 on the old text and green on the new; token weight measured against the ceremony
 ratchet; independent review.
+
+### R2 — 2026-11-22 — design approved, with its ceremony cost (owner)
+Context (agent): this session, taking up the workstream from feat/question-admission, presented the F-108 design (FS1-FS5 at L3/E3 under an approved Vision; held topics named at the design presentation or the closure message; bulk acceptance a source only as far as the Vision admits), the replay (v3: old red on C4/C5, new green), the design review (FAIL -> PASS -> PASS, Fable) and the cost (net addition, about 1 KB in the code lens, about 250 tokens, about 20 always loaded; `## Anti-patterns` removed). Asked: "Approvi il progetto con questo costo, o non ora?"
+> Approvo

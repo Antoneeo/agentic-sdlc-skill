@@ -34,9 +34,9 @@
     "scripts/test_plan.py": "ac1a65c6df15e5ccf8e42a3a588cb769a95d7f3b13a88d76a3d00c0dbf8ce5fa",
     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
-    "scripts/test_skill_invariants.py": "58b2918129a18a7d04de2e125792097fd9c83639c65b7ac54c31b531d5dbdfe0",
+    "scripts/test_skill_invariants.py": "b7df35c38f33ad9f71a3ca56cb0dd07f2aabe5ce65588d2d4dc90cdce2c48a41",
     "scripts/test_verdict.py": "24e33e6cdfe3f40f0c2735687ff7933564bf8c7846ec339d4dc22148df5a4935",
     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
-    "vision.md": "15e2e359e247d362955584945e521132bb235a4cf13da89c88926554cea5e29b"
+    "vision.md": "bf5a8c8a7317d39c7ef291304134cbc1b24cf47223ad15753f0ccc029c22d311"
   }
 }

@@ -2,9 +2,10 @@
 id: F-108
 feature: Question admission - at L3 under an approved Vision a question is asked only when the Vision admits its answer; recommendations accepted in bulk are a source only that far
 description: F-108 - in chatPNT M169 sixteen questions with recommended answers, accepted with «Sì, tutte», became the owner's words and grew the design to 65 files; at L3 the Vision's admission test now filters the agent's own candidate doubts before they are asked, and a bulk acceptance counts as a source only for what that test admits.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-11-22
+end_date: 2026-11-22
 domain: code
 ---
 # Feature Analysis: Question admission (F-108)
@@ -35,13 +36,16 @@ No feature Vision; serves `vision/project_vision.md` (v10, APPROVED).
   restriction or scope sourced in a bulk «yes» beyond the Vision is now a divergence.
 - Non-Goal "No ceremony ratchet": the rule fires at L3 (marketing: E3) only, under an
   approved Vision; nothing at L1 or L2. **It is a net addition**, so it rests on the owner's
-  explicit acceptance of the cost below, not on the removals. Measured against `f397dc0b`,
-  LF bytes / words: code `elicitation.md` +614 / +112 (after removing the restating
-  `## Anti-patterns`, about −700 bytes), `SKILL.md` +75 / +14 (always loaded), shared
-  `vision.md` +243 / +36, shared `review.md` +79 / +11; kb and course `elicitation.md`
-  +611 / +106, marketing +966 / +165, kb and marketing `SKILL.md` about +60 / +11. Code
-  lens total about +1,010 bytes, roughly 250 tokens; per session, the always-loaded part
-  is about 20 tokens. Removed in exchange at L3: the questions the Vision does not admit,
+  explicit acceptance of the cost below, not on the removals (accepted: request record
+  R2, on "about 1 KB, about 250 tokens"). Measured against `f397dc0b` after the closure
+  review's corrections, LF bytes / words: code `elicitation.md` +712 / +130 (after removing
+  the restating `## Anti-patterns`, about −700 bytes), `SKILL.md` +75 / +14 (always
+  loaded), shared `vision.md` +314 / +48, shared `review.md` +79 / +11; kb and course
+  `elicitation.md` +709 / +124, marketing +1,064 / +183, kb `SKILL.md` +58 / +11,
+  marketing `SKILL.md` +62 / +11. Code lens total +1,180 bytes, roughly 295 tokens; per
+  session, the always-loaded part is about 20 tokens. Of these, about 105 bytes per lens
+  came after R2, from closure findings W4 (the approval-worded scope clause) and W7 (the
+  §8 pointer scoped to L3); the owner is told at the merge question. Removed in exchange at L3: the questions the Vision does not admit,
   and the scope their bulk answers carried.
 
 ### Placement against the ruling ledger (before the prose)
@@ -172,3 +176,16 @@ presentation and the closure message.
   CHANGELOG (W10). Marketing: the rule binds questions outside the waves only.
 - 2026-11-22 — Replay v3 (revised fixture and criteria): old text red on C4 and C5 two of
   two, new green; C1-C3 green on both (`RESULTS.md`).
+- 2026-11-22 — Owner design approval with its cost (request record R2, «Approvo»; told then
+  that the v3 criteria were written after design-review round 1).
+- 2026-11-22 — Closure review (Opus, fresh context): PASS, 7 WARN, 1 CANNOT VERIFY.
+  Answered: W1 cost figures remeasured above and in r67; W2/CV1 the shipped §8 clause had
+  not been replayed, v3 rerun on the final text (v4 in `RESULTS.md`); W3 the four CHANGELOG
+  lines now state the admission test as the primary criterion, the mandated stops instead
+  of "approvals reserved to you", and marketing's waves as exempt; W4 test 3 now says scope
+  beyond the Vision that the agent proposes is held even when worded as an approval; W5 r67
+  cites R2, handoff removed at closure; W6 the threat/risk arm, the approval clause and the
+  `SKILL.md` one-liners pinned in `F108_QuestionAdmission`; W7 the §8 bulk pointer scoped
+  "At L3". Scoped re-review (same reviewer resumed): PASS; NEW-1 r67 no longer claims the
+  owner accepted the post-R2 figure; NEW-2 the W4 clause, a doctrine change after R2, is named
+  in the merge brief. Batteries 819 / 1172 / 835 / 825; closed.

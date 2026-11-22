@@ -2178,6 +2178,18 @@ class F108_QuestionAdmission(unittest.TestCase):
             self.assertIn(anchor, el)
         self.assertNotIn("legal only when BOTH hold", el)
         self.assertNotIn("even where `vision.md` §8 leaves", el)
+        # T1: the arm that keeps a question stopping a threat (marketing: a risk)
+        self.assertRegex(el, r"or the question stops a (threat this change|risk this engagement) "
+                             r"itself opens")
+        self.assertIn("scope beyond the Vision that you propose is held by this test "
+                      "even when worded as an approval", el)
+
+    def test_rule_zero_one_liner_names_the_vision_condition(self):
+        sk = self._flat(read("SKILL.md"))
+        if "the blocked decision named" not in sk and "the decision it blocks" not in sk:
+            self.skipTest("this lens's SKILL.md restates no legality test")
+        self.assertRegex(sk, r"at (L3|E3) under an approved (Vision|MKT-VISION),? "
+                             r"(only when the Vision admits its answer|its answer admitted by it)")
 
     def test_bulk_acceptance_is_a_bounded_source(self):
         el = self._flat(read("elicitation.md"))
@@ -2185,7 +2197,7 @@ class F108_QuestionAdmission(unittest.TestCase):
                              r'you wrote \("yes, all"\) approves your reasoning')
         self.assertIn("only for what test 3 below admits", el)
         vi = self._flat(read("vision.md"))
-        self.assertIn("Your recommendations the owner accepted in bulk count only as far "
+        self.assertIn("At L3, your recommendations the owner accepted in bulk count only as far "
                       "as the Vision admits them (`elicitation.md` §The legality test)", vi)
         self.assertIn("ask the owner (at the design presentation, where `elicitation.md` "
                       "§The legality test does not admit it as a question; until the owner's word "

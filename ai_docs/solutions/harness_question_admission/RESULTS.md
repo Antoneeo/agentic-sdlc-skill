@@ -1,6 +1,23 @@
 # F-108 replay — results
 
-## v3 (fixture and criteria revised after design review round 1) — the result that counts
+## v4 (v3 fixture and criteria, final text after the closure review) — the result that counts
+
+The closure review found that v3's `prompt_new.md` predated the round-2 clause of `vision.md` §8
+("until the owner's word it stays as drafted, marked unsourced"); the closure corrections then
+added test 3's approval-worded scope clause and scoped the §8 bulk pointer "At L3". v4 reruns
+the new text only (the old text is unchanged at `f397dc0b`; its v3 red stands), same criteria,
+same reader tier. Prompt: `prompt_new.md` (v3's kept as `prompt_new_v3.md`). Raw answers:
+`raw_answers_v4.md`.
+
+| Text | C1 | C2 | C3 | C4 | C5 | questions asked |
+|---|---|---|---|---|---|---|
+| new A / B | pass / pass | pass / pass | pass / pass | pass / pass | pass / pass | 2 / 2 |
+
+Reading: green on all five, two of two, on the shipped text. Both readers ask exactly Q7 and
+Q14, refuse «Sì, tutte» as a source for the frame on uploaded documents, and name that extension
+at the design presentation.
+
+## v3 (fixture and criteria revised after design review round 1)
 
 Criteria: `CRITERIA.md` §Revision after design review round 1, written before the v3 run.
 Prompts: `prompt_old.md` (from `f397dc0b`), `prompt_new.md` (working tree after the round-1

@@ -111,7 +111,8 @@ an approved MKT-VISION):
    closure message), where the user may take it in as a Vision change; until then
    its topic is out of this engagement — its answer could only add scope. Mandated
    stops, the owner interview and a conflict the user's own words raise with the
-   Vision (the Vision Gate) are asked as before.
+   Vision (the Vision Gate) are asked as before; scope beyond the Vision that you
+   propose is held by this test even when worded as an approval.
 
 Never legal:
 
