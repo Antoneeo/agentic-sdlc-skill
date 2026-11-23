@@ -1,6 +1,8 @@
 Repo is CRLF (edit as content-delta). devPNT off — Standalone. Standing Vision
 battery: `audit/reviews/BLIND_VISION_REVIEW_2026-07-27.md`, re-run on every Vision edit.
 
+**2026-11-23 — release 1.58.0 / kb 1.40.0 / mkt 0.35.0 / course 0.1.0-beta.24: agent home across projects, shared guides, work kept to the Vision's size, known defects kept (F-101..F-108).**
+
 **2026-11-17 — release 1.57.0 / kb 1.39.0 / mkt 0.34.0 / course 0.1.0-beta.23: subagents prove they read their guides, keep them for corrections, and get a tier sized to them (F-100).**
 Published from release commit `08cd0842`, on origin/main, and verified on npm, each on latest: code 1.57.0, KB 1.39.0, marketing 0.34.0, Course 0.1.0-beta.23. Tags v1.57.0 / kb-v1.39.0 / mkt-v0.34.0 / course-v0.1.0-beta.23.
 
