@@ -59,3 +59,17 @@ and the `transcript_facts` Claude clause of F-091 P4. The owner answered:
 
 Settled by this answer: D1, D2 and D3 as recommended, and the design of
 `ANALYSIS_verdict_per_prompt.md` as reviewed. Implementation may start.
+
+### R4 — 2026-11-29 — push the branch
+
+Context (agent): F-096 committed as c6bdfd5 on `claude/verdict-per-prompt`, both
+reviews passed. The agent asked, in Italian:
+
+> Faccio il push del branch claude/verdict-per-prompt?
+
+The owner answered:
+
+> Sì, push
+
+Settled by this answer: push of the branch to origin. Merge to main and release are not
+covered.
