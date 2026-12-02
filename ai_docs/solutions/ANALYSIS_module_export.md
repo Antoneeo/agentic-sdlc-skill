@@ -2,7 +2,7 @@
 id: F-109
 feature: A module of knowledge - what it carries, how it explains itself, how it lands, is sealed and is updated
 description: F-109 - export cannot select a software feature, carries every guide alike, says nothing of what it leaves or of what it is; import skips a topic whose name exists and cannot update. Design - feature documents and pertinent guides travel by stated criteria, a module guide written before export and checked blind, topics merged into the receiver's graph, the seal on rows, updates by row id.
-status: PLANNED
+status: IN_PROGRESS
 level: L3
 start_date: 2026-11-30
 end_date:
@@ -13,9 +13,8 @@ domain: code
 **Level: L3 (external input, filesystem; reopens what F-101 and F-102 decided a bundle may
 carry and what an import may write) · lens: code · router:
 `GUIDE_shared_project_memory.md` → read, `GUIDE_skill_family_changes.md` → read.** Request
-record: `audit/requests/REQUEST_module_export.md` (R1–R17). Standalone. The owner asked for
-the analysis only (R1) and approved the design (R17): no code is written under this
-document until the owner asks for it.
+record: `audit/requests/REQUEST_module_export.md` (R1–R18). Standalone. The owner approved the design (R17) and asked for the
+implementation to start with increment 1 (R18).
 
 For whom: the owner, who approves it; the reviewer; the agent that will implement it.
 Answers: what a module carries and leaves, how it reaches the receiver's graph, what the
@@ -237,7 +236,8 @@ UC11 → Practitioner.
   nothing and with no output folder, what a selection would carry and leave, each item
   with its reason. FS14's guide and FS24's question are made from this output.
 - **FS20 — A bundle is written into an empty folder.** `export` refuses an output folder
-  that holds a file and says why: what an earlier export left would travel (`[I]`).
+  that holds a file, at any depth, and says why: what an earlier export left would travel
+  (`[I]`).
 - **FS11 — Versions.** A bundle that carries a feature document, or is sealed, declares
   the next bundle version: an older receiver refuses it with the existing message, since
   it would otherwise put a feature document nowhere and ignore a seal. Any other bundle
@@ -432,7 +432,9 @@ UC11 → Practitioner.
   validator, run from its tag, refuses it; any other bundle written by this version
   imports there; the Success signal's byte-identity holds; `--no-guides --features` and
   `--no-guides --sealed` refuse.
-- AC11: every existing export, import and set-aside test passes unchanged.
+- AC11: every existing export, import and set-aside test passes unchanged, except two
+  that used `kb_bundle: 3` as their example of a version the importer does not know: 3 is
+  now known, and they use 4.
 - AC12 (FS12): replay — a fresh agent with the code lens's text, asked to export a
   feature, names the feature option and tells the person what leaves; under today's text
   it does not.
@@ -622,7 +624,14 @@ UC11 → Practitioner.
 | replace what an earlier import brought | MISSING | — | probe `[L]` |
 | tell the exporting and importing agent what to do | MISSING | — | code lens: `memory.md` 144–146 only |
 
-New contracts in `knowledge.py`, stated without this feature, all pure:
+New contracts in `knowledge.py`, stated without this feature, all pure. Built in
+increment 1, as written: `kb_feature_closure(docs, names, with_names) -> (carried,
+staying, errors)`; `kb_document_links(docs, guides, slugs, selected, artifacts, features)
+-> {guide: [code]}`; `kb_module_guides(…) -> (travel, needed, stay, personal_needed,
+errors)`; `kb_export_left_behind(docs, slugs, selected) -> [line]`; `kb_feature_path`;
+`kb_guide_scope`; `kb_feature_aside_plan`. The plan is computed and printed inside
+`kb_cmd_export`: `kb_export_plan`, below, is built with increment 2, which writes the
+guide from it. The contracts as first stated:
 - `kb_feature_closure(docs, names) -> (carried, around, staying, errors)`.
 - `kb_document_links(docs, carried, candidates) -> {candidate: [code]}`.
 - `kb_feature_path(rel)` — exactly `solutions/ANALYSIS_<name>.md`,
@@ -764,12 +773,16 @@ Enumerated with grep over every `scripts/` directory on 2026-11-30 and 2026-12-0
 Surfaces: external input (a bundle, its manifest, its guide, a module's name), filesystem
 writes into the receiver's graph, the agent's instruction channel, disclosure.
 
-- **T1 — A foreign analysis becomes a unit here, or a claim source.** FS4, FS13, P9.
+- **T1 — A foreign analysis becomes a unit here, or a claim source.** FS4, FS13, P9. A
+  bundle whose claim cites a feature document, or any file of the set-aside place, is
+  refused.
 - **T2 — Feature-document text read as instructions.** Names only in outputs; data by
   doctrine. Residual: an agent that opens a hostile document reads it.
 - **T3 — Bundle paths and names.** Exact flat patterns; destinations computed, confined,
   link-checked; fixed `features` and `modules` folders; project, module and file names
-  reduced to letters, digits, `_`, `-`, `unknown` when empty or reserved. AC15, AC24.
+  reduced to letters, digits, `_`, `-`, `unknown` when empty or reserved; a feature
+  document whose name the operating system reserves, or that differs from another only by
+  case, refuses the bundle. AC15, AC24.
 - **T4 — A document leaves that the person did not mean to send.** Everything FS24 shows
   is already selected, by the owner's ruling (R6, R7): a person who does not read the
   list sends it. Mitigations: every item is named in the plan, the output and the guide;
@@ -841,12 +854,14 @@ writes into the receiver's graph, the agent's instruction channel, disclosure.
 
 ## Action Plan
 
-Not started: the owner asked for the analysis only (R1); the design is approved (R17). Branch `claude/f109-module-export`.
+Started on the owner's word (R18), after the design's approval (R17). Branch `claude/f109-module-export`.
 Three increments, each releasable.
-1. [ ] RED for the increment in hand: unit criteria in kb `test_claim_ledger.py`, AC26 in
+1. [x] RED for increment 1 (41 tests, 35 red before the code); [ ] for increments 2 and 3: unit criteria in kb `test_claim_ledger.py`, AC26 in
    `test_skill_invariants.py`; probe `after` red (it is, 36 assertions); replays under
    today's text.
-2. [ ] Increment 1, what a module carries: FS1–FS13, FS20–FS25.
+2. [x] Increment 1, what a module carries: FS1–FS13, FS20–FS25 (2026-12-02; the
+   doctrine's steps FS7, FS12 and FS24 are text in `memory.md`, their replays AC12, AC13,
+   AC31 and AC33 still to run).
 3. [ ] Increment 2, the guide and the blind check: FS14–FS19, FS26.
 4. [ ] Increment 3, landing, seal, update: FS27–FS38.
 5. [ ] Doctrine; copies ×3; manifests ×4; replays green.
@@ -918,6 +933,29 @@ accepted, restores the guide as a text read as data, and takes out of T8 the age
 acting on a person's yes to another project's steps. Reviewed on its own, PASS
 (`REVIEW_LOG.md`, fifth row of this date).
 
+**2026-12-02 — increment 1, closure review: FAIL → PASS** (`REVIEW_LOG.md`, sixth row of
+this date). The reviewer attacked the import with hostile bundles and found it sound, and
+found five things short of the design: the receiver was never given a needed guide's
+reason; the line telling that a carried guide names a document left behind was printed
+only on a feature export; FS2 had been reworded in the diff to match the code — it is
+back to the approved text, and a spike or feature Vision the analysis names travels with
+it; the agent's step for a needed guide marked personal was in no doctrine; eight
+criteria had no test. All corrected, with 27 more tests. Recorded apart in round 2 and
+kept in `audit/known_defects.md`: the refusal of a claim citing the set-aside place
+compares case-sensitively; a guide whose header never closes now refuses every export
+of its project, which 1.58.0 carried as it was (in the CHANGELOG; no ruling yet).
+
+**2026-12-02 — increment 1 implemented (R18).** TDD: 41 tests written first in kb
+`test_claim_ledger.py` (35 red), then the code — `kb_feature_closure`, `kb_feature_path`,
+`kb_document_links`, `kb_module_guides`, `kb_guide_scope`, `kb_export_left_behind`,
+`kb_feature_aside_plan`, `--features`, `--with`, `--require`, `--plan`, `record
+applies=`, the empty-folder rule, bundle version 3 — in the four copies. Doctrine in
+`memory.md`, `guides.md`, `portability.md`; rulings r68, r69, r72, r73, r74 written. Not
+in this increment: the module's name and guide, the blind check, landing, seal, update
+(increments 2 and 3) — the probe's `after` mode keeps 20 assertions red for them. A
+fixture error found in the probe on the way: case `[J]`'s relation was never written
+into the row, so its two assertions passed for the wrong reason; fixed, and the claim
+they back (a relation to a topic that stays is carried and checked by nothing) holds.
+
 **2026-12-02 — design approved by the owner (R17).** The analysis the owner asked for is
-complete. The unit stays `PLANNED`: implementation starts when the owner asks for it,
-with increment 1 (Action Plan step 2).
+complete. Implementation started the same day, on the owner's word (R18).

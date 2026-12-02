@@ -1,6 +1,20 @@
 # Changelog
 
 
+## [Unreleased]
+
+### Added
+
+- **You can hand a colleague a software feature.** `export --features <analysis>` carries a feature's analysis with the analyses and decision records it names. On the receiving side they wait set aside as reference from your project, never as work of theirs. The export names every document that leaves and every cited one that stays.
+- **A module says which guides it needs.** Guides tied to what a module carries are marked needed, with the reason, and the receiver is asked about those first.
+- **Exporting part of a project carries only what pertains to it.** Record once what a guide applies to (`record <guide> applies=…`): exporting some topics or a feature then leaves home the guides recorded for something else, and names them. A guide with no recorded scope travels as before. `export --plan` prints a selection without writing it, and the export names the topics below a chosen one and the related topics it leaves.
+
+### Changed
+
+- `export` refuses an output folder that already holds a file: what an earlier export left there used to travel with the new one. Use a new or empty folder.
+- `export` refuses a project that holds a guide whose header never closes, and names the guide: close the header (`---`) or mark the guide personal.
+
+
 ## [0.35.0] - 2026-11-23
 
 ### What's new

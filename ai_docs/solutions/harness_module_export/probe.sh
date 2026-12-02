@@ -185,7 +185,8 @@ printf -- "---\ndescription: More.\nprovenance: GIVEN\ndate: 2026-11-01\n---\n" 
 JH="## Claims\n\n| id | claim | valid | qty | about | source | prov | state |\n|---|---|---|---|---|---|---|---|\n"
 printf -- "---\ndescription: Taxes.\nstatus: CURRENT\nparents: []\n---\n# Taxes\n\n${JH}|  | Tax is added after rounding |  |  |  | corpus/given/more.txt#L1-1 | GIVEN | OK |\n" > "$JD/topics/taxes.md"
 printf -- "---\ndescription: Discounts in billing.\nstatus: CURRENT\nparents: [billing]\n---\n# Discounts\n\n${JH}|  | Discounts apply first |  |  |  | corpus/given/more.txt#L2-2 | GIVEN | OK |\n" > "$JD/topics/discounts.md"
-sed -i 's/|  | Invoices are rounded per line |  |  |  |/|  | Invoices are rounded per line |  |  | depends-on -> taxes |/' "$JD/topics/billing.md"
+sed -i 's/| Invoices are rounded per line |  |  |  |/| Invoices are rounded per line |  |  | depends-on -> taxes |/' "$JD/topics/billing.md"
+has   "[J] the fixture row holds the relation"        "$(cat "$JD/topics/billing.md")" "depends-on -> taxes"
 for tp in billing taxes discounts; do run "$S/srcJ" claim-id --fill ai_docs/topics/$tp.md >/dev/null; done
 has   "[J] the exporting project's graph is clean"      "$(run "$S/srcJ" graph)" "topic graph and claim ledger consistent"
 OUT=$(run "$S/srcJ" export --out "$S/bJ" --topics billing)

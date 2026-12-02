@@ -418,3 +418,12 @@ recorded and no code is started until asked. Asked "Approvi il progetto F-109 co
 come base per scrivere il codice?", the owner answered:
 
 > Sì, approvo
+
+### R18 — 2026-12-02 — implementation started, increment 1 first
+
+Context (agent): after recording the design approval (R17) the agent said the plan has
+three increments releasable on their own, the first — what a module carries — answering
+alone the two reports of R1, and asked "Inizio l'implementazione dal primo incremento?".
+The owner answered:
+
+> Sì, inizia

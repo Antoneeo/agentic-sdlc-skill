@@ -15,7 +15,12 @@ the user moves the folder however they already move folders.
 ```
 sdlc_check.py export --out ../kb-bundle                    # the whole KB
 sdlc_check.py export --out ../kb-bundle --topics pricing,licensing
+sdlc_check.py export --out ../kb-bundle --features billing   # a software feature
+sdlc_check.py export --plan --topics pricing              # print it, write nothing
 ```
+
+The output folder must be new or empty: a file left by an earlier export would travel
+with this one, so `export` refuses a folder that holds any.
 
 Write it **outside the docs root**. A bundle sitting inside `ai_docs/` is a second copy
 of topics and corpus files in the tree the validator walks, and that confusion is free
@@ -50,6 +55,12 @@ sdlc_check.py check                             # always, right after
    a file. Ask whether the receivers run this version or later; if not, export with
    `--no-guides`. After importing, guides wait set aside (§3): orientation lists them,
    and you ask about each, as `memory.md` §Agent home says.
+   Exporting part of a project (`--topics`, `--features`) carries only the guides that
+   pertain to it (§2): run `--plan`, show the person what surrounds the selection, record
+   each guide's scope on their answer (`record <guide> applies=…`), `--require` the
+   guides the receiver's agent would mishandle the module without (`memory.md` §Agent
+   home has the steps). After importing a feature module, its documents wait in
+   `reference/.imported/features/`: reference, never this project's units.
    On the sending side, if `export` noted a cited file that is not a corpus file:
    *"`<file>` is cited directly; the other project will refuse the bundle until it is
    brought into the corpus. Shall I do that?"*
@@ -69,10 +80,15 @@ A directory mirroring the docs-root layout:
   corpus/notes/<name>.md
   reference/GUIDE_<name>.md      version 2 only: a carried guide
   reference/.sources/<name>      version 2 only: its snapshot
+  solutions/ANALYSIS_<name>.md   version 3 only: a feature document, with
+  architecture/<name>.md           solutions/SPIKE_<name>.md and
+                                   vision/features/VISION_<name>.md
 ```
 
 A version-1 importer refuses a version-2 bundle, so a guide can never reach an older
-receiver in force; `--no-guides` writes version 1 for receivers not yet updated.
+receiver in force; `--no-guides` writes version 1 for receivers not yet updated. A
+bundle that carries a feature document is version 3: a receiver that cannot set one
+aside refuses it and is told to update.
 
 The layout is mirrored **on purpose**. Claim `source` cells are docs-root-relative, so
 nothing is rewritten on import — and because `kb_claim_id` hashes
@@ -111,6 +127,25 @@ broken set is worse than exporting nothing.
   says the code it describes stays here; a personal one is named as not carried. A
   module may carry guides alone, with no topic.
 
+- **A feature and the documents around it** (`--features <analysis>`, by file stem or
+  unit id): the analysis, the feature documents it names by file name or unit id —
+  analyses, ADRs, spikes, feature Visions — and the ADRs and feature Visions that name
+  it. The documents one step further are named as staying and travel only when asked
+  for (`--with`). Request records, handoffs, reviews, the project Vision and code never
+  travel. A carried guide that names a feature document left behind is told, with the
+  option that carries it.
+- **On a partial export, only the guides that pertain.** A guide travels when it is
+  linked to what is carried (it names a carried topic, claim, artifact or feature
+  document, or one of those names it), when its recorded scope (`applies:`) names
+  something carried or is `any-module`, when you `--require` it, or when it records no
+  scope. It stays when its scope is `here` or names only things not carried. The ones
+  that travel for a reason are marked needed; every one that stays is named. A guide
+  the module needs that is marked personal is named and not carried: ask the person
+  whether it is personal after all. A scope never leaves the project: the copy in the
+  bundle carries none.
+- **What a partial export leaves is named**: every topic below a chosen one, every
+  relation of a carried claim to a topic that stays.
+
 A withdrawn artifact (`distillation.md` §1) never travels: it has no bytes, and its
 tombstone sidecar stays home.
 
@@ -141,6 +176,15 @@ and it refuses to let the bundle settle them either: a ruling arrives foreign (�
   on the project once committed); `imported discard` drops it and remembers the discard,
   `imported undiscard` forgets it. A credential in a set-aside snapshot is still reported
   by `check`.
+
+- **Feature documents arrive set aside too.** In a version-3 bundle each lands in
+  `reference/.imported/features/<source project>/` with `imported_from:`, where no
+  history, catalog, gate or check of this project reads it, and is never promoted. Only
+  a document the manifest lists is taken, and a bundle whose claim cites a feature
+  document, or any file of the set-aside place, as its source is refused. A copy of
+  that name already there is kept when equal and skipped when it differs. The guides
+  the module marks as needed are named first, each with its reason — from a code the
+  manifest carries, printed in this importer's own words, never the sender's text.
 
 It refuses on: a missing or unmarked `MANIFEST.md`, or one from a newer version of the
 skill (update, then import again); a path that escapes the docs root; a file that is not

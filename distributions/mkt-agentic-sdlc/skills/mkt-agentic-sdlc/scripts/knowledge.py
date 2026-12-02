@@ -1557,6 +1557,21 @@ def kb_credential_errors(root, docs):
                     "%s/.sources/%s" % (KB_SET_ASIDE, p.name), found,
                     "a set-aside snapshot from another project: discard its guide "
                     "(`imported discard`) or ask the sender for a redacted module"))
+    # F-109 FS4 (T6): a set-aside feature document is another project's text too
+    feats = docs / KB_FEATURES_ASIDE
+    if feats.is_dir() and _memory_safe(docs, feats):
+        for folder in sorted(feats.iterdir()):
+            if not folder.is_dir() or folder.is_symlink():
+                continue
+            for p in sorted(folder.iterdir()):
+                if not p.is_file() or p.is_symlink():
+                    continue
+                found = kb_credential_findings(p)
+                if found:
+                    errors.append(_kb_cred_message(
+                        "%s/%s/%s" % (KB_FEATURES_ASIDE, folder.name, p.name), found,
+                        "a set-aside feature document from another project: delete it or "
+                        "ask the sender for a redacted module"))
     return errors
 
 
@@ -1943,13 +1958,19 @@ def kb_export_closure(docs, slugs):
     return selected, artifacts, added, errors
 
 
-def kb_bundle_write(docs, out, selected, artifacts, project, guides=None):
+def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
+                    features=None, needed=None):
     """Write the bundle. Mirrors the docs-root layout; no path is rewritten.
     Returns whether a not-yet-honored mark was dropped (F-080) -- a yes/no,
     never a count: a count of dropped marks is a count of claims by the mark.
     `guides` (F-101, kb_guide_selection's carried list): each guide, with the
     snapshot or corpus artifact it rests on; any guide makes the bundle
-    version 2, so an importer that cannot set guides aside refuses it."""
+    version 2, so an importer that cannot set guides aside refuses it.
+    `features` (F-109, the docs-relative feature documents) make it version 3;
+    `needed` ({guide name: [link codes]}) is written as the module's needed
+    guides. A guide's copy never carries `applies:` -- a scope is this
+    project's own judgement (FS21)."""
+    features, needed = list(features or ()), dict(needed or {})
     out.mkdir(parents=True, exist_ok=True)
     (out / "topics").mkdir(exist_ok=True)
     dropped = False
@@ -1960,22 +1981,35 @@ def kb_bundle_write(docs, out, selected, artifacts, project, guides=None):
         (out / "topics" / p.name).write_text(text, encoding="utf-8")
     carried = ["reference/" + g["name"] for g in guides or ()]
     carried += [rel for g in guides or () for rel in g["files"] if rel not in artifacts]
-    for rel in list(artifacts) + carried:
+    guide_rels = set("reference/" + g["name"] for g in guides or ())
+    digests = {}
+    for rel in list(artifacts) + carried + features:
         dst = out / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_bytes((docs / rel).read_bytes())
-    lines = ["---", "kb_bundle: %d" % (KB_BUNDLE_GUIDES if guides else 1),
+        data = (docs / rel).read_bytes()
+        if rel in guide_rels:
+            data = sdlc_core.frontmatter_with_keys(data, {"applies": None})
+        dst.write_bytes(data)
+        digests[rel] = hashlib.sha256(data).hexdigest()
+    version = KB_BUNDLE_FEATURES if features else (KB_BUNDLE_GUIDES if guides else 1)
+    lines = ["---", "kb_bundle: %d" % version,
              "source_project: %s" % project,
              "topics: [%s]" % ", ".join(sorted(selected)),
              "artifacts: %d" % len(artifacts)]
     if guides:
         lines.append("guides: [%s]" % ", ".join(g["name"] for g in guides))
+    if needed:
+        lines.append("guides_required: [%s]" % ", ".join(sorted(needed)))
+    if features:
+        lines.append("features: [%s]" % ", ".join(features))
     lines += ["---",
              "# KB bundle", "",
              "Import with `sdlc_check.py import <this directory>`. Additive: it "
              "never overwrites a node and never deletes anything.", ""]
-    for rel in list(artifacts) + carried:
-        lines.append("- `%s` sha256:%s" % (rel, kb_sha256_bytes(docs / rel)))
+    for rel in list(artifacts) + carried + features:
+        lines.append("- `%s` sha256:%s" % (rel, digests[rel]))
+    for name in sorted(needed):
+        lines.append("- needed `%s`: %s" % (name, ", ".join(needed[name])))
     (out / BUNDLE_MANIFEST).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return dropped
 
@@ -2347,6 +2381,22 @@ def kb_knowledge_path(rel, version=1):
     return version >= KB_BUNDLE_GUIDES and bool(kb_bundle_guide(rel) or kb_bundle_snapshot(rel))
 
 
+_KB_FEATURE_KINDS = (("solutions/", "ANALYSIS_", "analysis"), ("solutions/", "SPIKE_", "spike"),
+                     ("vision/features/", "VISION_", "vision"), ("architecture/", "", "adr"))
+_KB_FEATURE_NAME_RE = re.compile(r"[A-Za-z0-9_-]+\.md")
+
+
+def kb_feature_path(rel):
+    """The kind (analysis | spike | vision | adr) when `rel` is exactly a
+    feature document's path -- flat in its folder, a name of letters, digits,
+    `_` and `-` -- else None (F-109 FS2)."""
+    for prefix, lead, kind in _KB_FEATURE_KINDS:
+        name = _kb_flat_name(rel, prefix)
+        if name and name.startswith(lead) and _KB_FEATURE_NAME_RE.fullmatch(name):
+            return kind
+    return None
+
+
 def kb_bundle_guide(rel):
     """The guide file name when `rel` is exactly reference/GUIDE_<name>.md."""
     name = _kb_flat_name(rel, "reference/")
@@ -2370,6 +2420,8 @@ def kb_bundle_refusal(rel, version=1):
     """None for a knowledge path, else the reason the bundle is refused."""
     if kb_knowledge_path(rel, version):
         return None
+    if version >= KB_BUNDLE_FEATURES and kb_feature_path(rel):
+        return None                 # F-109: set aside, never in force (FS4, FS13)
     top = rel.split("/", 1)[0].rstrip(". ").lower()
     if top == "reference" and version >= KB_BUNDLE_GUIDES:
         return _KB_NOT_FLAT_GUIDE
@@ -2389,11 +2441,11 @@ def kb_import_plan(bundle, docs, report=None):
         return [], [], [], ["not a kb bundle: no %s in %s" % (BUNDLE_MANIFEST, bundle)]
     meta = sdlc_core.load_frontmatter(sdlc_core.read_text(man).splitlines()) or {}
     version = str(meta.get("kb_bundle", "")).strip()
-    if re.fullmatch(r"[0-9]+", version) and int(version) > KB_BUNDLE_GUIDES:
+    if re.fullmatch(r"[0-9]+", version) and int(version) > KB_BUNDLE_FEATURES:
         return [], [], [], ["%s declares 'kb_bundle: %s': written by a newer version "
                             "of the skill -- update the skill, then import again"
                             % (BUNDLE_MANIFEST, version)]
-    if version not in ("1", str(KB_BUNDLE_GUIDES)):
+    if version not in ("1", str(KB_BUNDLE_GUIDES), str(KB_BUNDLE_FEATURES)):
         return [], [], [], ["%s carries no 'kb_bundle: 1'" % BUNDLE_MANIFEST]
     ver = int(version)
 
@@ -2405,7 +2457,8 @@ def kb_import_plan(bundle, docs, report=None):
                 known_ids.add(r["id"])
 
     entries, topic_rels, written, clutter = [], [], set(), []
-    guide_files, snapshot_files = {}, {}
+    guide_files, snapshot_files, feature_files = {}, {}, {}
+    listed_features = set(_kb_manifest_list(meta.get("features")))
     for p in sorted(bundle.rglob("*")):
         if not p.is_file() or p.name == BUNDLE_MANIFEST:
             continue
@@ -2421,6 +2474,20 @@ def kb_import_plan(bundle, docs, report=None):
         refusal = kb_bundle_refusal(rel, ver)
         if refusal:
             errors.append("bundle entry %r %s" % (rel, refusal))
+            continue
+        if ver >= KB_BUNDLE_FEATURES and kb_feature_path(rel):
+            # F-109 FS13: only a document the manifest lists is set aside
+            if rel not in listed_features:
+                errors.append("bundle entry %r is a feature document the manifest does "
+                              "not list -- %s" % (rel, _KB_NOT_KNOWLEDGE[len("is not knowledge -- "):]))
+            elif p.name.lower() in set(q.name.lower() for q in feature_files.values()):
+                errors.append("bundle entry %r: two feature documents share the name %s"
+                              % (rel, p.name))
+            elif p.stem.lower() in _KB_RESERVED_NAMES:
+                errors.append("bundle entry %r: %s is a name the operating system reserves"
+                              % (rel, p.name))
+            else:
+                feature_files[rel] = p
             continue
         if kb_bundle_guide(rel):
             guide_files[kb_bundle_guide(rel)] = p
@@ -2440,6 +2507,17 @@ def kb_import_plan(bundle, docs, report=None):
     for rel, p, _dst in entries:
         if rel.startswith("topics/"):
             for r in kb_parse_claims(sdlc_core.read_text(p))[0]:
+                for src in kb_claim_sources(r):
+                    spelled = posixpath.normpath(src.replace("\\", "/"))
+                    if spelled == KB_SET_ASIDE or spelled.startswith(KB_SET_ASIDE + "/"):
+                        errors.append("%s: claim %s cites %s, a file of the set-aside "
+                                      "place -- a claim's source is a corpus file"
+                                      % (rel, r["id"] or "(no id)", src))
+                    if spelled in feature_files:
+                        errors.append("%s: claim %s cites %s, a feature document -- a "
+                                      "claim's source is a corpus file, never a document "
+                                      "set aside (distillation.md §1)"
+                                      % (rel, r["id"] or "(no id)", src))
                 if _kb_is_declared(r):
                     errors.append("%s: claim %s is DECLARED -- a declaration stays in "
                                   "the project that made it; export never ships one, "
@@ -2470,8 +2548,13 @@ def kb_import_plan(bundle, docs, report=None):
 
     if errors:
         return [], skipped, [], errors
-    aside, guide_report = kb_set_aside_plan(
-        docs, guide_files, snapshot_files, str(meta.get("source_project", "")).strip())
+    project = str(meta.get("source_project", "")).strip()
+    needed = _kb_manifest_needed(sdlc_core.read_text(man), meta, guide_files)
+    aside, guide_report = kb_set_aside_plan(docs, guide_files, snapshot_files, project,
+                                            needed=needed)
+    f_aside, f_report = kb_feature_aside_plan(docs, feature_files, project)
+    aside += f_aside
+    guide_report.update(f_report)
     escaping = [rel for rel, _data, dst in aside
                 if sdlc_core.confine_under(docs, rel) is None
                 or not sdlc_core.confined_no_links(docs, dst)]
@@ -2501,6 +2584,7 @@ def kb_import_plan(bundle, docs, report=None):
 # with its origin recorded, and governs nothing until the person says yes to it
 # and the agent runs `imported promote`.
 KB_BUNDLE_GUIDES = 2                       # the bundle version that carries guides
+KB_BUNDLE_FEATURES = 3                     # ...and the one that carries feature documents
 KB_SET_ASIDE = "/".join(sdlc_core.SET_ASIDE_PARTS)
 KB_DISCARDED = "DISCARDED.md"
 _KB_DISCARDED_RE = re.compile(r"^- `(GUIDE_[A-Za-z0-9_-]+\.md)` from (.+?)\s*$")
@@ -2571,7 +2655,7 @@ def _kb_snapshot_of(meta):
     return name if name and head.endswith("reference/.sources") else None
 
 
-def kb_set_aside_plan(docs, guide_files, snapshot_files, project):
+def kb_set_aside_plan(docs, guide_files, snapshot_files, project, needed=None):
     """(writes, report) for the guides of a version-2 bundle (F-101 FS8). Each
     lands in reference/.imported/ with `imported_from:` (and, for a code guide,
     that its code is not here); its snapshot in reference/.imported/.sources/.
@@ -2580,7 +2664,9 @@ def kb_set_aside_plan(docs, guide_files, snapshot_files, project):
     aside = docs / KB_SET_ASIDE
     discarded = set(kb_discarded(docs))
     origin = project or "unknown"
-    writes, report = [], {"guides": [], "guides_skipped": []}
+    needed = dict(needed or {})
+    writes, report = [], {"guides": [], "guides_skipped": [], "guides_needed": [],
+                          "guides_reasons": needed}
     skip_snaps = set()
     for name in sorted(guide_files):
         data = guide_files[name].read_bytes()
@@ -2593,10 +2679,15 @@ def kb_set_aside_plan(docs, guide_files, snapshot_files, project):
         elif (name, origin) in discarded:
             why = "discarded before (imported undiscard %s to take it again)" % name
         if why:
+            if name in needed:
+                why += " (needed by this module)"
             report["guides_skipped"].append((name, why))
             skip_snaps.add(_kb_snapshot_of(meta))
             continue
-        keys = {"imported_from": origin}
+        # F-109 FS21: a scope is the sending project's own judgement, never ours
+        keys = {"imported_from": origin, "applies": None,
+                "imported_needed": (", ".join(needed[name]) or "true") if name in needed
+                else None}
         if kb_unquote(meta.get("source_kind")).lower() == "code":
             keys["imported_note"] = KB_CODE_NOT_HERE
         try:
@@ -2607,6 +2698,8 @@ def kb_set_aside_plan(docs, guide_files, snapshot_files, project):
             continue
         writes.append(("%s/%s" % (KB_SET_ASIDE, name), data, aside / name))
         report["guides"].append(name)
+        if name in needed:
+            report["guides_needed"].append(name)
     for name in sorted(snapshot_files):
         if name in skip_snaps:
             continue
@@ -2619,6 +2712,318 @@ def kb_set_aside_plan(docs, guide_files, snapshot_files, project):
             continue
         writes.append(("%s/.sources/%s" % (KB_SET_ASIDE, name), data, dst))
     return writes, report
+
+
+KB_FEATURES_ASIDE = KB_SET_ASIDE + "/features"
+KB_LINK_WORDS = sdlc_core.LINK_WORDS       # the importer's own words for a code
+_KB_LINK_CODES = tuple(code for code, _w in KB_LINK_WORDS)
+_KB_NEEDED_LINE_RE = re.compile(r"^- needed `(GUIDE_[A-Za-z0-9_-]+\.md)`: ([a-z, -]+)$")
+_KB_RESERVED_NAMES = set(["con", "prn", "aux", "nul"] + ["com%d" % i for i in range(1, 10)]
+                         + ["lpt%d" % i for i in range(1, 10)])
+
+
+def _kb_manifest_list(value):
+    """The items of a manifest's `[a, b]` value."""
+    v = kb_unquote(value).strip()
+    if v.startswith("[") and v.endswith("]"):
+        v = v[1:-1]
+    return [x.strip() for x in v.split(",") if x.strip()]
+
+
+def _kb_manifest_needed(text, meta, guide_files):
+    """{guide: [codes]} a manifest marks as needed (F-109 FS8). The manifest
+    is external input: a mark counts only for a guide the bundle carries, by
+    exact name, and a reason only as a code of this importer's own list --
+    nothing of the manifest's text is ever printed (T5)."""
+    out = dict((n, []) for n in _kb_manifest_list(meta.get("guides_required"))
+               if n in guide_files)
+    for line in text.splitlines():
+        m = _KB_NEEDED_LINE_RE.match(line.rstrip())
+        if m and m.group(1) in out:
+            out[m.group(1)] = [c.strip() for c in m.group(2).split(",")
+                               if c.strip() in _KB_LINK_CODES]
+    return out
+
+
+def kb_safe_folder(name):
+    """A project's name as a folder of the set-aside place: letters, digits,
+    `_` and `-` only; `unknown` when nothing is left or the name is one the
+    operating system reserves (F-109 T3)."""
+    s = re.sub(r"[^A-Za-z0-9_-]", "", name or "")
+    return "unknown" if not s or s.lower() in _KB_RESERVED_NAMES else s
+
+
+def kb_feature_aside_plan(docs, feature_files, project):
+    """(writes, report) for the feature documents of a version-3 bundle (F-109
+    FS4): each lands in reference/.imported/features/<project>/ with
+    `imported_from:`, where no reader of this project's documents looks, and is
+    never promoted. A file of that name from that project is kept when equal
+    and skipped and named when it differs."""
+    folder = kb_safe_folder(project)
+    origin = project or "unknown"
+    writes, report = [], {"features": [], "features_skipped": [], "features_folder": folder}
+    for rel in sorted(feature_files):
+        name = feature_files[rel].name
+        data = feature_files[rel].read_bytes()
+        try:
+            data = sdlc_core.frontmatter_with_keys(data, {"imported_from": origin})
+        except ValueError as exc:
+            report["features_skipped"].append((name, "unreadable frontmatter: %s" % exc))
+            continue
+        dst = docs / KB_FEATURES_ASIDE / folder / name
+        if dst.exists():
+            if not dst.is_file() or kb_sha256_bytes(dst) != hashlib.sha256(data).hexdigest():
+                report["features_skipped"].append(
+                    (name, "a set-aside copy of that name differs -- delete it and import "
+                           "again to take this one"))
+            continue
+        writes.append(("%s/%s/%s" % (KB_FEATURES_ASIDE, folder, name), data, dst))
+        report["features"].append(name)
+    return writes, report
+
+
+def kb_feature_docs(docs):
+    """{rel: {"text", "kind", "stem", "uid"}} for every feature document of the
+    project, and [(rel, why)] for the ones whose name cannot travel."""
+    found, bad = {}, []
+    for prefix, lead, kind in _KB_FEATURE_KINDS:
+        folder = docs / prefix.rstrip("/")
+        if not folder.is_dir() or not _memory_safe(docs, folder):
+            continue
+        for p in sorted(folder.glob(lead + "*.md")):
+            rel = prefix + p.name
+            if rel in found or not p.is_file() or not _memory_safe(docs, p) \
+                    or p.name.lower() == "index.md":
+                continue
+            if kb_feature_path(rel) != kind:
+                if kind != "adr" or not any(p.name.startswith(l) for _p, l, _k in
+                                            _KB_FEATURE_KINDS if l):
+                    bad.append((rel, "its name holds a character other than letters, "
+                                     "digits, `_` and `-`"))
+                continue
+            text = sdlc_core.read_text(p)
+            uid = ""
+            if kind == "analysis":
+                meta = sdlc_core.load_frontmatter(text.splitlines()) or {}
+                uid = kb_unquote(meta.get("id")).strip()
+            found[rel] = {"text": text, "kind": kind, "stem": p.name[:-3], "uid": uid}
+    return found, bad
+
+
+def _kb_names(text, *tokens):
+    """True when `text` holds one of the tokens as a whole word."""
+    return any(t and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(t), text) for t in tokens)
+
+
+def kb_feature_closure(docs, names, with_names=()):
+    """(carried, staying, errors) for the named features (F-109 FS1, FS2).
+    carried: {rel: reason}, the selected analyses, the feature documents they
+    name by file name or unit id, the ADRs and feature Visions that name them,
+    and whatever `with_names` asks for. staying: [(rel, reason)], what
+    surrounds the selection a step further, which the agent shows the person
+    and which travels only when named."""
+    found, bad = kb_feature_docs(docs)
+    errors, carried, around = [], {}, {}
+
+    def links(a, b):
+        return _kb_names(found[a]["text"], found[b]["stem"], found[b]["uid"])
+
+    selected = []
+    for raw in names:
+        n = raw[:-3] if raw.endswith(".md") else raw
+        hits = [rel for rel, d in found.items() if d["kind"] == "analysis"
+                and n in (d["stem"], d["stem"][len("ANALYSIS_"):], d["uid"])]
+        if len(hits) != 1:
+            errors.append("%s feature %r%s" % (
+                "no such" if not hits else "more than one", raw,
+                "" if not hits else ": " + ", ".join(sorted(hits))))
+            continue
+        selected.append(hits[0])
+        carried[hits[0]] = "selected"
+    if errors:
+        return {}, [], errors
+    for s in selected:
+        for b in sorted(found):
+            if b in carried:
+                continue
+            kind = found[b]["kind"]
+            if links(s, b):
+                carried.setdefault(b, "named by %s" % s)
+            elif links(b, s) and kind in ("adr", "vision"):
+                carried.setdefault(b, "names %s" % s)
+            elif links(b, s) and kind == "spike":
+                around.setdefault(b, "names %s" % s)
+    for one in [r for r in sorted(carried) if r not in selected]:
+        for b in sorted(found):
+            if b in carried or b in around:
+                continue
+            if links(one, b):
+                around[b] = "named by %s" % one
+            elif links(b, one) and found[b]["kind"] == "adr":
+                around[b] = "names %s" % one
+    for raw in with_names:
+        n = raw[:-3] if raw.endswith(".md") else raw
+        hits = [rel for rel, d in found.items() if n in (d["stem"], rel[:-3])]
+        if len(hits) != 1:
+            errors.append("--with %r names %s" % (
+                raw, "no feature document" if not hits else "more than one: "
+                + ", ".join(sorted(hits))))
+            continue
+        carried.setdefault(hits[0], "named with --with")
+        around.pop(hits[0], None)
+    if errors:
+        return {}, [], errors
+    staying = sorted(around.items()) + [(rel, why + " -- rename it to carry it")
+                                        for rel, why in bad
+                                        if _kb_names(" ".join(found[s]["text"] for s in selected),
+                                                     Path(rel).stem)]
+    return carried, staying, []
+
+
+def kb_guide_scope(meta):
+    """A guide's recorded scope (F-109 FS21): ("here",), ("any-module",),
+    ("names", [..]) or None when none is recorded."""
+    v = kb_unquote(meta.get("applies")).strip()
+    if not v:
+        return None
+    if v in ("here", "any-module"):
+        return (v,)
+    return ("names", _kb_manifest_list(v))
+
+
+def kb_document_links(docs, guides, slugs, selected, artifacts, features):
+    """{guide name: [codes]} -- the mechanical links that tie a guide to what
+    a module carries, in either direction (F-109 FS6). Pure; no judgement."""
+    found, _bad = kb_feature_docs(docs)
+    carried_ids = set(r["id"] for _s, (_p, _t, rows) in selected.items() for r in rows if r["id"])
+    carried_text = [t for _s, (_p, t, _r) in selected.items()]
+    carried_text += [found[rel]["text"] for rel in features if rel in found]
+    tokens = []
+    for rel in features:
+        if rel in found:
+            tokens += [found[rel]["stem"], found[rel]["uid"]]
+    arts = [a for a in artifacts if not a.endswith(".meta.md")]
+    out, texts = {}, {}
+    for g in guides:
+        p = docs / "reference" / g["name"]
+        text = sdlc_core.read_text(p)
+        meta = sdlc_core.load_frontmatter(text.splitlines()) or {}
+        texts[g["name"]] = text
+        codes = []
+        if set(_kb_manifest_list(meta.get("topics"))) & set(slugs):
+            codes.append("topic")
+        body = text.split("\n---", 1)[-1] if text.startswith("---") else text
+        if any(len(s) >= 3 and _kb_names(body, s) for s in slugs):
+            codes.append("slug")
+        if set(re.findall(r"\b[0-9a-f]{12}\b", body)) & carried_ids:
+            codes.append("claim")
+        if any(a in body for a in arts):
+            codes.append("artifact")
+        if _kb_names(body, *tokens):
+            codes.append("feature")
+        if any(f in arts for f in g.get("files", ())):
+            codes.append("source")
+        if any(g["name"] in t or _kb_names(t, g["name"][:-3]) for t in carried_text):
+            codes.append("named-by")
+        out[g["name"]] = codes
+    changed = True
+    while changed:
+        changed = False
+        for name in out:
+            if "guide" in out[name] or out[name]:
+                continue
+            if any(out[other] and name in texts[other] for other in out if other != name):
+                out[name].append("guide")
+                changed = True
+    return out
+
+
+def kb_module_guides(docs, carried, skipped, slugs, selected, artifacts, features,
+                     require=(), partial=False):
+    """Which guides a module carries, which it needs and which stay (F-109
+    FS6-FS9, FS22). Returns (travel, needed, stay, personal_needed, errors):
+    travel is the carried list of kb_guide_selection it keeps; needed maps a
+    travelling guide to its codes; stay is [(name, reason)]; personal_needed is
+    [(name, codes)] for a guide the module needs that is marked personal."""
+    found, _bad = kb_feature_docs(docs)
+    names = set(slugs)
+    for rel in features:
+        if rel in found:
+            d = found[rel]
+            names |= set([d["stem"], d["uid"]]) - set([""])
+            if d["stem"].startswith("ANALYSIS_"):
+                names.add(d["stem"][len("ANALYSIS_"):])
+    personal = [dict(name=n, kind="document", source=None, files=[]) for n, _why in skipped]
+    links = kb_document_links(docs, list(carried) + personal, slugs, selected, artifacts,
+                              features)
+    known = set(g["name"] for g in carried) | set(n for n, _w in skipped)
+    errors = ["--require %r is not a guide of this project" % r for r in require
+              if r not in known]
+    errors += ["--require %r is marked personal: it cannot leave -- record "
+               "personal=false on the person's answer first" % r
+               for r in require if r in set(n for n, _w in skipped)]
+    if errors:
+        return [], {}, [], [], errors
+    travel, needed, stay = [], {}, []
+    for g in carried:
+        meta = sdlc_core.load_frontmatter(
+            sdlc_core.read_text(docs / "reference" / g["name"]).splitlines()) or {}
+        scope = kb_guide_scope(meta)
+        codes = list(links.get(g["name"], ()))
+        if scope == ("any-module",):
+            codes.append("any-module")
+        elif scope and scope[0] == "names" and set(scope[1]) & names:
+            codes.append("scope")
+        if g["name"] in require:
+            codes.append("agent")
+        if codes:
+            travel.append(g)
+            needed[g["name"]] = codes
+        elif not partial or scope is None:
+            travel.append(g)
+        elif scope == ("here",):
+            stay.append((g["name"], "it applies to this project only (applies: here)"))
+        else:
+            stay.append((g["name"], "it applies to %s, none of which is carried"
+                         % ", ".join(scope[1])))
+    personal_needed = [(n, links[n]) for n, _w in skipped if links.get(n)]
+    return travel, needed, stay, personal_needed, []
+
+
+def kb_export_left_behind(docs, slugs, selected):
+    """[line] naming what a partial export leaves (F-109 FS24): every topic
+    below a chosen one, at any depth, and every relation whose topic stays."""
+    tdir = docs / "topics"
+    parents = {}
+    if tdir.is_dir():
+        for p in sorted(tdir.glob("*.md")):
+            if p.name == "INDEX.md":
+                continue
+            meta = sdlc_core.load_frontmatter(sdlc_core.read_text(p).splitlines()) or {}
+            parents[(kb_unquote(meta.get("topic")) or p.stem).strip()] = _as_list(
+                meta.get("parents"))
+    lines = []
+    for chosen in slugs:
+        below, frontier = [], [chosen]
+        while frontier:
+            nxt = [s for s in sorted(parents) if s not in below and s != chosen
+                   and set(parents[s]) & set(frontier)]
+            below += nxt
+            frontier = nxt
+        for s in below:
+            if s not in selected:
+                lines.append("topic %s: below %s, stays here" % (s, chosen))
+    for slug in sorted(selected):
+        for r in selected[slug][2]:
+            for part in (r.get("about") or "").split(";"):
+                pred, sep, target = part.partition("->")
+                pred, target = pred.strip(), target.strip()
+                # the reserved mark points at an analysis, never at a topic: the
+                # topic test alone leaves it out, and nothing here reads the mark
+                if sep and target in parents and target not in selected:
+                    lines.append("claim %s: %s -> %s, a topic that stays here"
+                                 % (r["id"] or "(no id)", pred, target))
+    return lines
 
 
 def kb_cmd_imported(root, docs, action, name):
@@ -3474,11 +3879,43 @@ def kb_cmd_anchor(args):
 
 def kb_cmd_export(args):
     root, docs = _kb_root(args)
-    slugs = ([s.strip() for s in args.topics.split(",") if s.strip()]
-             if args.topics else sorted(kb_collect_topics(docs)))
-    # F-101: a module may carry guides alone (R6, R11); with no topics and no
-    # guide to carry, export still refuses as before.
-    if not slugs and (getattr(args, "no_guides", False) or not kb_guide_selection(docs)[0]):
+    no_guides = getattr(args, "no_guides", False)
+    plan = getattr(args, "plan", False)
+    split = lambda v: [s.strip() for s in (v or "").split(",") if s.strip()]
+    feature_names, with_names = split(getattr(args, "features", None)), split(
+        getattr(args, "with_docs", None))
+    require = split(getattr(args, "require", None))
+    # F-109: an export that names topics or features is partial -- it carries
+    # what pertains to them and names what it leaves (FS22, FS24).
+    partial = bool(args.topics or feature_names)
+    if not plan and not args.out:
+        print("[ERROR] export needs --out <dir> (or --plan to print the selection "
+              "without writing it)")
+        return 2
+    if with_names and not feature_names:
+        print("[ERROR] --with adds documents around a feature: name the feature with "
+              "--features -- nothing was written")
+        return 2
+    if no_guides and require:
+        print("[ERROR] --require names a guide the module needs and --no-guides carries "
+              "none -- nothing was written")
+        return 2
+    if no_guides and (feature_names or with_names):
+        print("[ERROR] --no-guides writes the oldest bundle version, for receivers not "
+              "yet updated; feature documents need the newest -- nothing was written")
+        return 2
+    slugs = (split(args.topics) if args.topics else
+             [] if feature_names else sorted(kb_collect_topics(docs)))
+    features, staying = {}, []
+    if feature_names or with_names:
+        features, staying, ferrors = kb_feature_closure(docs, feature_names, with_names)
+        for e in ferrors:
+            print("[ERROR] %s" % e)
+        if ferrors:
+            return 2
+    # F-101: a module may carry guides alone (R6, R11); with no topics, no
+    # feature and no guide to carry, export still refuses as before.
+    if not slugs and not features and (no_guides or not kb_guide_selection(docs)[0]):
         print("[ERROR] no topics to export")
         return 2
     selected, artifacts, added, errors = kb_export_closure(docs, slugs)
@@ -3486,30 +3923,95 @@ def kb_cmd_export(args):
         print("[ERROR] %s" % e)
     if errors:
         return 1
-    out = Path(args.out)
     carried, not_carried = kb_guide_selection(docs)
-    if getattr(args, "no_guides", False):
+    needed, stay, personal_needed = {}, [], []
+    if no_guides:
         not_carried = [(g["name"], "--no-guides: today's bundle version, for receivers "
                                    "not yet updated") for g in carried] + not_carried
         carried = []
-    dropped = kb_bundle_write(docs, out, selected, artifacts, root.name, guides=carried)
-    print("[ok] bundle written: %s" % out)
-    print("     topics: %d, artifacts: %d" % (len(selected), len(artifacts)))
-    # F-101 FS7: the exporter sees every guide that leaves, and every one that stays.
+    else:
+        carried, needed, stay, personal_needed, gerrors = kb_module_guides(
+            docs, carried, not_carried, list(selected), selected, artifacts,
+            sorted(features), require=require, partial=partial)
+        for e in gerrors:
+            print("[ERROR] %s" % e)
+        if gerrors:
+            return 2
     for g in carried:
+        # a scope never leaves the project (FS21): a guide whose header cannot be
+        # rewritten cannot be shown to carry none
+        try:
+            sdlc_core.frontmatter_with_keys(
+                (docs / "reference" / g["name"]).read_bytes(), {"applies": None})
+        except ValueError as exc:
+            print("[ERROR] guide %s: unreadable frontmatter (%s) -- nothing was written"
+                  % (g["name"], exc))
+            return 2
+    out = Path(args.out) if args.out else None
+    if not plan and out.exists() and (not out.is_dir()
+                                      or any(p.is_file() for p in out.rglob("*"))):
+        # F-109 FS20: what an earlier export left there would travel with this one
+        print("[ERROR] %s is not empty: a bundle is written into a new or empty folder -- "
+              "a file left by an earlier export would travel with this one. Nothing was "
+              "written." % out)
+        return 2
+    dropped = False
+    if plan:
+        print("[plan] nothing written -- this is what the export would carry and leave")
+    else:
+        dropped = kb_bundle_write(docs, out, selected, artifacts, root.name, guides=carried,
+                                  features=sorted(features), needed=needed)
+        print("[ok] bundle written: %s" % out)
+    print("     topics: %d, artifacts: %d" % (len(selected), len(artifacts)))
+    # F-109 FS3: every feature document that leaves, and every cited one that stays.
+    for rel in sorted(features):
+        print("     feature document %s: carried -- %s" % (rel, features[rel]))
+    for rel, why in staying:
+        hint = "" if kb_feature_path(rel) is None else " (--with %s carries it)" % Path(rel).stem
+        print("     feature document %s: %s, stays here%s" % (rel, why, hint))
+    # F-101 FS7: the exporter sees every guide that leaves, and every one that stays.
+    words = dict(KB_LINK_WORDS)
+    personal_codes = dict(personal_needed)
+    for g in [g for g in carried if g["name"] in needed] + [
+            g for g in carried if g["name"] not in needed]:
         how = {"snapshot": "with its snapshot",
                "corpus": "with the corpus artifact it was distilled from"}.get(
             g["source"], "-- travels alone: its source is neither a snapshot nor a "
                          "corpus artifact")
         code = " -- the code it describes stays here" if g["kind"] == "code" else ""
-        print("     guide %s: carried %s%s" % (g["name"], how, code))
+        mark = (" -- needed: " + "; ".join(words[c] for c in needed[g["name"]])
+                if g["name"] in needed else " -- not needed by this module")
+        print("     guide %s: carried %s%s%s" % (g["name"], how, code, mark))
+    for name, why in stay:
+        print("     guide %s: stays here -- %s" % (name, why))
     for name, why in not_carried:
-        print("     guide %s: not carried -- %s" % (name, why))
-    if carried or not_carried:
+        if name in personal_codes:
+            print("     guide %s: needed (%s) but marked personal -- not carried"
+                  % (name, "; ".join(words[c] for c in personal_codes[name])))
+        else:
+            print("     guide %s: not carried -- %s" % (name, why))
+    if carried or not_carried or stay:
+        version = (KB_BUNDLE_FEATURES if features else KB_BUNDLE_GUIDES if carried else 1)
         print("     guides: %d (bundle version %d)%s"
-              % (len(carried), KB_BUNDLE_GUIDES if carried else 1,
+              % (len(carried), version,
                  "; the receiver's agent sets them aside and asks before any is in force"
                  if carried else ""))
+    # F-109 FS3: a carried guide that names a feature document left behind
+    found, _bad = kb_feature_docs(docs)
+    for g in carried:
+        text = sdlc_core.read_text(docs / "reference" / g["name"])
+        for rel in sorted(found):
+            d = found[rel]
+            if rel in features or not (_kb_names(text, d["stem"]) or rel in text):
+                continue
+            option = ("--features %s" % d["stem"] if d["kind"] == "analysis"
+                      else "--with %s, beside the feature it belongs to," % d["stem"])
+            print("[note] guide %s names %s, which stays here (%s carries it)"
+                  % (g["name"], rel, option))
+    # F-109 FS24: what a partial export leaves behind, named.
+    if partial and args.topics:
+        for line in kb_export_left_behind(docs, split(args.topics), selected):
+            print("     " + line)
     if dropped:
         print("     not-yet-honored markers dropped: they describe this "
               "project's code")
@@ -3565,9 +4067,32 @@ def kb_cmd_import(args):
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
         print("[ok] imported %d file(s) into %s" % (len(writes), docs))
+    if report.get("features"):
+        # F-109 FS4: another project's documents, for reference, never a unit here
+        print("     feature documents: %d set aside in %s/%s/, from another project: "
+              "reference only, never a unit of this project (%s)"
+              % (len(report["features"]), KB_FEATURES_ASIDE, report.get("features_folder"),
+                 ", ".join(report["features"])))
+    for name, why in report.get("features_skipped", []):
+        print("[note] feature document %s skipped: %s -- nothing overwritten" % (name, why))
     if report.get("guides"):
-        print("     guides: %d set aside in %s/, not in force: ask the person about "
-              "each (%s)" % (len(report["guides"]), KB_SET_ASIDE, ", ".join(report["guides"])))
+        marked = [n for n in report["guides"] if n in report.get("guides_needed", ())]
+        ordered = marked + [n for n in report["guides"] if n not in marked]
+        if marked:
+            print("     guides: %d set aside in %s/, not in force, %d needed by this module "
+                  "(%s): ask the person about each (%s)"
+                  % (len(ordered), KB_SET_ASIDE, len(marked), ", ".join(marked),
+                     ", ".join(ordered)))
+            # F-109 FS8: the reasons, in this importer's own words for each code
+            words = dict(KB_LINK_WORDS)
+            for name in marked:
+                codes = report.get("guides_reasons", {}).get(name) or []
+                if codes:
+                    print("     guide %s: needed -- %s"
+                          % (name, "; ".join(words[code] for code in codes)))
+        else:
+            print("     guides: %d set aside in %s/, not in force: ask the person about "
+                  "each (%s)" % (len(ordered), KB_SET_ASIDE, ", ".join(ordered)))
     for name, why in report.get("guides_skipped", []):
         print("[note] guide %s skipped: %s -- nothing overwritten" % (name, why))
     if report.get("converted"):
@@ -3816,7 +4341,11 @@ shared project memory -- also available:
   anchor <path> <phrase>      resolve a phrase to a verified locator span
   export --out <dir>          bundle a subgraph WITH the bytes its claims cite,
                               and every guide not marked personal (--no-guides:
-                              knowledge only, for receivers not yet updated)
+                              knowledge only, for receivers not yet updated);
+                              --topics a,b / --features x (an analysis and the
+                              documents around it) make it partial: only the
+                              guides that pertain travel; --plan prints the
+                              selection and writes nothing
   import <dir>                merge a bundle in additively (never overwrites);
                               its guides land set aside, not in force
   imported promote|discard|undiscard <GUIDE_x.md>
@@ -3887,8 +4416,12 @@ def main(argv=None):
     p.add_argument("--ignore-case", action="store_true")
     p.add_argument("--all", action="store_true")
     p = sub.add_parser("export")
-    p.add_argument("--out", required=True)
+    p.add_argument("--out")
     p.add_argument("--topics")
+    p.add_argument("--features")
+    p.add_argument("--with", dest="with_docs")
+    p.add_argument("--require")
+    p.add_argument("--plan", action="store_true")
     p.add_argument("--no-guides", dest="no_guides", action="store_true")
     p.add_argument("--root")
     p.add_argument("--docs-dir")

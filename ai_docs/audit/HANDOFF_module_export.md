@@ -2,9 +2,9 @@
 workstream: F-109 What a module carries (feature documents, needed guides)
 level: L3
 branch: claude/f109-module-export
-status: PLANNED
+status: PROGRESS
 since: 2026-11-30
-next: owner asks for the implementation to start; increment 1 first (ANALYSIS_module_export.md, Action Plan step 2)
+next: increment 2 (the module's name and guide, the blind check): RED tests, then FS14-FS19 and FS26
 details: ANALYSIS_module_export.md
 updated: 2026-12-02
 ---
@@ -12,9 +12,10 @@ updated: 2026-12-02
 
 ## Resume state
 
-Analysis only, by the owner's request (REQUEST_module_export.md R1); committed on the
-branch up to R5, not pushed. On 2026-12-02 the owner redirected the design (R6-R11): what
-surrounds a selection is shown already selected; the module guide is read and told, never carried out (R16); an imported topic is merged into the receiver's graph; the seal is on rows;
-a newer version updates. The analysis was rewritten whole and passed its full design
-review; the owner settled every open question (R12-R14). The owner approved the design (R17); no code is started until the owner asks. Probes:
-`sh ai_docs/solutions/harness_module_export/probe.sh <sdlc_check.py> <empty dir> [today|after]`.
+Increment 1 (what a module carries: FS1-FS13, FS20-FS25) is implemented in the four skill
+directories, reviewed and committed on the branch, not pushed. Increments 2 and 3 are not
+started: the probe's `after` mode keeps 20 assertions red for them
+(`sh ai_docs/solutions/harness_module_export/probe.sh <sdlc_check.py> <empty dir> after`).
+The replays of the doctrine steps (AC12, AC13, AC31, AC33) are not run yet. After editing
+knowledge.py or sdlc_core.py: copy them to the three distributions and run
+`python shared_files.py --update` in each of the four `scripts/` folders.

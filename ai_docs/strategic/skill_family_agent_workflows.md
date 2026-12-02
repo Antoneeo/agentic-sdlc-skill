@@ -447,7 +447,15 @@ corpus, piatti, e in un modulo (bundle versione 2, F-101) le guide, che arrivano
 in `reference/.imported/` e non valgono finché la persona non dice sì a ciascuna
 (`imported promote`); un bundle che porta altro (una Vision, un HANDOFF) è rifiutato
 per intero, file per file con il motivo, e `graph`/`export` segnalano già alla fonte la
-claim che cita un file fuori dal corpus (F-102). Le claim già presenti si riconoscono
+claim che cita un file fuori dal corpus (F-102). Un modulo può portare anche una
+**feature software** (F-109): `export --features <analisi>` porta l'ANALYSIS con le
+analisi e gli ADR che cita, e all'import arrivano accantonati in
+`reference/.imported/features/<progetto>/`, come consultazione e mai come unità del
+progetto che li riceve (bundle versione 3). Un export **parziale** (`--topics`,
+`--features`) porta solo le guide attinenti: quelle legate a ciò che viaggia, quelle il
+cui ambito registrato (`applies:`) lo tocca, e quelle senza ambito; le altre restano a
+casa e vengono nominate, insieme ai nodi figli e ai nodi collegati che non partono.
+`export --plan` stampa la selezione senza scrivere nulla. Le claim già presenti si riconoscono
 **per id**, non confrontando testi, perché `kb_claim_id` esclude il testo: stesso
 artefatto content-addressed allo stesso span = stesso id in qualunque progetto.
 La conoscenza attraversa il confine di progetto, **l'autorità no**: `import` fa
