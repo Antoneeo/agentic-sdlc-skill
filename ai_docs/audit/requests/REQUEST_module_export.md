@@ -88,3 +88,44 @@ to be sent (a cheaper tier suffices; where the client has no subagent, the ladde
 answered:
 
 > Sì, aggiungile
+
+### R4 — 2026-12-02 — a partial export carries only what pertains to it
+
+Context (agent): open question (a) of the design — "quando esporti solo una parte, le
+guide non necessarie a quella parte devono partire lo stesso, marcate come facoltative,
+oppure restare a casa?", with the note that staying home reverses
+REQUEST_workarea_collaborator.md#R11 and that a guide wrongly judged not needed would then
+not arrive. The owner answered:
+
+> idealmente dovrebbe uscire solo quello che è attinente all'export parziale richiesto. Ma è
+> fondamentale capire quali sono i criteri identificati per selezionare in modo corretto le
+> parti di conoscenza/progetti/guide necessari
+
+Reading (agent): on an export that names topics or features, what does not pertain stays
+home; this changes R11 for partial exports only (a whole export is unchanged). The owner
+makes it depend on the selection criteria being understood and sound: the design is not
+changed until the owner has seen them.
+
+### R5 — 2026-12-02 — the criteria: guides, parent topics, child topics
+
+Shown the criteria of the design and three reinforcements (a guide's scope recorded once
+with the command that records `personal`; in doubt the guide travels, and only a guide
+whose recorded scope does not touch the export stays home; everything that stays home is
+named, with its reason, in the output and in the module note), the owner asked:
+
+> ok ma per i nodi padre e figli?
+
+Shown a proposal — a parent that does not travel is removed from the copy of the topic in
+the bundle, the topic in the project untouched, the export saying so and the note naming
+where the topic sat; the descendants of a chosen topic travel with it, each named, any of
+them excludable, with the risk named either way (a child with internal sources leaving
+unread, or a module silently incomplete) — and asked "Adotto per i nodi: padre staccato
+nella copia del bundle, figli inclusi e dichiarati?", the owner answered:
+
+> si così,  ma vorrei che l'agente mostrasse all'utente tutti i nodi figli e fargli
+> scegliere quali vuole (default tutti)
+
+Reading (agent): R4's condition is met for guides and topics as proposed, with one change
+— the agent shows the person every descendant before exporting and the person chooses;
+all of them by default. The three reinforcements were not objected to and are taken as
+part of what the owner saw; they are named again at the design presentation.

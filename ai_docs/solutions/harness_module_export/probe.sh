@@ -145,7 +145,7 @@ else
   has   "[G6] orient names the note, not its text"      "$(run "$S/dG2" orient)" "billing-rules"
 fi
 
-echo "== [H] a defect only the receiving side shows (why the bundle is checked blind)"
+echo "== [H] a topic exported without its parent: clean at the source, not at the receiver"
 mk_src "$S/srcH" topics
 printf -- "---\ndescription: Procedures.\nstatus: CURRENT\nparents: []\n---\n# Procedures\n" > "$S/srcH/ai_docs/topics/procedures.md"
 sed -i 's/^parents: \[\]/parents: [procedures]/' "$S/srcH/ai_docs/topics/billing.md"
@@ -155,8 +155,13 @@ mk_dst "$S/dH"; run "$S/dH" import "$S/bH" >/dev/null
 DSTG=$(run "$S/dH" graph)
 has   "[H] graph is clean in the exporting project"     "$SRCG" "topic graph and claim ledger consistent"
 hasnt "[H] ...with no error line"                         "$SRCG" "ERROR"
-has   "[H] ...and not in the receiving one"             "$DSTG" "Graph: 1 errors"
-has   "[H] the receiver's graph names the missing parent" "$DSTG" "procedures"
+if [ "$MODE" = today ]; then
+  has   "[H] ...and not in the receiving one"           "$DSTG" "Graph: 1 errors"
+  has   "[H] the receiver's graph names the missing parent" "$DSTG" "procedures"
+else
+  has   "[H] the receiver's graph is clean: the parent was detached in the copy" "$DSTG" "topic graph and claim ledger consistent"
+  has   "[H] the topic in the exporting project keeps its parent" "$(cat "$S/srcH/ai_docs/topics/billing.md")" "parents: \[procedures\]"
+fi
 
 echo "== [I] exporting again into the same folder (what a correction round does)"
 mk_src "$S/srcI" topics
@@ -170,6 +175,64 @@ if [ "$MODE" = today ]; then
   has   "[I] ...and the receiver gets it set aside"     "$(run "$S/dI" import "$S/bI")" "GUIDE_release.md"
 else
   has   "[I] export into a folder that is not empty refuses" "$OUT" "ERROR"
+fi
+
+echo "== [J] children, relations, and what a partial export leaves behind"
+mk_src "$S/srcJ" topics
+JD="$S/srcJ/ai_docs"
+printf "Tax is added after rounding.\nDiscounts apply first.\n" > "$JD/corpus/given/more.txt"
+printf -- "---\ndescription: More.\nprovenance: GIVEN\ndate: 2026-11-01\n---\n" > "$JD/corpus/given/more.txt.meta.md"
+JH="## Claims\n\n| id | claim | valid | qty | about | source | prov | state |\n|---|---|---|---|---|---|---|---|\n"
+printf -- "---\ndescription: Taxes.\nstatus: CURRENT\nparents: []\n---\n# Taxes\n\n${JH}|  | Tax is added after rounding |  |  |  | corpus/given/more.txt#L1-1 | GIVEN | OK |\n" > "$JD/topics/taxes.md"
+printf -- "---\ndescription: Discounts in billing.\nstatus: CURRENT\nparents: [billing]\n---\n# Discounts\n\n${JH}|  | Discounts apply first |  |  |  | corpus/given/more.txt#L2-2 | GIVEN | OK |\n" > "$JD/topics/discounts.md"
+sed -i 's/|  | Invoices are rounded per line |  |  |  |/|  | Invoices are rounded per line |  |  | depends-on -> taxes |/' "$JD/topics/billing.md"
+for tp in billing taxes discounts; do run "$S/srcJ" claim-id --fill ai_docs/topics/$tp.md >/dev/null; done
+has   "[J] the exporting project's graph is clean"      "$(run "$S/srcJ" graph)" "topic graph and claim ledger consistent"
+OUT=$(run "$S/srcJ" export --out "$S/bJ" --topics billing)
+nofile "[J] a child of the chosen topic does not travel unless named" "$S/bJ/topics/discounts.md"
+nofile "[J] nor does the topic a claim relates to"      "$S/bJ/topics/taxes.md"
+mk_dst "$S/dJ"; run "$S/dJ" import "$S/bJ" >/dev/null
+has   "[J] the receiver's graph is clean with the relation pointing at no topic" "$(run "$S/dJ" graph)" "topic graph and claim ledger consistent"
+if [ "$MODE" = today ]; then
+  hasnt "[J] the export names neither"                  "$OUT" "discounts\|taxes"
+  has   "[J] no way to see the selection without writing it" "$(run "$S/srcJ" export --plan --topics billing)" "unrecognized arguments\|required"
+  has   "[J] a guide's scope cannot be recorded"        "$(run "$S/srcJ" record ai_docs/reference/GUIDE_git.md applies=here)" "nothing written"
+else
+  has   "[J] the export names the child left behind"    "$OUT" "topic discounts: below billing, stays here"
+  has   "[J] ...and the relation whose topic stays"     "$OUT" "depends-on -> taxes"
+  BEFORE=$(find "$S" -type f | wc -l)
+  PLAN=$(run "$S/srcJ" export --plan --topics billing)
+  has   "[J] the plan lists the child"                  "$PLAN" "discounts"
+  if [ "$BEFORE" = "$(find "$S" -type f | wc -l)" ]; then ok "[J] ...and writes no file"; else bad "[J] ...and writes no file"; fi
+  run "$S/srcJ" record ai_docs/reference/GUIDE_git.md applies=here >/dev/null
+  OUT=$(run "$S/srcJ" export --out "$S/bJ2" --topics billing)
+  nofile "[J] a guide recorded as applying here only stays home on a partial export" "$S/bJ2/reference/GUIDE_git.md"
+  has   "[J] ...and is named with the reason"           "$OUT" "guide GUIDE_git.md: stays here"
+  isfile "[J] a guide with no recorded scope still travels" "$S/bJ2/reference/GUIDE_release.md"
+  run "$S/srcJ" export --out "$S/bJ3" >/dev/null
+  isfile "[J] a whole export still carries every guide not personal" "$S/bJ3/reference/GUIDE_git.md"
+fi
+
+echo "== [K] a topic's related link to a topic that stays, and a guide's scope crossing"
+mk_src "$S/srcK" topics
+printf -- "---\ndescription: Taxes.\nstatus: CURRENT\nparents: []\n---\n# Taxes\n" > "$S/srcK/ai_docs/topics/taxes.md"
+sed -i 's/^parents: \[\]/parents: []\nrelated: taxes/' "$S/srcK/ai_docs/topics/billing.md"
+has   "[K] graph is clean in the exporting project"     "$(run "$S/srcK" graph)" "topic graph and claim ledger consistent"
+run "$S/srcK" export --out "$S/bK" --topics billing --no-guides >/dev/null
+mk_dst "$S/dK"; run "$S/dK" import "$S/bK" >/dev/null
+DSTG=$(run "$S/dK" graph)
+if [ "$MODE" = today ]; then
+  has   "[K] the receiver's graph fails on the related topic" "$DSTG" "related 'taxes' resolves to no live node"
+else
+  has   "[K] the receiver's graph is clean: the link was dropped in the copy" "$DSTG" "topic graph and claim ledger consistent"
+fi
+sed -i 's/^status: CURRENT/status: CURRENT\napplies: here/' "$S/srcK/ai_docs/reference/GUIDE_git.md"
+run "$S/srcK" export --out "$S/bK2" >/dev/null
+if [ "$MODE" = today ]; then
+  has   "[K] a scope written in a guide's header travels in the copy" "$(cat "$S/bK2/reference/GUIDE_git.md")" "^applies: here"
+else
+  hasnt "[K] a guide's copy in the bundle carries no scope" "$(cat "$S/bK2/reference/GUIDE_git.md")" "^applies:"
+  has   "[K] ...while the project's guide keeps it"     "$(cat "$S/srcK/ai_docs/reference/GUIDE_git.md")" "^applies: here"
 fi
 
 echo "mode=$MODE failed=$FAILS"
