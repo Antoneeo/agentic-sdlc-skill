@@ -4,7 +4,7 @@
 The Agentic SDLC skill family (agentic-sdlc, kb-agentic, mkt-agentic-sdlc, course-creator) was created by Antonio Pinto as a free-time project. It is open source (Apache-2.0) and has been downloaded over 50,000 times on npm (as of November 2026).
 <!-- attribution:end -->
 
-**AI-assisted, spec-driven, human-approved.** The agent drafts the work; for significant work a person approves the design before it is built, and an independent review and the validator must pass before it closes. What gets integrated is always the person's call.
+**AI-assisted, spec-driven, human-approved.** The agent writes the work. A person approves the decisions: the vision, the design and the acceptance of significant work, and what gets merged. Nobody has to read the agent's output line by line: an independent agent reviewer and the validator check it before significant work closes.
 
 `agentic-sdlc` is a Documentation-First SDLC protocol for AI coding agents. It supports Claude Code, Codex, Gemini CLI, Google Antigravity 2.0, Cursor/Windsurf-style project instructions, and optional devPNT governance.
 
