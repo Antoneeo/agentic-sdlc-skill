@@ -1,0 +1,4 @@
+# Known defects
+
+- `skills/agentic-sdlc-skill/scripts/knowledge.py` `kb_credential_errors` - security: set-aside guide files under `reference/.imported/` are outside the credential scan, which reads only their snapshots - recorded in `audit/reviews/REVIEW_LOG.md`, row of 2026-11-30 for ANALYSIS_module_export.md, finding W11 - found by F-109, 2026-11-30
+- `skills/agentic-sdlc-skill/scripts/sdlc_core.py` `verdict_reason` - an edit is refused with "No guide-router verdict in this session" although the level and verdict were declared in an earlier message of the same turn; the session transcript the hook reads holds no text block for that message until the turn ends - Claude desktop app, session of 2026-11-30: three Write calls refused, `transcript_facts` returned `declared: False`, and the declaration was absent from the transcript's assistant text blocks - found by F-109, 2026-11-30
