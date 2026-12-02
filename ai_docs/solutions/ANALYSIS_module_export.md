@@ -13,7 +13,7 @@ domain: code
 **Level: L3 (external input, filesystem; reopens what F-101 and F-102 decided a bundle may
 carry and what an import may write) · lens: code · router:
 `GUIDE_shared_project_memory.md` → read, `GUIDE_skill_family_changes.md` → read.** Request
-record: `audit/requests/REQUEST_module_export.md` (R1–R11). Standalone. The owner asked for
+record: `audit/requests/REQUEST_module_export.md` (R1–R15). Standalone. The owner asked for
 the analysis only (R1): no code is written under this document until the owner says so.
 
 For whom: the owner, who approves it; the reviewer; the agent that will implement it.
@@ -86,7 +86,7 @@ grants it". No new actor.
   - The command adding topics by itself. It carries the topics it is given and their
     conflict partners, as today; children and related topics travel because the person,
     shown them already selected, left them selected (R5, R7). An export run by hand, with
-    no agent, leaves them home and names them. Open question (h).
+    no agent, leaves them home and names them (accepted, R13).
   - A feature document in force in the receiver's project: set aside, never promoted (R2).
   - Carrying code, tests, request records, handoffs, reviews, the project Vision, roadmap,
     principles or rulings.
@@ -359,7 +359,7 @@ UC11 → Practitioner.
 
 - **FS34 — What a seal protects.** A module is exported sealed or free. The agent asks at
   each export and exports sealed unless the person says otherwise (R10); the command
-  writes a free bundle unless told (open question (l)). For each row a sealed module
+  writes a free bundle unless told (accepted, R13). For each row a sealed module
   added, its claim, valid, qty and prov cannot change here, and the sources the module
   gave must stay among its sources: `graph`, and so `check` in every lens, fails, naming
   the row and its module, when such a row is missing or differs from the register. The
@@ -392,11 +392,20 @@ UC11 → Practitioner.
   that points at a row whose text changed is named. An artifact that changed under the
   same name is refused as today. The output says from which version to which and counts
   each case.
-- **FS38 — A module can be removed.** A command removes a module on the person's yes: the
-  rows it added, its set-aside files and its register — never a row the receiver already
-  held. It refuses, naming each pointer, while a row of the receiver points at one of the
-  module's rows; the agent undoes those pointers first. Artifacts cited by a row that
-  stays are kept.
+- **FS38 — A module can be removed (R14).** A command removes a module on the person's
+  yes: the rows it added, its set-aside files and its register — never a row the receiver
+  already held. It refuses, naming each pointer, while any row that stays — the
+  receiver's, or another module's — points at one of the module's rows; the agent undoes
+  those pointers first, which is its judgement — a row that a module row had superseded
+  must be judged again — and it reports what it decided. A topic the module created is
+  removed when no row that stays is in it and no topic that stays names it as parent or
+  related; otherwise it stays, without the module's rows, and is named. The removal is
+  computed whole, checked as `graph` checks the ledger, and written only if clean. A guide of the module that the person
+  put in force is theirs: it stays and is named. Artifacts cited by a row that stays are
+  kept. The command can print what it would remove, what would stay and what blocks it,
+  writing nothing. A removed module can be imported again: it lands as the first time,
+  except that a topic the removal kept is a namesake, so the module's topic waits, and a
+  guide left in force is skipped as already in force.
 
 ### Acceptance criteria
 
@@ -502,7 +511,13 @@ UC11 → Practitioner.
   higher than `2.9`.
 - AC40 (FS38): removal deletes the rows the module added, its files and its register,
   and no row the receiver held before; it refuses while a row of the receiver contests
-  one of the module's, naming the pointer.
+  one of the module's, naming the pointer; a topic the module created goes when empty of
+  the receiver's rows and unreferenced, and stays, named, when the receiver added a row
+  or a child; a guide in force stays and is named; `--plan` prints the same and writes no
+  file; a row of another module contesting one of this module's blocks the removal too;
+  a removal that would leave the ledger in error writes nothing; importing the module
+  again lands it as the first time, with its topic waiting where the removal kept one
+  and its guide skipped where one stayed in force.
 - AC46 (FS17): `orient` names each module with version, project and sealed or free, and
   its waiting topics; it prints no count and no row.
 - AC41 (FS16, FS30): replay — an agent importing a module with one waiting topic tells
@@ -545,8 +560,10 @@ UC11 → Practitioner.
   repeated in one command for topics that wait together → the module planner computes
   the result and checks it → `<n> already here by id, <m> added: reconcile them`, then
   one line per pair left to the agent → the agent reconciles.
-- **Flow — removing.** `imported remove <module>` → the rows it added, its files and its
-  register go; or `[ERROR]` with each local pointer that must be undone first.
+- **Flow — removing.** `imported remove <module> [--plan]` → the rows it added, its
+  files and its register go; one line per topic removed or kept, per guide in force that
+  stays; or `[ERROR]` with each local pointer that must be undone first. With `--plan`
+  the same lines and nothing written.
 - **Flow — asking.** `imported origin <id>` or `--topic <slug>` → per row `<module>
   <version> from <project>, sealed | free` or `this project's own`.
 - **Flow — orientation.** One line for guides, needed first; one for feature documents;
@@ -621,7 +638,8 @@ Proposed rows, written at implementation on the owner's design approval. Each of
 r73, r74 and r77 sits in the territory of the "No ceremony ratchet" Non-Goal — a step on
 a command the kb lens classes L1 — and is placed on r19 and r34: the cost disclosed in
 full and accepted by the owner. Recorded acceptances are named; the rest is asked at the
-design presentation.
+design presentation — the open costs were put to the owner and accepted (R12, R13,
+R15); the approval of the design as a whole is still to be asked.
 
 - **r68** — a bundle may carry the documents of a named feature, set aside, never
   promoted. Scope growth of r62. Owner R2, R6, R7.
@@ -633,16 +651,16 @@ design presentation.
 - **r71** — the guide is written before the export and the bundle is checked blind, three
   rounds at most. An export kept in the project pays nothing. Cost: the writing and the
   person's reading; one agent run per round; a possible question where a fresh agent needs
-  assent; doctrine text in four lenses. Recorded (R3): the work, one more agent on a
-  cheaper tier. Asked: the rounds, the question, the text.
+  assent; doctrine text in four lenses. Recorded: R3 (the work, one more agent on a
+  cheaper tier) and R13 (the rounds, the question, the text).
 - **r72** — `export` refuses an output folder that holds a file. The product refuses what
   it accepted; ruled as r35a was.
 - **r73** — on a partial export a guide whose recorded scope does not touch the selection
-  stays home. Changes r62 there, on R4. Cost: one question per guide, once.
+  stays home. Changes r62 there, on R4. Cost: one question per guide, once (accepted,
+  R13).
 - **r74** — the agent shows what surrounds a selection, already selected; `export` prints
   a plan. A whole export pays nothing; a partial one with nothing around it pays nothing.
-  Recorded (R5, R6, R7): what is shown and that it is already selected. Asked: the plan
-  option.
+  Recorded: R5, R6, R7 (what is shown, already selected) and R13 (the plan option).
 - **r75** — an import no longer skips a topic whose name exists: it waits, and the agent
   places it. Changes `portability.md` §3 ("never overwrites a topic … reported and
   skipped") for named modules. ADMIT — it advances "one source of truth": today the
@@ -652,19 +670,18 @@ design presentation.
   yes at import (FS35), in the line of r62. Owner R9, R10, R11.
 - **r77** — a newer version replaces the rows an earlier one added, and a module can be
   removed. Changes `portability.md` §3 ("never deletes"; "additive") for the rows a
-  module added, and for nothing else. Owner R9 (update); removal rests on the option the
-  owner chose in R10 ("o cancella il modulo").
+  module added, and for nothing else. Owner R9 (update); removal: R10's chosen option
+  ("o cancella il modulo") and R14.
 - **r78** — the orientation names each imported module and its waiting topics. Territory
   of the "Not a work-management system" Non-Goal, disclosed: the line lists what an
   import set aside and the state each module declares about itself (version, sealed),
   by name; no count, no order, nothing about rows, nothing saying what to do next.
-  Placed on r62 (set-aside guides listed by name). The owner's ruling, asked at the
-  design presentation.
+  Placed on r62 (set-aside guides listed by name). The owner's ruling: accepted, R13 (the wording shown: R15).
 - **r79** — `imported origin` answers where a row comes from, and the agent asks it
   before the first edit of a topic in a session. A read of a record the import wrote; it
   ranks nothing. Territory of the "No ceremony ratchet" Non-Goal, placed as r71: a
   project with no module register pays nothing; one that holds a module pays one command
-  per topic edited per session. Asked at the design presentation. No hook is added.
+  per topic edited. Accepted, R13 (R15). No hook is added.
 
 ## Guide check
 
@@ -778,7 +795,9 @@ writes into the receiver's graph, the agent's instruction channel, disclosure.
   version replaces sealed rows. Nothing authenticates an origin. Mitigations: an update is
   an import the person asked for; the output says from which version to which and counts
   what changes; the blind check is the exporter's, not a defence here. Residual, declared
-  and not small: whoever can hand the receiver a folder can rewrite a sealed module.
+  and not small: whoever can hand the receiver a folder can rewrite a sealed module. The
+  owner accepts it for now and names signing and verifying a module as possible later
+  work, outside this unit (R12).
 - **T16 — The register altered.** It lives on the receiver's disk; who can edit a topic
   can edit it. `check` detects a row that disagrees with it, not a register rewritten to
   agree. Residual, declared: the seal is evidence against accident and against an agent,
@@ -790,7 +809,8 @@ writes into the receiver's graph, the agent's instruction channel, disclosure.
   that it was done, and this unit adds no counter for it (r78).
 - **T18 — Removal or update deletes the receiver's knowledge.** Both touch only rows the
   module added, never one the receiver held (FS31); removal refuses while a local row
-  points at them; an update never removes a row.
+  points at them, keeps a topic that holds anything of the receiver's, and can be read
+  before it is run (FS38); an update never removes a row.
 - **T19 — A ruling crosses with its authority through placing or an update.** F-083's
   conversion runs only on topics an import writes. Mitigation: it runs on every topic of
   a module before it waits, lands or updates (FS27, P12, AC44); a ruling it cannot carry
@@ -861,32 +881,20 @@ dropped in the bundle's copy, the guide read only as data, and import as a copy 
 The earlier reviews do not cover parts B (as changed), C, D and E: a full design review
 is owed.
 
-Open for the owner at the design presentation:
-(g) the parts of the blind check's cost R3 does not record — up to three rounds, a
-possible question where fresh agents need assent, the doctrine text;
-(h) the command adds no child by itself: an export run without an agent leaves children
-home and names them;
-(j) the three values of a guide's scope, the question once per guide, the plan option;
-(k) links resolved on import instead of dropped in the bundle's copy (changes R5): a
-receiver who holds the parent keeps the link, and a receiver on 1.58.0 who lacks it still
-gets today's error;
-(l) the command writes a free bundle unless told `--sealed`, while the agent exports
-sealed unless the person says otherwise;
-(m) a row the newer version no longer carries is kept, sealed, and named — never removed
-by an update;
-(n) nothing authenticates a module's origin (T15);
-(o) the guide's steps the agent may carry out are limited to the skill's own operations;
-(p) a ruling inside a module arrives as today, foreign and reopening its question; with
-the state left to the receiver it can be ratified as today;
-(q) feature documents stay set aside and are not turned into claims by the import;
-(r) a topic whose name exists waits for the agent's judgement, and may be placed under
-another name — R11 says "unione dei claim nel nodo con lo stesso nome", and a shared name
-is not always a shared subject;
-(s) a row the receiver already held stays theirs, unsealed, whatever the module says;
-(t) the orientation names modules and waiting topics (r78), and no hook is added.
+**2026-12-02 — the owner settled every open question (R12, R13) and added three cases to
+removal (R14).** Accepted as designed: the origin of a module is not authenticated, for
+now; links resolve on import; a topic whose name exists waits for the agent's judgement;
+a row the receiver held stays theirs; the blind check's full cost; the command adds no
+child and writes a free bundle unless told; the guide scope's three values and its
+question; a withdrawn row is kept; the guide's steps are the skill's own operations; a
+ruling arrives as today; feature documents stay set aside; the orientation names modules
+and the agent asks a row's origin. Removal now says what happens to a topic the module
+created and to a guide in force, and can be read before it is run. No question is open.
+Next: the owner's approval of the design as a whole, before any code.
 
 **2026-12-02 — full design review: FAIL → PASS** (`REVIEW_LOG.md`, third row of this
 date). It changed how a module lands: rulings converted before anything waits; topics
 whose rows point at each other wait and are placed together; a row the receiver held
 stays theirs; a contest with such a row is named, not imported; no counter and no hook.
-Next: the owner's approval before any code.
+The R12–R14 changes were reviewed on their own, PASS (`REVIEW_LOG.md`, fourth row of
+this date).

@@ -4,7 +4,7 @@ level: L3
 branch: claude/f109-module-export
 status: PLANNED
 since: 2026-11-30
-next: owner approves or amends the rewritten design (R6-R11) in ANALYSIS_module_export.md; no code before that
+next: owner approves the design as a whole (every open question is settled, R12-R14); no code before that
 details: ANALYSIS_module_export.md
 updated: 2026-12-02
 ---
@@ -16,6 +16,7 @@ Analysis only, by the owner's request (REQUEST_module_export.md R1); committed o
 branch up to R5, not pushed. On 2026-12-02 the owner redirected the design (R6-R11): what
 surrounds a selection is shown already selected; the module guide is followed on the
 person's yes; an imported topic is merged into the receiver's graph; the seal is on rows;
-a newer version updates. The analysis was rewritten whole; its full design review and the
-owner's approval, with the open questions of the Diary, come before any code. Probes:
+a newer version updates. The analysis was rewritten whole and passed its full design
+review; the owner settled every open question (R12-R14). The owner's approval of the
+design as a whole comes before any code. Probes:
 `sh ai_docs/solutions/harness_module_export/probe.sh <sdlc_check.py> <empty dir> [today|after]`.

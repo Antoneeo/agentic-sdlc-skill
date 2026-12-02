@@ -300,3 +300,82 @@ replaces the agent's earlier proposals (the sealed topic beside the receiver's u
 another name; refusing a sealed module on a name clash). Where the parent is resolved
 was proposed (on import) and not answered: it changes R5's "padre staccato nella copia
 del bundle" and is asked at the design presentation.
+
+### R12 — 2026-12-02 — four open questions of the reviewed design settled
+
+Context (agent), the four points put to the owner after the full design review passed
+(commit eec5199): "1. Niente prova l'origine di un modulo. Chi può consegnarti una
+cartella col nome giusto e una versione più alta può riscrivere un modulo sigillato.
+2. Il padre si risolve all'import, non più staccandolo nella copia del bundle: modifica
+una tua risposta precedente. 3. Un nodo con lo stesso nome attende il giudizio
+dell'agente invece di unirsi da solo. […] 4. Una riga che avevi già resta tua, non
+sigillata, qualunque cosa dica il modulo. […]" The owner answered:
+
+> vediamo i punti aperti uno alla volta.
+>
+> 1. Sul fatto che non ci sia prova per l'origine non saprei proprio cosa farci.. si
+> potrebbe in futuro aggiungere un sistema di firma e verifica. Ma non ora.
+>
+>
+> 2. ok va bene.
+> 3. va bene
+> 4. va bene
+
+Reading (agent): open questions (n), (k), (r) and (s) of the analysis are settled as
+designed. On (n) the residual is accepted for now; signing and verifying a module is
+named by the owner as possible later work, outside this unit. (k) replaces R5's "padre
+staccato nella copia del bundle" with links resolved on import.
+
+### R13 — 2026-12-02 — the nine remaining open questions accepted
+
+Context (agent), the nine points put to the owner one by one, each with the design's
+choice and its reason: 5. the blind check's remaining cost (up to three rounds, a possible
+question where a fresh agent needs assent, the doctrine text in four lenses); 6. the
+command adds no child by itself; 7. the three values of a guide's scope, the question
+once per guide, the plan option; 8. the command writes a free bundle unless told
+`--sealed`, while the agent exports sealed unless the person says otherwise; 9. a row the
+newer version no longer carries is kept and named as withdrawn; 10. the agent carries out
+from the module guide only operations of the skill on the receiver's project; 11. a
+ruling inside a module arrives as today and can be ratified as today; 12. feature
+documents stay set aside and the import extracts no claim from them; 13. the orientation
+names modules and waiting topics by name, and the agent asks the origin of a topic's rows
+before editing it, in projects that hold a module, with no hook. The owner answered:
+
+> accetto tutto.
+> Domanda. Come funzionerà se un utente vorrà rimuovere un modulo che ha aggiunto?
+
+Reading (agent): open questions (g), (h), (j), (l), (m), (o), (p), (q) and (t) are
+settled as designed, and with them the costs r71, r73, r74, r78 and r79 listed as still
+to be asked. This accepts the open questions; it is not yet the owner's approval of the
+design as a whole, which is asked separately. The question on removal is answered in the
+session and may add to FS38.
+
+### R14 — 2026-12-02 — removing a module: three cases added
+
+Context (agent): asked how removal works (R13), the agent described FS38 and named three
+cases it leaves unsaid, each with a proposal: a topic the module created is removed when
+nothing of the receiver is in it and no topic of theirs names it as parent, and otherwise
+stays, emptied of the module's rows, and is named; a guide of the module the person has
+put in force is theirs, stays, and is named; the command can print what it would remove
+and what blocks it, writing nothing. It also said that undoing the receiver's pointers
+at the module's rows is a judgement of the agent, reported to the person, so that removal
+can be work and not one command. Asked "Aggiungo al progetto i tre casi mancanti sulla
+rimozione, come proposti?", the owner answered:
+
+> Sì, aggiungili
+
+### R15 — 2026-12-02 — correction to R13: the wording shown for point 13
+
+R13's context paraphrases point 13 and leaves out two things the owner was shown. The
+agent's own words for that point were:
+
+"13. L'orientamento nomina i moduli. A inizio sessione l'agente vede i moduli importati e
+i nodi in attesa, solo per nome. Va deciso da te perché sta al confine con ciò che la
+Vision vieta, cioè gli elenchi di lavoro da fare; per questo non contiene conteggi né
+indicazioni su cosa fare dopo. Inoltre l'agente chiede l'origine delle righe prima di
+modificare un nodo, senza un gancio automatico: costa un comando per nodo modificato, e
+solo nei progetti che hanno importato almeno un modulo. Consiglio di accettare entrambi."
+
+The owner's answer is the one R13 quotes ("accetto tutto."). So what was accepted under
+point 13 includes that the orientation line sits at the border of what the Vision
+forbids (r78) and the cost of one command per topic edited (r79).
