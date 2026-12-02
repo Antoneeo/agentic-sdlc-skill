@@ -123,13 +123,13 @@ hasnt "[F] features_history does not list it"           "$(run "$S/dF" index; ca
 hasnt "[F] recall does not find it"                     "$(run "$S/dF" recall billing)" "ANALYSIS_billing"
 
 echo "== [G] the module guide"
-cp -R "$S/bB1" "$S/bG1"; printf -- "\n---\nmodule: billing-rules\nversion: 1\nkb_bundle: 3\nsource_project: other\n---\n# Module guide\n\n## What this module is for\nThe billing rules.\n\n## What you need to do\nNothing.\n\n## What is left out on purpose\nNothing.\n\n## What to expect after import\nNo warning.\n\n## If you already hold an earlier version\nThis is the first.\n" >> "$S/bG1/MANIFEST.md"
+cp -R "$S/bB1" "$S/bG1"; printf -- "\n---\nmodule: billing-rules\nversion: 1\nkb_bundle: 3\nsource_project: other\n---\n# Module guide\n\n## What this module is for\nThe billing rules.\n\n## What is left out on purpose\nNothing.\n\n## What to expect after import\nNo warning.\n\n## What changed since the earlier version\nThis is the first.\n" >> "$S/bG1/MANIFEST.md"
 mk_dst "$S/dG1"; mk_dst "$S/dG0"; run "$S/dG0" import "$S/bB1" >/dev/null
 has   "[G1] a guide in the manifest body does not stop a version-2 import" "$(run "$S/dG1" import "$S/bG1")" "\[ok\] imported"
 if [ "$MODE" = today ]; then
   if diff -r "$S/dG0/ai_docs" "$S/dG1/ai_docs" >/dev/null; then ok "[G1] ...and the imported tree is the same as without it"; else bad "[G1] ...and the imported tree is the same as without it"; fi
 fi
-printf -- "---\nmodule: billing-rules\nversion: 1\n---\n# Module guide\n\n## What this module is for\nThe billing rules.\n\n## What you need to do\nPut GUIDE_billing_engine.md in force.\n\n## What is left out on purpose\nThe release procedure.\n\n## What to expect after import\nNo warning.\n\n## If you already hold an earlier version\nThis is the first.\n" > "$S/guide.md"
+printf -- "---\nmodule: billing-rules\nversion: 1\n---\n# Module guide\n\n## What this module is for\nThe billing rules.\n\n## What is left out on purpose\nThe release procedure.\n\n## What to expect after import\nNo warning.\n\n## What changed since the earlier version\nThis is the first.\n" > "$S/guide.md"
 if [ "$MODE" = today ]; then
   hasnt "[G2] a guide left in the bundle by hand reaches no orientation" "$(run "$S/dG1" orient)" "billing-rules\|Module guide"
 else
@@ -141,7 +141,7 @@ else
   has   "[G4] a guide missing a section refuses the export" "$(run "$S/srcB" export --out "$S/bG4" --topics billing --guide "$S/bad.md" --module billing-rules --module-version 1)" "ERROR"
   mk_dst "$S/dG2"; IMP=$(run "$S/dG2" import "$S/bG2")
   isfile "[G5] import sets the guide aside under the module's name" "$S/dG2/$SET_ASIDE/modules/srcB/billing-rules/GUIDE.md"
-  hasnt "[G5] ...and prints none of its text"           "$IMP" "Put GUIDE_billing_engine.md in force"
+  hasnt "[G5] ...and prints none of its text"           "$IMP" "The release procedure"
   has   "[G6] orient names the guide, not its text"      "$(run "$S/dG2" orient)" "billing-rules"
 fi
 

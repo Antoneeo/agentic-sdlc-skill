@@ -14,8 +14,7 @@ updated: 2026-12-02
 
 Analysis only, by the owner's request (REQUEST_module_export.md R1); committed on the
 branch up to R5, not pushed. On 2026-12-02 the owner redirected the design (R6-R11): what
-surrounds a selection is shown already selected; the module guide is followed on the
-person's yes; an imported topic is merged into the receiver's graph; the seal is on rows;
+surrounds a selection is shown already selected; the module guide is read and told, never carried out (R16); an imported topic is merged into the receiver's graph; the seal is on rows;
 a newer version updates. The analysis was rewritten whole and passed its full design
 review; the owner settled every open question (R12-R14). The owner's approval of the
 design as a whole comes before any code. Probes:

@@ -379,3 +379,24 @@ solo nei progetti che hanno importato almeno un modulo. Consiglio di accettare e
 The owner's answer is the one R13 quotes ("accetto tutto."). So what was accepted under
 point 13 includes that the orientation line sits at the border of what the Vision
 forbids (r78) and the cost of one command per topic edited (r79).
+
+### R16 — 2026-12-02 — the module guide is read and told, not carried out
+
+The owner asked, after every open question was settled (commit 2b27086):
+
+> ancora una domanda.. la Guida all'importazione ed aggiornamento, alla luce di come è
+> diventato ora, è ancora necessaria?
+
+Context (agent): answered that it is still needed for what only the exporter knows — what
+the module is for, what was left out and why, what to expect after import, what changed
+since the earlier version — and as the yardstick of the blind check; that its section
+"what you need to do" is now said by the commands (needed guides marked with reasons,
+waiting topics named with the command that places them, an update counting its cases);
+and that having the receiver's agent carry out the guide's steps is now nearly empty
+while carrying the unit's most serious risk, another project's text making the agent act.
+Proposed: keep the guide with four sections instead of five, read by the receiver's agent
+and told to the person, its steps not carried out. This changes what R8 and R13 (point
+10) had accepted. Asked "Alleggerisco la guida: resta, ma l'agente la riferisce e non ne
+esegue i passi?", the owner answered:
+
+> Sì, alleggerisci
