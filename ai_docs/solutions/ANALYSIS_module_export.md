@@ -13,8 +13,9 @@ domain: code
 **Level: L3 (external input, filesystem; reopens what F-101 and F-102 decided a bundle may
 carry and what an import may write) · lens: code · router:
 `GUIDE_shared_project_memory.md` → read, `GUIDE_skill_family_changes.md` → read.** Request
-record: `audit/requests/REQUEST_module_export.md` (R1–R16). Standalone. The owner asked for
-the analysis only (R1): no code is written under this document until the owner says so.
+record: `audit/requests/REQUEST_module_export.md` (R1–R17). Standalone. The owner asked for
+the analysis only (R1) and approved the design (R17): no code is written under this
+document until the owner asks for it.
 
 For whom: the owner, who approves it; the reviewer; the agent that will implement it.
 Answers: what a module carries and leaves, how it reaches the receiver's graph, what the
@@ -647,7 +648,7 @@ r73, r74 and r77 sits in the territory of the "No ceremony ratchet" Non-Goal —
 a command the kb lens classes L1 — and is placed on r19 and r34: the cost disclosed in
 full and accepted by the owner. Recorded acceptances are named; the rest is asked at the
 design presentation — the open costs were put to the owner and accepted (R12, R13,
-R15); the approval of the design as a whole is still to be asked.
+R15), and the design as a whole approved (R17).
 
 - **r68** — a bundle may carry the documents of a named feature, set aside, never
   promoted. Scope growth of r62. Owner R2, R6, R7.
@@ -840,7 +841,7 @@ writes into the receiver's graph, the agent's instruction channel, disclosure.
 
 ## Action Plan
 
-Not started: the owner asked for the analysis only (R1). Branch `claude/f109-module-export`.
+Not started: the owner asked for the analysis only (R1); the design is approved (R17). Branch `claude/f109-module-export`.
 Three increments, each releasable.
 1. [ ] RED for the increment in hand: unit criteria in kb `test_claim_ledger.py`, AC26 in
    `test_skill_invariants.py`; probe `after` red (it is, 36 assertions); replays under
@@ -916,4 +917,7 @@ commands now say what there is to do. This replaces what R8 and R13 (point 10) h
 accepted, restores the guide as a text read as data, and takes out of T8 the agent
 acting on a person's yes to another project's steps. Reviewed on its own, PASS
 (`REVIEW_LOG.md`, fifth row of this date).
-Next: the owner's approval of the design as a whole, before any code.
+
+**2026-12-02 — design approved by the owner (R17).** The analysis the owner asked for is
+complete. The unit stays `PLANNED`: implementation starts when the owner asks for it,
+with increment 1 (Action Plan step 2).

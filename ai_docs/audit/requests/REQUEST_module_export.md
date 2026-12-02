@@ -400,3 +400,21 @@ and told to the person, its steps not carried out. This changes what R8 and R13 
 esegue i passi?", the owner answered:
 
 > Sì, alleggerisci
+
+### R17 — 2026-12-02 — design approved
+
+Context (agent), the presentation the owner answered (commit 1bddd04): the design in
+`solutions/ANALYSIS_module_export.md`, in three increments each releasable on its own —
+what a module carries (a feature with its documents, pertinent guides, what surrounds the
+selection shown already selected), which alone answers the two reports of R1; the module
+guide and the blind check; landing, seal, update and removal. Six independent reviews, all
+ending PASS; no question open (R1–R16); the probe on 1.58.0 at 59 assertions green for
+today's behaviour and 36 red for the designed one. Declared and remaining after approval:
+a module's origin is not authenticated (accepted for now, R12); the defaults send what is
+shown already selected; part of the design is doctrine no command can verify, checked
+only by replays not yet run; the field cases were read by the author only. Stated with
+the question: the owner had asked for the analysis only, so on a yes the approval is
+recorded and no code is started until asked. Asked "Approvi il progetto F-109 così com'è,
+come base per scrivere il codice?", the owner answered:
+
+> Sì, approvo
