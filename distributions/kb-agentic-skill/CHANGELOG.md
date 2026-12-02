@@ -3,6 +3,16 @@
 Every significant change to this skill is recorded here.
 
 
+## [1.40.1] - 2026-12-02
+
+### What's new
+
+**The package now says how it works, in its first lines.** Its page and its npm description carry the label *AI-assisted, spec-driven, human-approved*: the agent writes the work, and you approve the decisions — the vision, the design and the acceptance of significant work, and what gets merged. Nobody has to read the agent's output line by line: an independent agent reviewer and the validator check it before significant work closes. The skill itself works exactly as before.
+
+#### What to do
+
+Nothing. This version changes only how the package describes itself; the skill you have installed behaves the same. Take it with your next update.
+
 ## [1.40.0] - 2026-11-23
 
 ### What's new
