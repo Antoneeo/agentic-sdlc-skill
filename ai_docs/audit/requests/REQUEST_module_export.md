@@ -129,3 +129,174 @@ Reading (agent): R4's condition is met for guides and topics as proposed, with o
 — the agent shows the person every descendant before exporting and the person chooses;
 all of them by default. The three reinforcements were not objected to and are taken as
 part of what the owner saw; they are named again at the design presentation.
+
+### R6 — 2026-12-02 — the second step of a feature's documents, and the default the person gets
+
+Context (agent): open question (b), the one-step limit. Measured on this repository (117
+analyses and ADRs, links by file name and by unit id): from one analysis, one step carries
+2 to 5 documents, two steps 6 to 9, no limit 49 to 53. Proposed: one step by itself, the
+documents of the second step shown to the person, not selected; the alternative, two
+steps by itself. The owner answered:
+
+> l'utente è pigro.. e spesso selezionerà quello che c'è già. Se con un passo
+> l'esportazione ha una probabilità alta di essere lacunosa.. meglio scegliere due di
+> default oppure una ma con i documenti del secondo passo tutti selezionati con la
+> possibilità di deselezionarli (come per i figli)
+
+Reading (agent): what the person gets by accepting what is shown must be the fuller
+module, two steps; the owner leaves open which of two forms gives it. The reason given —
+the person accepts the proposal as shown, and an incomplete module is the worse outcome —
+is a criterion for every proposal the agent shows before an export, not only this one.
+
+### R7 — 2026-12-02 — related topics, spikes and feature Visions, older receivers
+
+Four questions asked together, each with its options. The owner chose:
+
+- "…i nodi di altri argomenti a cui i claim scelti rimandano […] Oggi nel progetto F-109
+  sono proposti come NON selezionati. Con il tuo criterio dell'utente pigro, come li
+  vuoi?" —
+  > Già selezionati (Recommended)
+- "Un'ANALYSIS può citare anche spike (esplorazioni) e Vision di feature. Oggi nel
+  progetto F-109 restano a casa […] Li vuoi nel modulo di una feature?" —
+  > Mostrati già selezionati (Recommended)
+- "Un collega con la skill non aggiornata che importa un modulo con la nota: cosa deve
+  succedere?" —
+  > Importa, senza vedere la nota (Recommended)
+- "Se l'export viene lanciato senza la nota di modulo (per esempio a mano, senza agente),
+  cosa deve fare il comando?" — not answered; the owner asked instead:
+  > perché la "GUIDA all'importazione" è diventata una "Nota"?
+
+Reading (agent): open questions (c), (e) and (i) are settled as quoted. The question on
+an export without a note stays open. The owner's question reopens (f): "note, read as
+data" was the agent's proposal, accepted in bulk in R3; the owner's own word was and is
+"guida".
+
+### R8 — 2026-12-02 — it is a guide, for importing or updating a module
+
+Context (agent): asked why the "guida all'importazione" had become a "nota" (R7), the
+agent answered that the renaming was its own, made to avoid three rules of the skill's
+guides (set aside and unread before the person's yes; governing the project once
+promoted; another project's text followed as instructions), and proposed a kind of its
+own, the *import guide*: read at once on import, told to the person, its steps carried
+out by the agent for that import on the person's yes, never promoted. The owner answered:
+
+> si chiamala guida ma occorre definirla bene come una guida per importare o aggiornare un
+> modulo di conoscenza. Infatti potrebbe riportare informazioni utili in caso di
+> aggiornamento del modulo?
+
+Reading (agent): open question (f) is settled — it is a guide, of its own kind, followed
+on the person's yes for that import. New: it also serves the receiver who already holds
+an earlier version of the module. Whether F-109 also changes what an import does with a
+module already imported is not said here.
+
+### R9 — 2026-12-02 — a module can be exported read-only, and updated; both inside this unit
+
+Shown that today a newer version of a module already imported lands its new documents and
+leaves the topic as it was ("NOT overwritten … merge by hand"), and that a command that
+really updates is another capability, the owner asked:
+
+> attenzione. Possiamo esportare un modulo come "read only" in modo che chi lo importa non
+> possa modificarlo?
+
+Context (agent): answered that files on the receiver's disk cannot be locked, but a module
+can be sealed — origin and file hashes recorded on import, `check` failing on a sealed
+topic that changed, the agent told never to edit it, the receiver's own knowledge kept in
+their own topics — and that a seal makes an update safe (replace when the hashes still
+match, stop and name the file when they do not); that it touches two rules of the
+validator (where a topic hangs is written in the topic itself; a contested row must be
+named back by the row it contests); and that the receiver must be told and say yes to a
+sealed module. Asked "Tratto modulo sigillato e aggiornamento insieme, in un'unità
+separata da F-109?", the owner answered:
+
+> No, dentro F-109
+
+Reading (agent): the seal and the update of a module are in scope of F-109, by the
+owner's decision, against the agent's recommendation to split them out. How the seal
+meets placement and contested rows is still to be designed and shown.
+
+### R10 — 2026-12-02 — when a module is sealed, whether a seal can be broken, an export with no guide
+
+Three questions asked together, each with its options. The owner chose:
+
+- "Un modulo sigillato (sola lettura) deve dichiarare una versione nuova del bundle […] Ne
+  segue che un modulo sigillato può essere importato solo da chi ha aggiornato la skill.
+  Quando deve essere sigillato un modulo?" —
+  > Lo chiede l'agente, default sigillato
+  The option read: "Senza risposta il modulo è in sola lettura. Più protetto, ma ogni
+  modulo esportato per abitudine blocca i colleghi con la skill vecchia."
+- "Chi ha importato un modulo sigillato può decidere di rompere il sigillo, cioè prenderlo
+  come proprio per poterlo modificare? […]" —
+  > No, mai
+  The option read: "Nessun comando lo prevede. Chi modifica un file sigillato ha check in
+  errore finché non ripristina il file o cancella il modulo."
+- "Se l'export viene lanciato senza la guida per importare o aggiornare il modulo (per
+  esempio a mano, senza agente), cosa deve fare il comando? […]" —
+  > Avvisa e procede (Recommended)
+
+Reading (agent): open question (d) is settled. A module is sealed unless the person,
+asked by the agent, says otherwise; no command breaks a seal. R7's answer on older
+receivers ("Importa, senza vedere la nota") now holds for modules exported free; a sealed
+one is refused by an older receiver, which the owner accepted with the option chosen.
+
+### R11 — 2026-12-02 — an imported module is merged into the receiver's graph; the seal is on rows
+
+The owner tested the design on an example and then led it, in six messages:
+
+> una riflessione. Facciamo un esempio.
+>
+> Immaginiamo che io abbia sistemi<-videocitofonia<-ipercom ed esporti ipercom come
+> sigillato.
+> Se chi importa ha già sistemi<-videocitofonia<-ipercom, cosa accadrà? IPercom sarà senza
+> padre in quanto sigillato? E che relazione avrà con IPerCom che ho già?
+
+Context (agent): today nothing is imported (the topic exists, "merge by hand"); the design
+as written would drop the parent in the bundle's copy although the receiver holds it,
+refuse a sealed module whose topic name exists, and a claim from the same document and
+span already held gives a duplicate-id error. Proposed: the parent resolved on import;
+the sealed topic beside the receiver's, under a name carrying the module; duplicate
+claims leaving the receiver's topic.
+
+> aspetta.. vediamo una mia idea se potrebbe andare bene oppure no.
+>
+> Se il mio export contiene N cose di vario tipo, cosa succederebbe se le ingerissi una
+> alla volta come se fosse una nuova informazione?
+
+> ma se uno importa N moduli sigillati vediamo quindi due alternative:
+>
+> 1. tenere i moduli ciascuno come albero con nodo radice in modo indipendente
+> 2. ingerire i nodi andando quindi eventualmente a piazzarli negli alberi esistenti ma
+> indicando il singolo nodo come sigillato
+>
+> ?
+
+> ma scusa.. nel grafo non esiste la possibilità di tenere due nodi che trattano la stessa
+> cosa in conflitto finché non si decide quale dei due sia quello corrente/giusto?
+
+> aspetta ancora.. i claim sono tutti in relazione ad un nodo? Spiegami meglio come è
+> fatto. Sto pensando se in caso di nodi con lo stesso nome si potesse fare il merge di
+> claim etc.. come quando si ingerisce qualcosa che parla della stesso argomento
+
+> aspetta ancora un'attimo, voglio capire bene.
+> L'agente sarà quindi in grado di capire cosa viene da un modulo importato, da quale
+> modulo, etc?
+
+Context (agent), what the owner was told before deciding: a claim sits in one topic and
+its id is computed from document, span and quantity, not from the topic or the text; a
+merge is what ingestion already does (same id: already there; new subject: add the row;
+same assertion from another source, a more precise one, a contradiction: the agent's
+judgement); a seal can live outside the topic, as a register of each module row's id and
+the fingerprint of the cells that must not change (text, source, quantity), with the
+state cell left to the receiver, so contesting or superseding a module row works as
+today; the agent learns what comes from which module from that register — at session
+start, by a command from a row's id, by a hook before it edits a topic, and from `check`
+afterwards — without changing the table's format. Asked "Adotto l'unione dei claim nel
+nodo con lo stesso nome, col sigillo sulle righe?", the owner answered:
+
+> ok, unione dei claim con sigillo sulle righe
+
+Reading (agent): an imported topic whose name exists is merged into the receiver's topic,
+as ingestion would; the seal of R9 and R10 is kept and moves from files to rows. This
+replaces the agent's earlier proposals (the sealed topic beside the receiver's under
+another name; refusing a sealed module on a name clash). Where the parent is resolved
+was proposed (on import) and not answered: it changes R5's "padre staccato nella copia
+del bundle" and is asked at the design presentation.

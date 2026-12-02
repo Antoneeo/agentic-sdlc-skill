@@ -5,7 +5,7 @@ Date: 2026-12-02 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-109 What a module carries (feature documents, needed guides) | L3 | claude/f109-module-export | PLANNED | 2026-11-30 | owner approves or amends the design in ANALYSIS_module_export.md; no code before that | HANDOFF_module_export.md · ANALYSIS_module_export.md |
+| F-109 What a module carries (feature documents, needed guides) | L3 | claude/f109-module-export | PLANNED | 2026-11-30 | owner approves or amends the rewritten design (R6-R11) in ANALYSIS_module_export.md; no code before that | HANDOFF_module_export.md · ANALYSIS_module_export.md |
 
 ## Project-wide notes
 

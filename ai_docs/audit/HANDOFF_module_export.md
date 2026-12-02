@@ -4,7 +4,7 @@ level: L3
 branch: claude/f109-module-export
 status: PLANNED
 since: 2026-11-30
-next: owner approves or amends the design in ANALYSIS_module_export.md; no code before that
+next: owner approves or amends the rewritten design (R6-R11) in ANALYSIS_module_export.md; no code before that
 details: ANALYSIS_module_export.md
 updated: 2026-12-02
 ---
@@ -12,10 +12,10 @@ updated: 2026-12-02
 
 ## Resume state
 
-Analysis only so far, by the owner's request (REQUEST_module_export.md R1); committed on
-the branch, not pushed. The design passed its independent review (REVIEW_LOG.md, row of
-2026-11-30); the owner then added the module note and the blind check (R3), reviewed on
-their own (row of 2026-12-02), and settled that a partial export carries only what
-pertains to it (R4, R5: guide scope, detached parents, children shown to the person);
-the owner's approval and the open questions of the Diary come before any code. Probes: `sh ai_docs/solutions/harness_module_export/probe.sh
-<sdlc_check.py> <empty dir>` and `python links.py <docs root> <topic slugs> <analysis stems>`.
+Analysis only, by the owner's request (REQUEST_module_export.md R1); committed on the
+branch up to R5, not pushed. On 2026-12-02 the owner redirected the design (R6-R11): what
+surrounds a selection is shown already selected; the module guide is followed on the
+person's yes; an imported topic is merged into the receiver's graph; the seal is on rows;
+a newer version updates. The analysis was rewritten whole; its full design review and the
+owner's approval, with the open questions of the Diary, come before any code. Probes:
+`sh ai_docs/solutions/harness_module_export/probe.sh <sdlc_check.py> <empty dir> [today|after]`.
