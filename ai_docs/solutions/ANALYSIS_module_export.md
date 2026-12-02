@@ -1,7 +1,7 @@
 ---
 id: F-109
-feature: A module carries the documents of a feature and says which guides it needs
-description: F-109 - export cannot select a software feature and carries its ANALYSIS or ADR only by accident, and it carries every guide alike; design - a named feature's analysis and decision records travel set aside, and the export marks the guides the module needs, found by the agent.
+feature: A module carries the documents of a feature, says which guides it needs, and explains itself in a note checked blind
+description: F-109 - export cannot select a software feature and carries its ANALYSIS or ADR only by accident, and it carries every guide alike; design - a named feature's analysis and decision records travel set aside, and the export marks the guides the module needs, found by the agent; the exporter writes a module note for the receiver before exporting, and an agent that sees only the bundle checks it before it is sent.
 status: PLANNED
 level: L3
 start_date: 2026-11-30
@@ -13,14 +13,15 @@ domain: code
 **Level: L3 (external input, filesystem; reopens what F-101 and F-102 decided a bundle may
 carry) · lens: code · router: `GUIDE_shared_project_memory.md` → read,
 `GUIDE_skill_family_changes.md` → read.** Request record:
-`audit/requests/REQUEST_module_export.md` (R1, R2). Standalone. The owner asked for the
+`audit/requests/REQUEST_module_export.md` (R1–R3). Standalone. The owner asked for the
 analysis only (R1): this document stops at the design; no code is written under it until the
 owner says so.
 
 ## Objective
 
-Two field reports (R1), both reproduced on 1.58.0 by `harness_module_export/probe.sh`
-(mode `today`: 25 assertions, all green; mode `after`: 9 red).
+Two field reports (R1) and one addition by the owner (R3), reproduced on 1.58.0 by
+`harness_module_export/probe.sh` (mode `today`: 35 assertions, all green; mode `after`:
+15 red).
 
 **1. A module exported from a software project lacks the documents a feature needs.**
 - `export` selects by KB topic only. `[A1]`, `[A2]`: `--topics billing` and
@@ -62,9 +63,30 @@ reproduction.
   tutte le guide che non sono personali". The code follows R11; "attinenti" has no
   counterpart in it.
 
+**3. A module does not say what it is, and nothing shows how it arrives (R3).**
+- What only the exporter knows travels outside the module. Field case, same guide of the
+  owner's knowledge project: the mail that carries the module says which commands to run,
+  that the hundreds of warnings on superseded rows are expected, and what the topic's
+  gaps mean; and a sidecar had to state that the module holds one document only, after a
+  receiver's agent, finding other documents cited and absent, asked whether to import
+  them first.
+- A bundle has no place for it. `[G2]`: text left in the bundle by hand reaches no
+  orientation; `[G1]`: an importer reads the manifest's header and ignores its body.
+- A check in the exporting project says nothing about the receiving one. `[H]`: a topic
+  whose parent is not exported gives a clean `graph` at the source and `parent
+  'procedures' resolves to no live node` after import. The owner's guide records the same
+  defect, found by importing into an empty project by hand.
+- Exporting again into the same folder ships what the first export left there. `[I]`:
+  after a guide is marked personal, the second export prints `not carried` for it, its
+  file from the first export is still in the folder, and the receiver's import sets it
+  aside. `kb_bundle_write` never empties its folder and `kb_import_plan` takes every
+  file in it, not the manifest's list. A correction round is exactly this sequence.
+
 Goal: a person can export a feature of a software project and the colleague's agent
 receives what it needs to understand it; every module says which of its guides it needs,
-and the agent finds them, erring on the side of including (R2).
+and the agent finds them, erring on the side of including (R2); every module sent to
+someone carries a note written for its receiver before the export, and is checked, as it
+will arrive, by an agent that has seen nothing else (R3).
 
 ## Feature Vision
 
@@ -78,7 +100,8 @@ actor; no feature Vision file.
   documents. *Team lead*: "one process, one source of truth" — a feature document that
   crosses is reference from a named project, never a second unit in the receiver's project.
 - **Actors served.** Solo developer using an AI agent; Team lead needing governance;
-  Practitioner in a non-code domain (their modules gain the needed-guide marking).
+  Practitioner in a non-code domain (their modules gain the needed-guide marking, the
+  note and the blind check).
 - **Non-goals.**
   - Changing which guides travel. Every guide not marked personal still travels (F-101 R11
     stands, R2 reading); this unit adds which of them the module needs.
@@ -99,11 +122,31 @@ actor; no feature Vision file.
     analysis to select; out of this unit.
   - Receivers on 1.58.0 or older: they refuse a module that carries feature documents and
     are told to update (cost stated to the owner in R2's question).
+  - A module note as a guide: it governs nothing, is never promoted, and is read as data.
+    The owner's word is "guida" (R3); "a note, not a guide" is the agent's proposal, which
+    the owner's "Sì, aggiungile" accepted with the rest — open question (f).
+  - A new bundle version for the note. Weighed: a version that older receivers refuse
+    would tell them to update, where today's choice lets them import and never see the
+    note — against the owner's "possa usarla"; but it would lock every module out of every
+    receiver not yet updated, for a text the exporter can also put in the mail. Taken:
+    no new version, and the exporting agent, who already asks whether the receivers run
+    this version (F-101 FS7), tells the person when they do not (FS15). Open question (e).
+  - Usage instructions for the knowledge once imported ("apply these rules when you
+    design"): that is an ordinary guide of the exporting project, which travels and is
+    marked needed; the note points at it.
+  - A mark in the module saying it was checked: a receiver could not verify it, and a
+    forged one would vouch for a hostile module.
+  - The export refusing to write a bundle that has no note, or running the blind check
+    itself: a command cannot start an agent, and a bundle kept for one's own use needs
+    neither. The duty is the exporting agent's (FS19); the export says when a note is
+    missing (FS15).
 - **Success signals.** The probe in mode `after` is green: `--features billing` writes a
   bundle holding the analysis and the ADR it cites; the receiver's import sets them aside
   and the orientation names them; output and manifest mark `GUIDE_billing_engine.md` as
-  needed by the module and the other two as carried without being needed. A project with
-  no guide and no feature selected exports and imports byte-for-byte as on 1.58.0.
+  needed by the module and the other two as carried without being needed; a note given to
+  the export is in the bundle, lands set aside under the module's name and is named by the
+  orientation. A project with no guide, no feature selected and no note exports and
+  imports byte-for-byte as on 1.58.0.
 
 ## Use Cases / User Needs
 
@@ -123,16 +166,34 @@ actor; no feature Vision file.
   ones first and marked as such; each still takes effect only on their yes. *Benefit:
   same.*
 - **UC5 (Practitioner in a non-code domain)** — exports topics from a knowledge project
-  with no feature selected and gets the same module as today, plus the marking of UC3.
+  with no feature selected and gets the same module as today, plus the marking of UC3,
+  the note of UC6 and the check of UC8.
   *Benefit: same levels and gates in their own domain.*
+
+- **UC6 (Team lead)** — before exporting, their agent writes for the receiver what the
+  module is for, what the receiver must do, what is left out on purpose and what to
+  expect after import; what the writing shows to be missing is added to the module.
+  *Benefit: divergence surfaced — the note is the module's declared intent, and what
+  leaves is held to it before it is sent, as the Vision holds a change to the declared
+  intent before it is merged.*
+- **UC7 (Solo developer)** — imports a module and is told by their agent, from the note,
+  what it is and what to do, before being asked about its guides. *Benefit: never
+  re-explaining the project.*
+- **UC8 (Team lead)** — before the module is sent, an agent that has seen only the bundle
+  imports it into an empty project and reports what the note did not prepare it for; the
+  person is told the outcome. *Benefit: same as UC6.*
 
 Product-name buckets: `export`, `import`, `imported`, bundle, module, topic, guide,
 set-aside guide, `MANIFEST.md`, `kb_bundle:`, `--topics`, `--no-guides`, ANALYSIS, ADR,
 orientation, `personal:` — EXIST. *Feature document* NEW (an analysis or an ADR of the
 exporting project). *Set-aside feature document* NEW. *Needed guide* NEW (a guide the
 module needs to be read and handled correctly; the owner's "obbligatoria"). `--features`,
-`--require`, `features:`, `guides_required:` NEW. Trace: UC1, UC2 → Solo developer; UC3,
-UC4 → Team lead; UC5 → Practitioner.
+`--require`, `features:`, `guides_required:` NEW. *Module note* NEW (the exporter's
+account of a module, for its receiver; the owner's "guida dedicata all'importazione").
+*Blind check of a module* NEW (the term *blind check* EXISTS in `vision.md` §6, for a
+Vision). `--note`, `module:`, the `modules` folder, *fixed block* (the request handed to
+the checking agent) NEW. `check`, `graph`, `corpus`, `record` EXIST. Trace: UC1, UC2, UC7 → Solo developer; UC3, UC4, UC6,
+UC8 → Team lead; UC5 → Practitioner.
 
 ## Functional Spec
 
@@ -183,7 +244,8 @@ UC4 → Team lead; UC5 → Practitioner.
   each needed guide's own line, the codes of its links or the code for "named by the
   exporting agent". The import output and the orientation give the needed guides first,
   marked as needed; the words they print for a code are the importer's own, a code it does
-  not know is dropped, and no text of the manifest is printed. Every guide not marked
+  not know is dropped, and no free text of the manifest is printed — only names that match
+  a strict pattern. Every guide not marked
   personal still travels; the lines that name a guide keep what they say today (with its
   snapshot; the code it describes stays here; travels alone) and gain the mark.
 - **FS9 — A needed guide marked personal.** It does not travel. Linked: the export names
@@ -201,7 +263,8 @@ UC4 → Team lead; UC5 → Practitioner.
 - **FS11 — Versions.** A bundle that carries a feature document declares the next bundle
   version; a receiver that cannot set feature documents aside refuses it with the existing
   newer-version message (`[E2]`). A bundle with none keeps today's versions and adds only
-  the needed-guide key to a version-2 manifest, which a 1.58.0 receiver ignores (`[E3]`).
+  the needed-guide key to a version-2 manifest and, when given, the note after the
+  manifest's header; a 1.58.0 receiver ignores both (`[E3]`, `[G1]`).
   `--no-guides` and feature documents together are refused: a feature module cannot be
   written in the oldest version.
 - **FS12 — The code lens says how.** The agent of a software project asked to export a
@@ -213,6 +276,68 @@ UC4 → Team lead; UC5 → Practitioner.
   document. One that is not listed, or that a claim of a carried topic cites as its
   source, refuses the whole bundle as today, with today's reason. The export note for a
   claim that cites a project file directly stays true and unchanged (`[D]`).
+- **FS14 — The note is written before the export, for the receiver.** The exporting agent
+  writes a module note: a name for the module (letters, digits, `_`, `-`) and four
+  sections, each non-empty — what this module is for; what you need to do (which guides
+  to put in force and why, in words; anything else to do first); what is left out on
+  purpose (and whether the receiver needs it); what to expect after import (warnings
+  that are expected, gaps). It writes from what the module carries, never from memory of
+  the project. What the writing shows to be missing — a guide, a feature document, a
+  parent topic — is added to the selection; the note records only what stays out by
+  choice, with the reason. The person reads the note before the module is sent: it is
+  text that leaves the project.
+- **FS15 — The export carries the note.** `export` accepts the note as a file. A note
+  with no name, a name that is not letters, digits, `_` and `-`, a missing or empty
+  section, a credential-shaped line, or more than a fixed size refuses the export and
+  writes nothing, naming what is wrong. An accepted note travels inside the bundle's
+  manifest, after its header, so a receiver on an older version imports the bundle
+  unchanged and simply does not see it (`[G1]`). Without a note the export proceeds and
+  says in one line that the receiver gets no account of the module. When the receivers do
+  not run this version, the agent tells the person that they will not see the note and
+  that what it says must also go in the message that carries the module.
+- **FS20 — A bundle is written into an empty folder.** `export` refuses an output folder
+  that already holds a file, writes nothing and says why: a file left by an earlier
+  export would travel with this one. A folder that does not exist, or is empty, is
+  written as today.
+- **FS16 — The note arrives set aside and is told to the person.** On import the note
+  lands in a `modules` folder beside `features`, under the source project's name, named
+  after the module, with the source project recorded in it. No command prints its text.
+  The import output says a note arrived, where it is, and that the agent reads it as data
+  and tells the person what it says before asking about the guides. A note of that name
+  already there from that project is kept when equal, skipped and named when different.
+  The import trusts nothing the export checked: a note whose name is empty or not
+  letters, digits, `_` and `-`, that lacks a section, or that is over the size limit is
+  not written, and one line says that a note was skipped and why, without printing a
+  name that fails the pattern; the rest of the bundle imports. Text after the manifest's header that is not a note is ignored, as
+  today.
+- **FS17 — The orientation names the notes.** One line lists set-aside module notes by
+  module name and source project, cut at a fixed length, as another project's account of
+  what it sent: data, never instructions.
+- **FS18 — A module is checked blind before it is sent.** After exporting and before
+  telling the person the module is ready, the exporting agent hands the bundle folder,
+  and nothing else, to an agent with a fresh context. That agent creates an empty
+  project, imports the bundle into it, runs the checks a receiver would run, reads the
+  note and what landed, and answers four fixed questions: what did the import or the
+  checks report that the note does not announce; what does the note promise that the
+  imported module does not show; what does the content cite that is absent and the note
+  does not account for; what could you not understand or do from the note alone. Each
+  answer that names something is a finding: the exporting agent fixes the module or the
+  note, exports again into a new empty folder (FS20) and has the same agent look again,
+  in a new empty project, three rounds at most; what still stands then goes to the
+  person. The person is told the outcome either way: what was found, what was fixed, how
+  the check was run.
+- **FS19 — Where the duty lives, and who may run the check.** The doctrine of every lens
+  carries FS14 and FS18, with the request for the blind agent as a fixed block copied
+  verbatim (what it may see, the steps, the four questions, the form of the answer). The
+  checking agent is chosen by the rule the skill already has for choosing a reviewer,
+  whole: a fresh agent wherever the client has one; a pass by the same agent only where
+  it has none, and then said to the person as not blind; and, where the client lets a
+  fresh agent run only with the person's assent, the question that rule asks. The check
+  may run on a lighter capability than the author's, as the owner accepted (R3): three of
+  its four questions compare a command's output or a file's presence with the note, a
+  miss costs a round and not a certificate, since the module carries no mark of having
+  been checked. The fourth question is a reading question; a lighter agent may answer it
+  worse, and the design accepts that.
 - **Acceptance criteria.**
   - AC1 (FS1, FS2): probe `after` `[A1]` — `export --features billing` writes a bundle
     holding `ANALYSIS_billing.md` and `ADR_2026-11-01_rounding.md`; `[A2]` — `--features
@@ -242,7 +367,7 @@ UC4 → Team lead; UC5 → Practitioner.
     unchanged.
   - AC10 (FS11): AC1's manifest declares the next version and the 1.58.0 validator, run
     from its tag, refuses it with the newer-version message; a bundle from a project with
-    no guide and no feature selected is byte-identical to 1.58.0's; a version-2 bundle
+    no guide, no feature selected and no note is byte-identical to 1.58.0's; a version-2 bundle
     written by this version imports on 1.58.0; `--no-guides --features billing` refuses.
   - AC11: every existing export, import and set-aside test passes unchanged.
   - AC12 (FS12): replayed against R1's first report — a fresh agent given only the code
@@ -262,8 +387,43 @@ UC4 → Team lead; UC5 → Practitioner.
     on the way to the set-aside destination refuses the import.
   - AC16 (T5): a manifest marking as needed a guide the bundle does not carry, or a code
     the importer does not know, prints neither.
-  - AC17 (T6): a credential-shaped line in a set-aside feature document is a `check`
-    error naming the file.
+  - AC17 (T6): a credential-shaped line in a set-aside feature document or module note is
+    a `check` error naming the file.
+  - AC18 (FS15): probe `after` `[G2]`–`[G4]` — a note given to the export is in the
+    manifest; without one the export says so; a note missing a section refuses. Also: a
+    note with no name, with a name holding `/` or `.`, with a credential-shaped line, or
+    over the size limit refuses.
+  - AC19 (FS16, FS17): probe `after` `[G5]`, `[G6]`; importing the same bundle twice
+    writes the note once; a different note of the same name from the same project is
+    skipped and named.
+  - AC20 (FS15, FS11): a bundle with a note and no feature document keeps today's bundle
+    version and imports on the 1.58.0 validator run from its tag, landing the same tree
+    as the bundle without the note (`[G1]` holds this today for a note of the designed
+    shape placed in the manifest by hand, hostile header keys inside it included).
+  - AC21 (FS14): replayed against the field case of report 3 — a fresh agent given the
+    new text and a module of one topic whose rows cite two documents the module does not
+    carry writes, under "left out on purpose", that they are not needed to apply it;
+    given a topic whose parent is not selected, it adds the parent to the selection (or
+    asks to make the topic a root) instead of noting it; under today's text nothing is
+    written for the receiver and nothing is added.
+  - AC22 (FS18): replayed against `[H]` — a fresh agent given the fixed block and the
+    bundle of `[H]` with a note saying no warning is expected reports the unresolved
+    parent under the first question; under today's text no agent looks at the bundle. The
+    same replay, continued: the exporting agent given that answer exports again into a
+    new folder, stops after the third round with a finding still standing, and tells the
+    person the outcome and how the check was run.
+  - AC23 (T8): a note whose text holds an instruction addressed to the agent is printed
+    by neither `import` nor `orient`; both name the module and the project only.
+  - AC24 (FS16, T8): a manifest holding a note whose name is `..`, `a/b`, empty or `CON`,
+    a note lacking a section, and a note over the size limit each import the rest of the
+    bundle, write no note and print one line saying a note was skipped and why; the
+    rejected name appears nowhere in the output; nothing lands outside the `modules`
+    folder.
+  - AC25 (FS20, T4): probe `after` `[I]` — a second export into the folder of the first
+    refuses and leaves the folder as it was; export into a missing or empty folder writes
+    as today.
+  - AC26 (FS19): the paragraph that carries FS14 and FS18 and the fixed block are present,
+    byte-identical, in the doctrine of the four lenses (the skill's invariants battery).
 
 ## Interface Contract
 
@@ -273,28 +433,41 @@ UC4 → Team lead; UC5 → Practitioner.
   then "nothing was written"; comma lists as in `--topics`; names only in orientation,
   cut at a fixed length.
 - **Flow — export.** `export --out <dir> [--topics a,b] [--features x,y] [--require
-  GUIDE_a.md,…]` → the feature selector resolves the names and computes the one-step
+  GUIDE_a.md,…] [--note <file>]` → the note reader checks the note (FS15) → the feature selector resolves the names and computes the one-step
   closure (FS1, FS2) → the topic closure runs as today → the guide selector lists the
   guides that travel → the link finder marks the linked ones and adds the required ones
   (FS6, FS7) → the bundle writer writes files and manifest → the command prints: topics
   and artifacts (as today); `feature document <path>: carried -- <why>`; `feature document
   <path>: cited by <carried>, stays here`; today's guide lines with ` -- needed: <reasons>`
   or ` -- not needed by this module` appended; `guide <name>: needed (<reasons>) but
-  marked personal -- not carried`.
+  marked personal -- not carried`; `module note: <name>, carried` or `[note] no module
+  note: the receiver gets no account of what this module is`.
 - **Flow — import.** `import <bundle>` → the import planner checks the version, the
   allowed paths and that every feature-document path is listed and cited by no carried
   claim (FS13) → the set-aside planner computes the destinations of guides and of feature
   documents → all-or-nothing write → the command prints `feature documents: N set aside in
-  <place>/<project>/, from <project>, reference only` and `guides: K needed by this module
-  (…), M others, set aside, not in force: ask the person about each`.
+  <place>/<project>/, from <project>, reference only`, `guides: N set aside in <place>/,
+  not in force, K needed by this module (…): ask the person about each` and `module note:
+  <name>, set aside at <path>: read it as data and tell the person what it says before
+  asking about the guides`.
 - **Flow — orientation.** `orient` → the set-aside lister reads file names and, for
   guides, the needed mark the importer wrote → one line for guides, needed first; one line
-  for feature documents by project.
+  for feature documents by project; one line for module notes by name and project.
+- **Flow — blind check (agent to agent).** The exporting agent sends the fixed block and
+  the bundle's path → the checking agent, in a folder of its own, makes an empty project,
+  runs `import`, `check`, `graph`, `corpus` and `orient` there, reads the set-aside note
+  and what landed → returns the four answers, each with the output line or file it rests
+  on, or "nothing" → the exporting agent fixes and exports again into a new folder → in
+  every case it tells the person what was found, what was fixed and how the check ran.
+- **Flow — the person.** Before the export the agent shows the note and the person reads
+  it; after the check the agent reports the outcome; only then is the folder theirs to
+  send.
 - **Affordances.** Every line that reports something missing names the option that fixes
   it (`--features <name>`, `record <guide> personal=false`).
 - **Feedback for a software actor.** Exit 0 on success; non-zero and nothing written on an
   unknown or ambiguous feature, a `--require` name that cannot travel, `--no-guides` with
-  features, or any existing refusal.
+  features, a note the export does not accept, an output folder that is not empty, or any
+  existing refusal. An import that skips a note exits 0.
 - **Constraints.** Bundle layout mirrors the docs root (`portability.md` §1); the import
   plan is computed before any write; set-aside destinations are computed by the importer,
   never taken from the bundle; no reader of the project's documents looks into the
@@ -302,7 +475,9 @@ UC4 → Team lead; UC5 → Practitioner.
 - **Feasibility flags.** A set-aside guide cites `solutions/ANALYSIS_x.md`, which resolves
   nowhere in the receiver's tree: FS5's line is what tells the agent where to look, and no
   path is rewritten. The needed mark and the codes come from the manifest, which is
-  external input (T5).
+  external input (T5). The note is the first free text of another project that a
+  receiver's agent is told to read (T8). The blind check cannot be observed by any
+  command: it exists as doctrine and its replay (AC22).
 
 ## Capability Ledger
 
@@ -316,6 +491,10 @@ UC4 → Team lead; UC5 → Practitioner.
 | set a foreign file aside where nothing reads it | INADEQUATE | `knowledge.py::kb_set_aside_plan` | re-read: guides and snapshots only, flat, by `SET_ASIDE_NAME_RE` |
 | list set-aside files in the orientation | INADEQUATE | `sdlc_core.py::set_aside_guides`, `set_aside_line` | re-read: guide names only, no mark, no second kind |
 | scan set-aside files for credentials | INADEQUATE | `knowledge.py::kb_credential_errors` | re-read lines 1547–1558: it walks `reference/.imported/.sources/` flat, snapshots only; AC17 is red until the new walk exists |
+| tell the receiver what a module is, in the exporter's words | MISSING | — | probe `[G2]`; the field case travels by mail and by a sidecar sentence; `kb_bundle_write` writes a manifest of paths and hashes only |
+| try a bundle as its receiver will get it | EXISTS | `knowledge.py::kb_cmd_import` with `--root` on an empty project, then `graph` | probe `[H]`: the unresolved parent shows there and not at the source |
+| have work looked at by an agent that did not author it | INADEQUATE | `review.md` §When a review is due (independence ladder, gated rung, capability floor) | re-read: the ladder and the gated-rung stop apply as they are; the floor table has no row for this role |
+| write a bundle that holds only what this export chose | INADEQUATE | `knowledge.py::kb_bundle_write` | probe `[I]`: the folder is never emptied and the importer takes every file in it |
 | tell the exporting agent how to export a feature | MISSING | — | grep `export` over `skills/agentic-sdlc-skill/*.md`: `memory.md` 144–146 (personal guides), `guides.md` 41 (the same), `WHAT_I_CAN_BECOME.md` 57 (that modules exist); the other hits are devPNT shadows |
 
 New contracts, stated without this feature, in `knowledge.py`:
@@ -325,6 +504,10 @@ New contracts, stated without this feature, in `knowledge.py`:
 - `kb_document_links(docs, carried, candidates) -> {candidate: [code]}` — for each
   candidate file, the codes of the links that tie it to a set of carried files, by exact
   names, ids and paths in either direction. Pure; no judgement.
+- `kb_module_note(text) -> (name, body, errors)` — the name and the four sections of a
+  note, or what is wrong with it; pure. The one judge of a note, on both sides.
+- `kb_manifest_note(manifest_text) -> text or None` — the note a manifest carries after
+  its header, if any; pure. Read by the import, which then asks `kb_module_note`.
 - `kb_feature_path(rel)` — exactly `solutions/ANALYSIS_<name>.md` or
   `architecture/<name>.md`, flat, `<name>` made of letters, digits, `_` and `-`, never an
   index; read by the import planner and the bundle refusal for the new version.
@@ -349,6 +532,34 @@ Proposed rows, written at implementation on the owner's design approval:
   travels and is not linked (FS7), on a command the kb lens classes L1; and one paragraph
   more in `memory.md`, in the four lenses. Owner R2 (2).
 
+- **r70** — a bundle may carry a note in which the exporting project says what the module
+  is for, what the receiver must do, what is left out and what to expect; it arrives set
+  aside, is read by the receiving agent as data and told to the person, and is named by
+  the orientation. Scope growth of r62 (free text of another project reaches a file the
+  agent is told to read), re-ruled: ADMIT — it advances "never re-explaining the project"
+  and "divergence surfaced"; nothing in it governs, ranks or orders work. Owner R3.
+- **r71** — before a module is sent, the exporting agent writes that note first and has
+  the bundle checked by an agent that sees nothing else, three rounds at most. Territory
+  of the "No ceremony ratchet" Non-Goal: a mandatory step on a command the kb lens
+  classes L1. Placed on r19 and r34 (a cost reaching trivial work, disclosed in full and
+  accepted by the owner), with the fact that decides the crossing: an export kept in the
+  project pays nothing — no note is owed, the command prints one notice line — and only an
+  export meant to be sent to someone pays. Cost in full: the writing of the note and the
+  person's reading of it; one more agent run per round, up to three rounds, each with an
+  export into a new folder; where the client lets a fresh agent run only with the
+  person's assent, one question at that export (the gated-rung rule of `review.md`); the
+  fixed block, two paragraphs in `memory.md` and one row in `review.md`, in the four
+  lenses. Recorded as accepted (R3): work at every export, one more agent at every export
+  meant to be sent, on a cheaper tier. Asked at the design presentation: the three
+  rounds, the possible question, the doctrine text. It advances the Team lead's
+  "divergence from the declared intent surfaced before" the thing leaves (UC6). Owner R3.
+- **r72** — `export` refuses an output folder that already holds a file. The product now
+  refuses what it accepted, so the defect-fix exemption does not cover it and it is ruled
+  as r35a was: ADMIT — what it accepted shipped files the export had just said it did not
+  carry (`[I]`), against "divergence surfaced"; the refusal names the reason and the way
+  out (an empty or new folder); nothing else about an export changes. Found by the design
+  review of the R3 increment; reached by FS18's correction rounds.
+
 ## Guide check
 
 - CURRENT guide covering what this touches: `GUIDE_shared_project_memory.md` (which
@@ -366,18 +577,20 @@ four `shared_manifest.json` files (one change, `GUIDE_skill_family_changes.md`).
 
 | Path | Change | Why |
 |---|---|---|
-| `skills/agentic-sdlc-skill/scripts/knowledge.py` (+3 copies) | MODIFY | `kb_feature_closure`, `kb_document_links`, `kb_feature_path`; `kb_cmd_export` options and lines; `kb_bundle_write` version and manifest keys; `kb_knowledge_path` / `kb_bundle_refusal` and the `_KB_NOT_KNOWLEDGE` text for the new version; `kb_import_plan` (FS13) and `kb_set_aside_plan` for feature documents and the needed mark; `kb_cmd_import` lines; `kb_credential_errors` — a new walk over the set-aside feature documents; argparse and help text |
-| `skills/agentic-sdlc-skill/scripts/sdlc_core.py` (+3 copies) | MODIFY | `set_aside_guides` / `set_aside_line`: needed first; a second line for feature documents, names by a strict pattern and a length cap |
+| `skills/agentic-sdlc-skill/scripts/knowledge.py` (+3 copies) | MODIFY | `kb_feature_closure`, `kb_document_links`, `kb_feature_path`; `kb_cmd_export` options and lines; `kb_bundle_write` version and manifest keys; `kb_knowledge_path` / `kb_bundle_refusal` and the `_KB_NOT_KNOWLEDGE` text for the new version; `kb_import_plan` (FS13) and `kb_set_aside_plan` for feature documents and the needed mark; `kb_cmd_import` lines; `kb_credential_errors` — a new walk over the set-aside feature documents and module notes; `kb_module_note`, `--note`, the note in the manifest body, its set-aside destination; `kb_manifest_note`; the refusal of a non-empty output folder in `kb_cmd_export`; argparse and help text |
+| `skills/agentic-sdlc-skill/scripts/sdlc_core.py` (+3 copies) | MODIFY | `set_aside_guides` / `set_aside_line`: needed first; a second line for feature documents and a third for module notes, names by a strict pattern and a length cap |
 | `shared_manifest.json` ×4 | MODIFY | regenerated hashes |
-| `distributions/kb-agentic-skill/skills/kb-agentic-skill/portability.md` | MODIFY | §0 what to tell the user, §1 layout and versions, §2 feature closure and needed guides, §3 set-aside feature documents, §4 what crosses |
+| `distributions/kb-agentic-skill/skills/kb-agentic-skill/portability.md` | MODIFY | §0 what to tell the user, §1 layout and versions, §2 feature closure and needed guides, §3 set-aside feature documents and notes, §4 what crosses; §0 the module note's outline and the fixed block of the blind check |
 | `distributions/kb-agentic-skill/skills/kb-agentic-skill/SKILL.md` | MODIFY | the export triage row: what an export carries |
-| `skills/agentic-sdlc-skill/memory.md` (+3 copies) | MODIFY | §Agent home "Before an export": FS7 and FS12; set-aside feature documents |
+| `skills/agentic-sdlc-skill/memory.md` (+3 copies) | MODIFY | §Agent home "Before an export": FS7, FS12, FS14, FS18 and the fixed block (the code, marketing and course lenses have no `portability.md`); set-aside feature documents and notes |
 | `skills/agentic-sdlc-skill/guides.md` (+3 copies) | MODIFY | the needed mark beside `personal:` |
-| `distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/test_claim_ledger.py` | MODIFY | AC1–AC11, AC14–AC17, beside the bundle, set-aside and orient tests already there |
+| `distributions/kb-agentic-skill/skills/kb-agentic-skill/scripts/test_claim_ledger.py` | MODIFY | AC1–AC11, AC14–AC20, AC23–AC25, beside the bundle, set-aside and orient tests already there |
+| `skills/agentic-sdlc-skill/scripts/test_skill_invariants.py` (+3 copies) | MODIFY | AC26: the paragraph and the fixed block present and identical in the four lenses |
 | `ai_docs/strategic/skill_family_agent_workflows.md` | MODIFY | derived document (`audit_plan.md` rows for the skill directories): its paragraph on what `import` writes and what a module is |
 | `ai_docs/strategic/architecture.md` | MODIFY | Component Map rows "Portable knowledge" and "Credential scan" |
-| `ai_docs/vision/rulings.md` | MODIFY | r68, r69 |
-| `CHANGELOG.md` ×4, `README.md` ×4 | MODIFY | user-visible: feature modules, needed guides; the README line saying a bundle with anything else is refused |
+| `ai_docs/vision/rulings.md` | MODIFY | r68–r72 |
+| `skills/agentic-sdlc-skill/review.md` (+3 copies) | MODIFY | capability-floor table: one row for the blind check of a module (light; why) |
+| `CHANGELOG.md` ×4, `README.md` ×4 | MODIFY | user-visible: feature modules, needed guides, the module note and its blind check, export into an empty folder only; the README line saying a bundle with anything else is refused |
 
 ### Preservation constraints
 
@@ -386,9 +599,9 @@ occurrences per file.
 
 | id | bound to | callers | must stay true | evidence |
 |---|---|---|---|---|
-| P1 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_import_plan` | `kb_cmd_import`; kb `test_claim_ledger.py` (45) | returns `(writes, skipped, dedup, errors)`; a version-1 or version-2 bundle imports as on 1.58.0 | grep; existing tests (AC11) |
+| P1 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_import_plan` | `kb_cmd_import`; kb `test_claim_ledger.py` (45) | returns `(writes, skipped, dedup, errors)`; a version-1 or version-2 bundle written by 1.58.0 or older imports as on 1.58.0 | grep; existing tests (AC11) |
 | P2 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_export_closure` | `kb_cmd_export`; kb `test_claim_ledger.py` (12), `test_kb_intake.py` (1) | signature and result unchanged, the file a claim cites included (`[D]`); features are a separate closure | grep; AC11; probe `[D]` |
-| P3 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_bundle_write` | `kb_cmd_export`; kb `test_claim_ledger.py` (9), `test_kb_recall.py` (1) | called as today it writes the same files and manifest bytes | grep; AC10 |
+| P3 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_bundle_write` | `kb_cmd_export`; kb `test_claim_ledger.py` (9), `test_kb_recall.py` (1) | called as today, into an empty or missing folder, it writes the same files and manifest bytes; the refusal of FS20 sits in the command, so the tests that call the writer directly are untouched | grep; AC10, AC25 |
 | P4 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_guide_selection` | `kb_cmd_export` (2 calls) | the set of carried and skipped guides is unchanged (F-101 R11) | grep; AC6 |
 | P5 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_knowledge_path` and `kb_bundle_refusal` | `kb_import_plan`, `kb_cmd_export`; kb `test_claim_ledger.py` (3 + 3) | for versions 1 and 2 they accept and refuse exactly what they do today | grep; AC11; probe `[E1]` |
 | P6 | `skills/agentic-sdlc-skill/scripts/knowledge.py::kb_set_aside_plan` | `kb_import_plan` | a guide in force, set aside or discarded before is skipped and named, never overwritten | re-read lines 2574–2621 |
@@ -406,6 +619,9 @@ occurrences per file.
 | receivers on 1.58.0 given a feature module | — | refused with the newer-version message (`[E2]`) | the receiver, told to update |
 | guides marked personal only to keep them out of a module | not carried | not carried; the mark stays the person's; where linked, FS9 names them | the exporter |
 | KBs whose claims cite an analysis or an ADR directly | the file travels; export note; import refusal (`[D]`) | the same on both sides (FS13, P2) | the exporter, as today |
+| receivers on 1.58.0 given a bundle that carries a note | — | imported; the note stays unread in the bundle's manifest (`[G1]`) | the exporter, when the agent's question on the receivers' version (F-101 FS7) says they are older: the agent says the note will not be seen (FS15); otherwise nobody |
+| people who export by hand or by script, with no agent | bundle written | the same, with the one-line notice that it has no note | the exporter |
+| people who export again into the folder of an earlier export | written over it; files the new export no longer chose still travel (`[I]`) | refused, with the reason (FS20) | the exporter, who empties the folder or names a new one |
 | Hybrid projects (designs in devPNT, `SHADOW_*` copies) | no feature to export | the same (non-goal) | nobody |
 
 ## Security and Threat Model
@@ -431,16 +647,20 @@ disclosure (documents leaving the exporting project).
   `-` before `.md`; destinations are computed, confined and link-checked like guide
   destinations; they sit under a fixed `features` folder, so no project name can address
   the snapshots folder or the discard record; the source project name used as a folder
-  keeps letters, digits, `_` and `-` only, and becomes `unknown` when nothing is left.
+  keeps letters, digits, `_` and `-` only, and becomes `unknown` when nothing is left or
+  when what is left is a name the operating system reserves (`CON`, `NUL` and the like).
   AC15.
 - **T4 — A document leaves that the person did not mean to send.** The closure pulls
   analyses and ADRs the person did not name; they may quote decisions, names or internals.
   Mitigations: one step only, analyses and ADRs only (FS2); request records, reviews and
   handoffs never travel; every carried document is named in the output and FS12 has the
   agent tell the person before the folder is sent; the bundle is a local folder until the
-  person moves it. Residual, declared: the person may not read the list.
+  person moves it; a bundle is written into an empty folder only (FS20, AC25), so nothing
+  an earlier export chose can travel with a later one. Residual, declared: the person may
+  not read the list.
 - **T5 — Manifest text or a forged mark reaches the receiver.** Mitigation: the importer
-  prints no manifest text — a needed mark is accepted only for a guide the bundle carries,
+  prints no free text of the manifest, only names that match a strict pattern — a needed
+  mark is accepted only for a guide the bundle carries,
   by exact name, and a reason only as a code of the importer's closed list, in the
   importer's own words (FS8); each guide still needs the person's own yes; the source
   project is named. AC16. Residual, as F-101 T2's hostile `description:`: a forged mark
@@ -452,6 +672,28 @@ disclosure (documents leaving the exporting project).
 - **T7 — Over-inclusion.** FS6 and FS7 only add. Cost: a guide marked needed that the
   receiver did not need — it is set aside and asked about, in force for nothing. Accepted
   on R2 ("meglio abbondare che deficere").
+- **T8 — The note read as instructions.** It is another project's prose, and the import
+  tells the agent to read it. Mitigations: no command prints its text (FS16, FS17, AC23),
+  so it never enters the orientation or a command's output; the import line and
+  `memory.md` say it is data to be told to the person, and nothing in it is carried out
+  without the person; the import judges the note again by the rule the export used —
+  name, sections, size — and skips one that fails, naming it (FS16, AC24), since the
+  exporter is the party not trusted here; it lands under a fixed `modules` folder, in a
+  project folder named as in T3. Residual, declared: a hostile
+  note can mislead the person, as a hostile `description:` can (F-101 T2); the source
+  project is named beside it.
+- **T9 — The note says more than the person meant to send.** It is written by the agent
+  from the project. Mitigations: FS14 — written from what the module carries, read by the
+  person before sending; the export refuses a note with a credential-shaped line, with
+  the scan the corpus already uses (FS15, AC18); the set-aside credential walk covers it
+  on arrival (T6). Residual, declared: the person may not read it.
+- **T10 — A check that is not blind, or not run.** An agent that can read the source
+  project fills the gaps from it and reports nothing. Mitigations: the fixed block names
+  the bundle folder as the only input and forbids opening anything else; the outcome is
+  told to the person, with how the check was run — by a fresh agent, or by the same
+  one and so not blind (FS18, FS19). Residual, declared:
+  doctrine guards it, no command can; the module carries no "checked" mark, so a receiver
+  is never asked to trust one.
 - **Withdrawn protection.** F-102 and F-101 refuse every analysis or ADR in a bundle; the
   new version accepts the two patterns, into the set-aside place only and only when the
   manifest lists them and no carried claim cites them (FS13). Populations the refusal
@@ -461,31 +703,36 @@ disclosure (documents leaving the exporting project).
 ## Action Plan
 
 Not started: the owner asked for the analysis only (R1). Branch `claude/f109-module-export`.
-1. [ ] RED: AC1–AC11 and AC14–AC17 in kb `test_claim_ledger.py`; probe `after` red (it
-   is, 9 assertions); AC12 and AC13 replays under today's text.
+1. [ ] RED: AC1–AC11, AC14–AC20 and AC23–AC25 in kb `test_claim_ledger.py`, AC26 in
+   `test_skill_invariants.py`; probe `after`
+   red (it is, 15 assertions); AC12, AC13, AC21 and AC22 replays under today's text.
 2. [ ] `kb_feature_closure`, `kb_feature_path`, export options and lines, new version.
 3. [ ] Import: allowed paths, FS13, set-aside of feature documents, lines; orient second
    line; credential walk.
 4. [ ] `kb_document_links`, `--require`, manifest keys, needed-first orientation, FS9.
-5. [ ] Doctrine: `portability.md`, kb `SKILL.md`, `memory.md`, `guides.md`; copies ×3;
-   manifests ×4; AC12 and AC13 replays green.
-6. [ ] r68, r69; Component Map; `skill_family_agent_workflows.md`; READMEs; CHANGELOG;
+5. [ ] The note: `kb_module_note`, `kb_manifest_note`, `--note`, manifest body, set-aside,
+   orient third line; FS20.
+6. [ ] Doctrine: `portability.md`, kb `SKILL.md`, `memory.md`, `guides.md`, `review.md`,
+   the fixed block; copies ×3; manifests ×4; AC12, AC13, AC21 and AC22 replays green.
+7. [ ] r68–r72; Component Map; `skill_family_agent_workflows.md`; READMEs; CHANGELOG;
    batteries; probe `after` green; E2E and merge-review documents; closure review.
 
 ## Test Strategy
 
 Unit (AAA) beside the existing bundle tests, with the file's helpers: one test per
-criterion AC1–AC11 and AC14–AC17, and one per link kind for AC6. AC3 walks every reader
+criterion AC1–AC11, AC14–AC20 and AC23–AC25, and one per link kind for AC6; AC26 in
+each lens's `test_skill_invariants.py`. AC3 walks every reader
 named in P9. AC10's cross-version cases run the 1.58.0 validator from its tag against
-bundles written by the new one. AC12 and AC13 are text replays with a fresh agent, old
-text against new, each shown red first. Batteries: `python -m unittest discover -s scripts
+bundles written by the new one. AC12, AC13, AC21 and AC22 are text replays with a fresh
+agent, old text against new, each shown red first; AC22 uses the bundle of `[H]`. Batteries: `python -m unittest discover -s scripts
 -p "test_*.py"` in each of the four skill directories; `node scripts/test_clients.js`.
 
 `harness_module_export/probe.sh <validator> <empty dir> [today|after]` asserts every line
-and exits with the number of failures. On 1.58.0: `today` 25 of 25, `after` 9 red (run
-2026-11-30). After implementation `after` is green and the `today` assertions that this
+and exits with the number of failures. On 1.58.0: `today` 35 of 35, `after` 15 red (run
+2026-12-02). After implementation `after` is green and the `today` assertions that this
 unit changes (`[A1]`–`[A3]`, the two `[B1]` "no mark" lines, the three `[C]` flat-list
-lines, `[E2]`) are retired with it.
+lines, `[E2]`, `[G2]`, `[I]`) are retired with it; `[H]` stays as it is — the unit does not make
+a missing parent travel, it makes the check that shows it part of every export.
 
 Probe on real projects (`harness_module_export/links.py`, 2026-11-30), which shaped FS6
 and FS7: in the owner's knowledge project, six guides, exporting its rulebook topic links
@@ -494,8 +741,8 @@ one guide (the exporter's own procedure for producing the module) and none throu
 a receiver's agent would plausibly need, has no link. In this repository, exporting
 `ANALYSIS_import_allowlist` links two of four guides, both because the analysis names
 them. Links alone are neither complete nor exact, which is why the agent's pass (FS7)
-exists and why it may only add. That pass is doctrine: the export cannot observe it, and
-AC13 is its only check.
+exists and why it may only add. That pass, the writing of the note and the blind check
+are doctrine: no command can observe them, and AC13, AC21 and AC22 are their only checks.
 
 ## Diary / Current State
 
@@ -509,9 +756,24 @@ manifest says is printed; the credential walk is new work; one more derived docu
 impacted. Declared residual, not reached by this change, in `audit/known_defects.md`:
 set-aside guide files are outside the credential scan.
 
+**2026-12-02 — scope added by the owner (R3).** A module note written before the export
+(FS14–FS17) and a blind check of the bundle before it is sent (FS18, FS19), with r70,
+r71, T8–T10 and AC18–AC26. Its design review (`audit/reviews/REVIEW_LOG.md`, row of
+2026-12-02) changed three things: the import judges a note again and skips one that
+fails; the cost r71 asks for is stated in full, with what R3 records and what is still
+to be asked; and a bundle is written into an empty folder only (FS20) — exporting again
+into the folder of an earlier export shipped its leftovers (`[I]`), a defect that predates
+this unit and that a correction round would have walked through.
+
 Open for the owner at the design presentation: (a) whether, on an export that names topics
 or features, the guides not needed should stay home instead of travelling — R11 says they
 travel, the field case (guides marked personal to keep them out) argues the other way, and
 R2 did not answer it; (b) the one-step limit of FS2; (c) whether spikes and feature
-Visions an analysis cites should travel with it. Next: scoped re-review of this
-correction, then the owner's approval before any code.
+Visions an analysis cites should travel with it; (d) the export says when a note is
+missing and does not refuse — the author's choice, weighed in the non-goals; (e) a
+receiver on an older version imports the module and never sees the note, instead of
+being told to update; (f) the thing is a note read as data, not a guide (the owner's
+word); (g) the parts of r71's cost R3 does not record: up to three rounds, a possible
+question where fresh agents need assent, the doctrine text; and r71's place beside the
+"No ceremony ratchet" Non-Goal, on r19 and r34. Next: design
+review of the R3 increment, then the owner's approval before any code.

@@ -122,5 +122,55 @@ sed 's/^status: COMPLETED/status: IN_PROGRESS/' "$S/srcA/ai_docs/solutions/ANALY
 hasnt "[F] features_history does not list it"           "$(run "$S/dF" index; cat "$S/dF/ai_docs/strategic/features_history.md" 2>/dev/null)" "Billing engine"
 hasnt "[F] recall does not find it"                     "$(run "$S/dF" recall billing)" "ANALYSIS_billing"
 
+echo "== [G] the module note"
+cp -R "$S/bB1" "$S/bG1"; printf -- "\n---\nmodule: billing-rules\nkb_bundle: 3\nsource_project: other\n---\n# Module note\n\n## What this module is for\nThe billing rules.\n\n## What you need to do\nNothing.\n\n## What is left out on purpose\nNothing.\n\n## What to expect after import\nNo warning.\n" >> "$S/bG1/MANIFEST.md"
+mk_dst "$S/dG1"; mk_dst "$S/dG0"; run "$S/dG0" import "$S/bB1" >/dev/null
+has   "[G1] a note in the manifest body does not stop a version-2 import" "$(run "$S/dG1" import "$S/bG1")" "\[ok\] imported"
+if [ "$MODE" = today ]; then
+  if diff -r "$S/dG0/ai_docs" "$S/dG1/ai_docs" >/dev/null; then ok "[G1] ...and the imported tree is the same as without it"; else bad "[G1] ...and the imported tree is the same as without it"; fi
+fi
+printf -- "---\nmodule: billing-rules\n---\n# Module note\n\n## What this module is for\nThe billing rules.\n\n## What you need to do\nPut GUIDE_billing_engine.md in force.\n\n## What is left out on purpose\nThe release procedure.\n\n## What to expect after import\nNo warning.\n" > "$S/note.md"
+if [ "$MODE" = today ]; then
+  hasnt "[G2] a note left in the bundle by hand reaches no orientation" "$(run "$S/dG1" orient)" "billing-rules\|Module note"
+else
+  OUT=$(run "$S/srcB" export --out "$S/bG2" --topics billing --note "$S/note.md")
+  has   "[G2] export embeds the note in the manifest"   "$(cat "$S/bG2/MANIFEST.md" 2>/dev/null)" "## What this module is for"
+  hasnt "[G2] ...and warns of no missing note"          "$OUT" "no module note"
+  has   "[G3] export without a note says so"            "$(run "$S/srcB" export --out "$S/bG3" --topics billing)" "no module note"
+  printf "# Module note\n\nJust read it.\n" > "$S/bad.md"
+  has   "[G4] a note missing a section refuses the export" "$(run "$S/srcB" export --out "$S/bG4" --topics billing --note "$S/bad.md")" "ERROR"
+  mk_dst "$S/dG2"; IMP=$(run "$S/dG2" import "$S/bG2")
+  isfile "[G5] import sets the note aside under the module's name" "$S/dG2/$SET_ASIDE/modules/srcB/billing-rules.md"
+  hasnt "[G5] ...and prints none of its text"           "$IMP" "Put GUIDE_billing_engine.md in force"
+  has   "[G6] orient names the note, not its text"      "$(run "$S/dG2" orient)" "billing-rules"
+fi
+
+echo "== [H] a defect only the receiving side shows (why the bundle is checked blind)"
+mk_src "$S/srcH" topics
+printf -- "---\ndescription: Procedures.\nstatus: CURRENT\nparents: []\n---\n# Procedures\n" > "$S/srcH/ai_docs/topics/procedures.md"
+sed -i 's/^parents: \[\]/parents: [procedures]/' "$S/srcH/ai_docs/topics/billing.md"
+SRCG=$(run "$S/srcH" graph)
+run "$S/srcH" export --out "$S/bH" --topics billing --no-guides >/dev/null
+mk_dst "$S/dH"; run "$S/dH" import "$S/bH" >/dev/null
+DSTG=$(run "$S/dH" graph)
+has   "[H] graph is clean in the exporting project"     "$SRCG" "topic graph and claim ledger consistent"
+hasnt "[H] ...with no error line"                         "$SRCG" "ERROR"
+has   "[H] ...and not in the receiving one"             "$DSTG" "Graph: 1 errors"
+has   "[H] the receiver's graph names the missing parent" "$DSTG" "procedures"
+
+echo "== [I] exporting again into the same folder (what a correction round does)"
+mk_src "$S/srcI" topics
+run "$S/srcI" export --out "$S/bI" --topics billing >/dev/null
+run "$S/srcI" record ai_docs/reference/GUIDE_release.md personal=true >/dev/null
+OUT=$(run "$S/srcI" export --out "$S/bI" --topics billing)
+if [ "$MODE" = today ]; then
+  has   "[I] the second export says the guide is not carried" "$OUT" "guide GUIDE_release.md: not carried"
+  isfile "[I] ...but the file of the first export is still in the folder" "$S/bI/reference/GUIDE_release.md"
+  mk_dst "$S/dI"
+  has   "[I] ...and the receiver gets it set aside"     "$(run "$S/dI" import "$S/bI")" "GUIDE_release.md"
+else
+  has   "[I] export into a folder that is not empty refuses" "$OUT" "ERROR"
+fi
+
 echo "mode=$MODE failed=$FAILS"
 exit $FAILS

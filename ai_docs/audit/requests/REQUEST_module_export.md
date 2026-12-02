@@ -58,3 +58,33 @@ agent determines the required guides, the person is not asked to list them, and 
 resolved by including. The last question (whether the other guides stay home on a partial
 export) has no answer here; REQUEST_workarea_collaborator.md#R11 ("venissero sempre
 esportate tutte le guide che non sono personali") stands until the owner changes it.
+
+### R3 — 2026-12-02 — scope added: a module note written by the exporter, checked blind
+
+After the design passed its review and was committed (4d2ba7d), the owner wrote, in three
+messages:
+
+> mi chiedo se in aggiunta non si debba creare ad-hoc una guida che chi esporta scrive in
+> modo che chi importa il modulo possa usarla. Una guida dedicata all'importazione di
+> questo modulo di conoscenza
+
+> potrebbe addirittura utile per permettere al'agente di mettersi nei panni di chi dovrà
+> importare il modulo e, nell'atto della scrittura potrebbero emergere dettagli tralasciati
+> e correzioni.
+
+> e questa guida dovrebbe essere soggetta a verifica blid da parte di un agente esterno
+
+Context (agent), the proposal the owner then answered: a *module note*, not a guide in the
+skill's sense (a guide arrives set aside, unread before the person's yes, and governs once
+promoted; import instructions are read at once and serve once), written by the exporting
+agent before the export from a fixed outline, with a gap found while writing corrected in
+the module and not in the note; then a blind check by an agent that sees only the bundle,
+imports it into an empty project, answers fixed questions, its answers compared with the
+exporter's intent, rounds capped. Costs stated: work at every export; one more channel of
+another project's text towards the receiver's agent; an extra agent at every export meant
+to be sent (a cheaper tier suffices; where the client has no subagent, the ladder of
+`review.md`); the unit grows beyond what the reviewer passed and needs a new review. Asked
+"Aggiungo a F-109 la nota di modulo con la verifica alla cieca a ogni export?", the owner
+answered:
+
+> Sì, aggiungile
