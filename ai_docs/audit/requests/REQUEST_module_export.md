@@ -462,3 +462,18 @@ the E2E and merge-review documents. Asked "Procedo con la chiusura dell'unità (
 ADR, README, E2E, merge-review)?", with a second button "Non ora", the owner answered:
 
 > Sì, chiusura
+
+### R22 — 2026-12-03 — merge into main decided
+
+Context (agent): unit closed on the branch (8081cfd, 22712e0): replays judged, ADR, E2E
+for the three increments, READMEs, merge-review document; closure review FAIL then PASS
+in three rounds; `check` CLEAN. Reported with what stays the owner's to judge — whether
+"yes or unsure: require" marks too many guides, the blind check's block needing two more
+lines in the runs, a ruling not written for the export's refusal of an unterminated guide
+header, two READMEs edited of four — and what is not verified: the E2E not run by a
+person, nothing replayed for a sealed import, a sealed claim, an update or a removal,
+four criteria legs without a test, the merge-review document read by no reviewer. Asked
+"Unisco F-109 in main (in locale, senza push)?", with a second button "Non ora", the
+owner answered:
+
+> Sì, unisci
