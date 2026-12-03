@@ -427,3 +427,14 @@ alone the two reports of R1, and asked "Inizio l'implementazione dal primo incre
 The owner answered:
 
 > Sì, inizia
+
+### R19 — 2026-12-03 — increment 2 started
+
+Context (agent): increment 1 committed on the branch (806abb7, 1043548) after its closure
+review, FAIL then PASS; reported with two findings recorded apart and not fixed (the
+set-aside-place refusal compares case-sensitively; a guide whose header never closes now
+refuses every export, in no ruling), the replays and the E2E script not run, the merge
+review left to the unit's closure. Asked "Parto con l'incremento 2 (nome, versione e guida
+del modulo, verifica cieca)?", the owner answered:
+
+> Sì, incremento 2

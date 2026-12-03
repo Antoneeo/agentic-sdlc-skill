@@ -434,7 +434,9 @@ UC11 → Practitioner.
   `--no-guides --sealed` refuse.
 - AC11: every existing export, import and set-aside test passes unchanged, except two
   that used `kb_bundle: 3` as their example of a version the importer does not know: 3 is
-  now known, and they use 4.
+  now known, and they use 4. With increment 2, three that asserted an export of a
+  project with no guide prints no note at all now set aside the one line FS15 adds
+  ("no module guide").
 - AC12 (FS12): replay — a fresh agent with the code lens's text, asked to export a
   feature, names the feature option and tells the person what leaves; under today's text
   it does not.
@@ -630,8 +632,12 @@ staying, errors)`; `kb_document_links(docs, guides, slugs, selected, artifacts, 
 -> {guide: [code]}`; `kb_module_guides(…) -> (travel, needed, stay, personal_needed,
 errors)`; `kb_export_left_behind(docs, slugs, selected) -> [line]`; `kb_feature_path`;
 `kb_guide_scope`; `kb_feature_aside_plan`. The plan is computed and printed inside
-`kb_cmd_export`: `kb_export_plan`, below, is built with increment 2, which writes the
-guide from it. The contracts as first stated:
+`kb_cmd_export`: `kb_export_plan`, below, is not built: the guide is written by the agent
+from the lines `export --plan` prints, which are the plan (Diary, 2026-12-03). Built in
+increment 2, as stated: `kb_module_guide`, `kb_manifest_guide`; and `kb_version_key`,
+`kb_module_name`, `kb_module_guide_text`, `kb_module_aside_plan`. The fixed size of FS15
+is 8000 characters, judged on the text that travels; a module's name is at most 64
+characters and its version at most 32. The contracts as first stated:
 - `kb_feature_closure(docs, names) -> (carried, around, staying, errors)`.
 - `kb_document_links(docs, carried, candidates) -> {candidate: [code]}`.
 - `kb_feature_path(rel)` — exactly `solutions/ANALYSIS_<name>.md`,
@@ -862,7 +868,9 @@ Three increments, each releasable.
 2. [x] Increment 1, what a module carries: FS1–FS13, FS20–FS25 (2026-12-02; the
    doctrine's steps FS7, FS12 and FS24 are text in `memory.md`, their replays AC12, AC13,
    AC31 and AC33 still to run).
-3. [ ] Increment 2, the guide and the blind check: FS14–FS19, FS26.
+3. [x] Increment 2, the guide and the blind check: FS14–FS19, FS26 (2026-12-03; FS17's
+   sealed-or-free and waiting topics, and FS26's identity of a module, come with the
+   register of increment 3; the replays AC21 and AC22 still to run).
 4. [ ] Increment 3, landing, seal, update: FS27–FS38.
 5. [ ] Doctrine; copies ×3; manifests ×4; replays green.
 6. [ ] r68–r79; ADR; Component Map; derived documents; READMEs; CHANGELOG; batteries;
@@ -932,6 +940,37 @@ commands now say what there is to do. This replaces what R8 and R13 (point 10) h
 accepted, restores the guide as a text read as data, and takes out of T8 the agent
 acting on a person's yes to another project's steps. Reviewed on its own, PASS
 (`REVIEW_LOG.md`, fifth row of this date).
+
+**2026-12-03 — increment 2, closure review: FAIL → PASS** (`REVIEW_LOG.md`). One
+blocker: the orientation line told the agent what to do with a module's guide, and the
+r78 row had been worded to fit — against FS17 ("names only") and the wording the owner
+accepted (R15). The line now names module, version and project and nothing else; r78
+says so; the duty to tell the person stays in `memory.md` and in the import's line.
+Corrected with it: a module's name, its version and the source project's folder are
+bounded (an unbounded one crashed the import after files were written); the export
+judges the guide as it travels, as the import does; a dry run no longer says a guide
+was set aside; the link test runs on Windows through a junction. The fixed block's
+step for an earlier version is taken out until increment 3 builds the update — FS18's
+"imports the earlier one first" comes back with it. Kept open, declared: the replays
+AC21 and AC22 are owed before the unit closes (the CHANGELOG lines on the guide and
+the blind check describe agent behaviour no command observes); set-aside guide files
+are still outside the credential walk (`audit/known_defects.md`, found 2026-11-30).
+
+**2026-12-03 — increment 2 implemented (R19).** TDD: 25 tests written first in kb
+`test_claim_ledger.py`, all red, then the code — `--guide`, `--module`,
+`--module-version`; the guide judged by one function on both sides and carried in the
+manifest after its own lines; set aside under `reference/.imported/modules/`; the
+orientation's module lines; the credential walk — in the four copies. Doctrine in
+`memory.md` (the guide, the blind check and its fixed block, the imported guide) and
+`review.md` (the checking role's floor), `portability.md`; rulings r70, r71, r78.
+Deviations from the design, none of behaviour: `kb_export_plan` is not built as a
+function — the printed plan is what the guide is written from; AC26 is tested in the
+kb lens, the drift test holding `memory.md` equal in the four. Left to increment 3,
+with the register: sealed or free and the waiting topics in the orientation line
+(FS17 names only modules that brought a guide until then), a module's identity and
+update (a different guide of the same module is skipped and named, not replaced).
+Fixed on the way, its line deleted from `audit/known_defects.md`: the refusal of a
+claim citing the set-aside place now compares without case.
 
 **2026-12-02 — increment 1, closure review: FAIL → PASS** (`REVIEW_LOG.md`, sixth row of
 this date). The reviewer attacked the import with hostile bundles and found it sound, and

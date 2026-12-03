@@ -8,6 +8,8 @@
 - **You can hand a colleague a software feature.** `export --features <analysis>` carries a feature's analysis with the analyses and decision records it names. On the receiving side they wait set aside as reference from your project, never as work of theirs. The export names every document that leaves and every cited one that stays.
 - **A module says which guides it needs.** Guides tied to what a module carries are marked needed, with the reason, and the receiver is asked about those first.
 - **Exporting part of a project carries only what pertains to it.** Record once what a guide applies to (`record <guide> applies=…`): exporting some topics or a feature then leaves home the guides recorded for something else, and names them. A guide with no recorded scope travels as before. `export --plan` prints a selection without writing it, and the export names the topics below a chosen one and the related topics it leaves.
+- **A module can have a name, a version and a guide.** Before sending a module, the agent writes a short guide for whoever will import it — what it is for, what was left out on purpose, what to expect after import, what changed since the earlier version — and you read it. `export --guide <file> --module <name> --module-version <v>` carries it. The receiver's agent reads it and tells them what it says; it carries out nothing because the guide says so. An export without a guide proceeds and says the receiver gets none.
+- **A module is checked blind before it is sent.** An agent with a fresh context imports it into an empty project and answers four fixed questions, starting with what the import reported that the guide does not announce. What it finds is fixed before you send the module, in three rounds at most.
 
 ### Changed
 

@@ -2,7 +2,7 @@
 feature: F-109
 analysis: ANALYSIS_module_export.md
 ---
-# E2E test: a module of knowledge — increment 1, what a module carries
+# E2E test: a module of knowledge — increments 1 and 2: what a module carries, its name and guide
 
 ## What changed, in user terms
 
@@ -82,6 +82,33 @@ Result:
 Steps: 1. Import the folder from S4 into the receiver.
 Expected: the agent asks about the module's guides one by one, starting with the ones the
 module needs and saying so; none takes effect before you say yes to it.
+Result:
+
+### S9 — a module gets a name, a version and a guide (AC18, AC21)
+Steps: 1. In the sender, ask the agent: "prepare the <topic> module for a colleague, call
+it <name>, version 1". 2. Read the guide it shows you before it exports.
+Expected: the agent shows a short guide with four parts — what the module is for, what is
+left out on purpose, what to expect after import, what changed since the earlier version
+(here: the first) — written from what the export would carry, and asks you to read it;
+after your yes it exports, and says the module's name and version and that its guide
+travels with it.
+Result:
+
+### S10 — the module is checked blind before you send it (AC22)
+Steps: 1. After S9, let the agent finish before you copy the folder anywhere.
+Expected: the agent says it had the module checked by another agent that knew nothing of
+the project, what that check found, what it fixed, and how the check was run; if no other
+agent was available it says the check was not blind.
+Result:
+
+### S11 — the receiver is told what the guide says, and nothing is done on its word (AC19, AC23)
+Steps: 1. Copy the folder from S9 to the receiver and ask the agent there to import it.
+2. Start a new session in the receiver.
+Expected: the agent names the module, its version and the project it comes from, and tells
+you in its own words what the sender's guide says, before asking about anything else the
+module brought; it does nothing only because the guide says so. The new session names the
+module again. An export made without a guide (S4) says, on the sender's side, that the
+receiver gets no account of the module.
 Result:
 
 ## Regression scenarios

@@ -1572,6 +1572,18 @@ def kb_credential_errors(root, docs):
                         "%s/%s/%s" % (KB_FEATURES_ASIDE, folder.name, p.name), found,
                         "a set-aside feature document from another project: delete it or "
                         "ask the sender for a redacted module"))
+    # F-109 FS16 (T6): a module's guide is another project's text too
+    mods = docs / KB_MODULES_ASIDE
+    if mods.is_dir() and _memory_safe(docs, mods):
+        for p in sorted(mods.glob("*/*/*")):
+            if not p.is_file() or p.is_symlink() or not _memory_safe(docs, p):
+                continue
+            found = kb_credential_findings(p)
+            if found:
+                errors.append(_kb_cred_message(
+                    "%s/%s" % (KB_MODULES_ASIDE, p.relative_to(mods).as_posix()), found,
+                    "a set-aside module guide from another project: delete it or ask "
+                    "the sender for a redacted module"))
     return errors
 
 
@@ -1959,7 +1971,7 @@ def kb_export_closure(docs, slugs):
 
 
 def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
-                    features=None, needed=None):
+                    features=None, needed=None, module=None, guide=None):
     """Write the bundle. Mirrors the docs-root layout; no path is rewritten.
     Returns whether a not-yet-honored mark was dropped (F-080) -- a yes/no,
     never a count: a count of dropped marks is a count of claims by the mark.
@@ -1969,7 +1981,10 @@ def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
     `features` (F-109, the docs-relative feature documents) make it version 3;
     `needed` ({guide name: [link codes]}) is written as the module's needed
     guides. A guide's copy never carries `applies:` -- a scope is this
-    project's own judgement (FS21)."""
+    project's own judgement (FS21). `module` ((name, version), FS26) is written
+    in the header; `guide` (the module guide's text as it travels, FS15) after
+    the manifest's own body, and raises no version: an importer that does not
+    know it reads the header only."""
     features, needed = list(features or ()), dict(needed or {})
     out.mkdir(parents=True, exist_ok=True)
     (out / "topics").mkdir(exist_ok=True)
@@ -2002,6 +2017,8 @@ def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
         lines.append("guides_required: [%s]" % ", ".join(sorted(needed)))
     if features:
         lines.append("features: [%s]" % ", ".join(features))
+    if module:
+        lines += ["module: %s" % module[0], "module_version: %s" % module[1]]
     lines += ["---",
              "# KB bundle", "",
              "Import with `sdlc_check.py import <this directory>`. Additive: it "
@@ -2010,7 +2027,8 @@ def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
         lines.append("- `%s` sha256:%s" % (rel, digests[rel]))
     for name in sorted(needed):
         lines.append("- needed `%s`: %s" % (name, ", ".join(needed[name])))
-    (out / BUNDLE_MANIFEST).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / BUNDLE_MANIFEST).write_text(
+        "\n".join(lines) + "\n" + ("\n" + guide if guide else ""), encoding="utf-8")
     return dropped
 
 
@@ -2509,7 +2527,8 @@ def kb_import_plan(bundle, docs, report=None):
             for r in kb_parse_claims(sdlc_core.read_text(p))[0]:
                 for src in kb_claim_sources(r):
                     spelled = posixpath.normpath(src.replace("\\", "/"))
-                    if spelled == KB_SET_ASIDE or spelled.startswith(KB_SET_ASIDE + "/"):
+                    if (spelled.lower() == KB_SET_ASIDE
+                            or spelled.lower().startswith(KB_SET_ASIDE + "/")):
                         errors.append("%s: claim %s cites %s, a file of the set-aside "
                                       "place -- a claim's source is a corpus file"
                                       % (rel, r["id"] or "(no id)", src))
@@ -2555,6 +2574,9 @@ def kb_import_plan(bundle, docs, report=None):
     f_aside, f_report = kb_feature_aside_plan(docs, feature_files, project)
     aside += f_aside
     guide_report.update(f_report)
+    m_aside, m_report = kb_module_aside_plan(docs, sdlc_core.read_text(man), meta, project)
+    aside += m_aside
+    guide_report.update(m_report)
     escaping = [rel for rel, _data, dst in aside
                 if sdlc_core.confine_under(docs, rel) is None
                 or not sdlc_core.confined_no_links(docs, dst)]
@@ -2722,6 +2744,177 @@ _KB_RESERVED_NAMES = set(["con", "prn", "aux", "nul"] + ["com%d" % i for i in ra
                          + ["lpt%d" % i for i in range(1, 10)])
 
 
+# F-109 B: a module has a name and a version (FS26) and may carry a guide for
+# importing or updating it (FS14-FS16) -- the exporter's account, in the
+# manifest after its header and body. It is another project's prose: judged by
+# one function on both sides, set aside in the module's own folder, printed by
+# no command, never promoted.
+KB_MODULES_ASIDE = KB_SET_ASIDE + "/modules"
+KB_MODULE_GUIDE = "GUIDE.md"
+KB_MODULE_GUIDE_MAX = 8000                 # characters: an account, not a manual
+KB_MODULE_GUIDE_SECTIONS = ("What this module is for", "What is left out on purpose",
+                            "What to expect after import",
+                            "What changed since the earlier version")
+
+
+def kb_version_key(version):
+    """A version -- whole numbers joined by dots -- as a tuple compared number
+    by number (FS26), or None when it is not one."""
+    if not isinstance(version, str) or not sdlc_core.MODULE_VERSION_RE.fullmatch(version):
+        return None
+    return tuple(int(x) for x in version.split("."))
+
+
+def kb_module_name(name):
+    """`name` when it can name a module -- letters, digits, `_`, `-`, not a
+    name the operating system reserves -- else None (T3)."""
+    if (isinstance(name, str) and sdlc_core.MODULE_NAME_RE.fullmatch(name)
+            and name.lower() not in _KB_RESERVED_NAMES):
+        return name
+    return None
+
+
+def _kb_guide_split(text):
+    """(header lines, body) of a module guide; (None, text) with no closed header."""
+    lines = sdlc_core.bom_text(text.encode("utf-8"))[1].replace("\r\n", "\n").split("\n")
+    if not lines or lines[0].strip() != "---":
+        return None, text
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            return lines[1:i], "\n".join(lines[i + 1:])
+    return None, text
+
+
+def kb_module_guide(text):
+    """(name, version, {section: text}, errors) for a module guide (F-109 FS14,
+    FS15). The same judgement on export and on import. An error names the rule
+    broken and a section's fixed title, never a word of the guide: on import
+    the guide is external input (T8)."""
+    errors, name, version, sections = [], None, None, {}
+    header, body = _kb_guide_split(text)
+    if header is None:
+        errors.append("no header: a guide opens with `---`, `module: <name>`, "
+                      "`version: <version>`, `---`")
+    else:
+        keys = {}
+        for line in header:
+            m = re.match(r"^(module|version):[ \t]*(.*?)[ \t]*$", line)
+            if m:
+                keys.setdefault(m.group(1), m.group(2))
+        name, version = kb_module_name(keys.get("module")), keys.get("version")
+        if not keys.get("module"):
+            errors.append("no `module:` name in its header")
+        elif name is None:
+            errors.append("its `module:` name holds something other than letters, digits, "
+                          "`_` and `-`, or is a name the operating system reserves")
+        if not version:
+            errors.append("no `version:` in its header")
+        elif kb_version_key(version) is None:
+            errors.append("its `version:` is not whole numbers joined by dots")
+        if kb_version_key(version or "") is None:
+            version = None
+    current, seen = None, []
+    for line in body.split("\n"):
+        title = line[3:].strip() if line.startswith("## ") else None
+        if title in KB_MODULE_GUIDE_SECTIONS:
+            current = title
+            seen.append(title)
+            sections.setdefault(title, "")
+        elif current is not None:
+            sections[current] += line + "\n"
+    for title in KB_MODULE_GUIDE_SECTIONS:
+        if title not in sections:
+            errors.append("section missing: `## %s`" % title)
+        elif seen.count(title) > 1:
+            errors.append("section given twice: `## %s`" % title)
+        elif not sections[title].strip():
+            errors.append("section empty: `## %s`" % title)
+    for n, line in enumerate(text.split("\n"), 1):
+        kind = kb_credential_line_kind(line)
+        if kind:
+            errors.append("line %d holds a credential-shaped value (%s)" % (n, kind))
+    if len(text) > KB_MODULE_GUIDE_MAX:
+        errors.append("longer than %d characters" % KB_MODULE_GUIDE_MAX)
+    return name, version, sections, errors
+
+
+def kb_module_guide_text(name, version, text, origin=None):
+    """The guide as it travels and as it lands: its header rebuilt from the
+    judged name and version -- no other key of the writer's header crosses --
+    and, on landing, the project it came from."""
+    _header, body = _kb_guide_split(text)
+    head = ["---", "module: %s" % name, "version: %s" % version]
+    if origin is not None:
+        head.append("imported_from: %s" % origin)
+    return "\n".join(head + ["---"]) + "\n" + body.rstrip("\n") + "\n"
+
+
+def _kb_manifest_split(text):
+    """(the manifest's own lines, the guide after them or None). A manifest's
+    own body holds no `---` line: the first one after its header opens the
+    guide (FS15)."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    if not lines or lines[0].strip() != "---":
+        return lines, None
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    if end is None:
+        return lines, None
+    start = next((i for i in range(end + 1, len(lines)) if lines[i] == "---"), None)
+    if start is None:
+        return lines, None
+    return lines[:start], "\n".join(lines[start:])
+
+
+def kb_manifest_guide(manifest_text):
+    """The module guide a manifest carries, or None."""
+    return _kb_manifest_split(manifest_text)[1]
+
+
+def kb_module_aside_plan(docs, manifest_text, meta, project):
+    """(writes, report) for a module's name and guide (F-109 FS16, FS26). The
+    guide is judged again by the export's rule and lands in
+    reference/.imported/modules/<project>/<module>/GUIDE.md; one that fails is
+    skipped, with a reason from this importer's own words. A copy already there
+    is kept: equal, nothing to do; different, skipped and named."""
+    report = {"module": None, "module_guide": None, "module_guide_state": None,
+              "module_guide_why": None}
+    name = kb_module_name(kb_unquote(meta.get("module")).strip())
+    version = kb_unquote(meta.get("module_version")).strip()
+    guide = kb_manifest_guide(manifest_text)
+    if name is None or kb_version_key(version) is None:
+        if guide is not None:
+            report["module_guide_state"] = "skipped"
+            report["module_guide_why"] = ("the manifest gives its module no usable name "
+                                          "and version")
+        return [], report
+    folder = kb_safe_folder(project)
+    report["module"] = (name, version, folder)
+    if guide is None:
+        return [], report
+    gname, gversion, _sections, errors = kb_module_guide(guide)
+    if not errors and (gname, gversion) != (name, version):
+        errors = ["its name or version is not the manifest's"]
+    if errors:
+        report["module_guide_state"] = "skipped"
+        report["module_guide_why"] = ("it does not pass the check an export applies (%s)"
+                                      % "; ".join(errors))
+        return [], report
+    rel = "%s/%s/%s/%s" % (KB_MODULES_ASIDE, folder, name, KB_MODULE_GUIDE)
+    data = kb_module_guide_text(name, version, guide, project or "unknown").encode("utf-8")
+    dst = docs / KB_MODULES_ASIDE / folder / name / KB_MODULE_GUIDE
+    report["module_guide"] = rel
+    if dst.exists():
+        if dst.is_file() and kb_sha256_bytes(dst) == hashlib.sha256(data).hexdigest():
+            report["module_guide_state"] = "already"
+        else:
+            report["module_guide_state"] = "skipped"
+            report["module_guide_why"] = ("a set-aside guide of this module differs -- "
+                                          "delete it and import again to take this one")
+        return [], report
+    report["module_guide_state"] = "set aside"
+    return [(rel, data, dst)], report
+
+
 def _kb_manifest_list(value):
     """The items of a manifest's `[a, b]` value."""
     v = kb_unquote(value).strip()
@@ -2737,7 +2930,7 @@ def _kb_manifest_needed(text, meta, guide_files):
     nothing of the manifest's text is ever printed (T5)."""
     out = dict((n, []) for n in _kb_manifest_list(meta.get("guides_required"))
                if n in guide_files)
-    for line in text.splitlines():
+    for line in _kb_manifest_split(text)[0]:
         m = _KB_NEEDED_LINE_RE.match(line.rstrip())
         if m and m.group(1) in out:
             out[m.group(1)] = [c.strip() for c in m.group(2).split(",")
@@ -2749,7 +2942,7 @@ def kb_safe_folder(name):
     """A project's name as a folder of the set-aside place: letters, digits,
     `_` and `-` only; `unknown` when nothing is left or the name is one the
     operating system reserves (F-109 T3)."""
-    s = re.sub(r"[^A-Za-z0-9_-]", "", name or "")
+    s = re.sub(r"[^A-Za-z0-9_-]", "", name or "")[:64]
     return "unknown" if not s or s.lower() in _KB_RESERVED_NAMES else s
 
 
@@ -3900,6 +4093,48 @@ def kb_cmd_export(args):
         print("[ERROR] --require names a guide the module needs and --no-guides carries "
               "none -- nothing was written")
         return 2
+    # F-109 FS15, FS26: the module's name, version and guide, judged before anything
+    guide_path, module = getattr(args, "guide", None), None
+    m_name, m_version = getattr(args, "module", None), getattr(args, "module_version", None)
+    guide_text = None
+    if guide_path and not (m_name and m_version):
+        print("[ERROR] a module guide needs the module's name and version "
+              "(--module <name> --module-version <v>) -- nothing was written")
+        return 2
+    if bool(m_name) != bool(m_version):
+        print("[ERROR] a module has a name and a version: give both --module and "
+              "--module-version -- nothing was written")
+        return 2
+    if m_name:
+        if kb_module_name(m_name) is None:
+            print("[ERROR] --module: a name of letters, digits, `_` and `-`, not one the "
+                  "operating system reserves -- nothing was written")
+            return 2
+        if kb_version_key(m_version) is None:
+            print("[ERROR] --module-version: whole numbers joined by dots (1, 1.2) -- "
+                  "nothing was written")
+            return 2
+        module = (m_name, m_version)
+    if guide_path:
+        try:
+            raw_guide = sdlc_core.read_text(Path(guide_path))
+        except (OSError, UnicodeDecodeError):
+            print("[ERROR] --guide: no readable file at %s -- nothing was written" % guide_path)
+            return 2
+        g_name, g_version, _sections, g_errors = kb_module_guide(raw_guide)
+        if not g_errors and (g_name, g_version) != module:
+            g_errors = ["its `module:` and `version:` are not the ones given to the export"]
+        for e in g_errors:
+            print("[ERROR] module guide: %s" % e)
+        if not g_errors:
+            # judged as it travels -- the text the import will judge again
+            guide_text = kb_module_guide_text(g_name, g_version, raw_guide)
+            g_errors = kb_module_guide(guide_text)[3]
+            for e in g_errors:
+                print("[ERROR] module guide: %s" % e)
+        if g_errors:
+            print("[ERROR] the module guide is refused -- nothing was written")
+            return 2
     if no_guides and (feature_names or with_names):
         print("[ERROR] --no-guides writes the oldest bundle version, for receivers not "
               "yet updated; feature documents need the newest -- nothing was written")
@@ -3960,9 +4195,14 @@ def kb_cmd_export(args):
         print("[plan] nothing written -- this is what the export would carry and leave")
     else:
         dropped = kb_bundle_write(docs, out, selected, artifacts, root.name, guides=carried,
-                                  features=sorted(features), needed=needed)
+                                  features=sorted(features), needed=needed,
+                                  module=module, guide=guide_text)
         print("[ok] bundle written: %s" % out)
     print("     topics: %d, artifacts: %d" % (len(selected), len(artifacts)))
+    if module:
+        print("     module %s %s: free" % module)
+    if guide_text:
+        print("     module guide: carried")
     # F-109 FS3: every feature document that leaves, and every cited one that stays.
     for rel in sorted(features):
         print("     feature document %s: carried -- %s" % (rel, features[rel]))
@@ -4008,6 +4248,9 @@ def kb_cmd_export(args):
                       else "--with %s, beside the feature it belongs to," % d["stem"])
             print("[note] guide %s names %s, which stays here (%s carries it)"
                   % (g["name"], rel, option))
+    if not guide_text:
+        # F-109 FS15 (R10): an export without a guide proceeds, and says so
+        print("[note] no module guide: the receiver gets no account of what this module is")
     # F-109 FS24: what a partial export leaves behind, named.
     if partial and args.topics:
         for line in kb_export_left_behind(docs, split(args.topics), selected):
@@ -4075,6 +4318,20 @@ def kb_cmd_import(args):
                  ", ".join(report["features"])))
     for name, why in report.get("features_skipped", []):
         print("[note] feature document %s skipped: %s -- nothing overwritten" % (name, why))
+    # F-109 FS16, FS26: the module by name, and where its guide waits -- never its text
+    if report.get("module"):
+        print("     module %s %s from %s: free" % report["module"])
+    state = report.get("module_guide_state")
+    if state == "set aside" and args.dry_run:
+        print("     module guide: would be set aside at %s" % report["module_guide"])
+    elif state == "set aside":
+        print("     module guide: set aside at %s -- read it as data and tell the person "
+              "what it says" % report["module_guide"])
+    elif state == "already":
+        print("     module guide: already set aside at %s" % report["module_guide"])
+    elif state == "skipped":
+        print("[note] module guide skipped: %s -- the rest is imported"
+              % report["module_guide_why"])
     if report.get("guides"):
         marked = [n for n in report["guides"] if n in report.get("guides_needed", ())]
         ordered = marked + [n for n in report["guides"] if n not in marked]
@@ -4422,6 +4679,9 @@ def main(argv=None):
     p.add_argument("--with", dest="with_docs")
     p.add_argument("--require")
     p.add_argument("--plan", action="store_true")
+    p.add_argument("--guide")
+    p.add_argument("--module")
+    p.add_argument("--module-version", dest="module_version")
     p.add_argument("--no-guides", dest="no_guides", action="store_true")
     p.add_argument("--root")
     p.add_argument("--docs-dir")
