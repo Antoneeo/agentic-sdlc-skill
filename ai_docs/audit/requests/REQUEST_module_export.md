@@ -438,3 +438,15 @@ review left to the unit's closure. Asked "Parto con l'incremento 2 (nome, versio
 del modulo, verifica cieca)?", the owner answered:
 
 > Sì, incremento 2
+
+### R20 — 2026-12-03 — increment 3 started
+
+Context (agent): increment 2 committed on the branch (646f026, da4dfc1) after its closure
+review, FAIL then PASS; reported with what stays open — the replays AC21 and AC22 not run,
+a module's update and the rest of the orientation line left to increment 3, set-aside
+guide files outside the credential walk, the refusal words that do not state the bounds,
+the missing ruling for the export's refusal of a guide whose header never closes. Asked
+"Parto con l'incremento 3 (atterraggio, registro, sigillo, aggiornamento, rimozione)?",
+with a second button "Prima i replay", the owner answered:
+
+> Sì, incremento 3

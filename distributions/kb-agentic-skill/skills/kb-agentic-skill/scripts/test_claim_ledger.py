@@ -4013,7 +4013,7 @@ class TL_F109_ModuleImport(unittest.TestCase):
 
         line = [ln for ln in orient.splitlines() if "billing-rules" in ln]
         self.assertEqual(len(line), 1, orient)
-        self.assertEqual(line[0], "[imported module] billing-rules 1 from A")
+        self.assertEqual(line[0], "[imported module] billing-rules 1 from A, free")
 
     def test_orient_ignores_folders_and_versions_of_no_strict_form(self):
         self.imp()
@@ -4037,10 +4037,22 @@ class TL_F109_ModuleImport(unittest.TestCase):
 
         self.assertEqual(rc, 0, text)
         self.assertEqual((self.place / "GUIDE.md").read_bytes(), before)
+        self.assertIn("module billing-rules 1 from A is already here: nothing changed", text)
+
+    def test_a_guide_set_aside_before_registers_existed_is_found_already_there(self):
+        self.imp()
+        (self.place / "REGISTER.json").unlink()     # as an earlier version of the skill left it
+        before = (self.place / "GUIDE.md").read_bytes()
+
+        rc, text = self.imp()
+
+        self.assertEqual(rc, 0, text)
+        self.assertEqual((self.place / "GUIDE.md").read_bytes(), before)
         self.assertIn("module guide: already set aside", text)
 
     def test_a_different_copy_already_there_is_kept_and_named(self):
         self.imp()
+        (self.place / "REGISTER.json").unlink()     # as an earlier version of the skill left it
         (self.place / "GUIDE.md").write_text("mine\n", encoding="utf-8")
 
         rc, text = self.imp()
@@ -4176,6 +4188,760 @@ class TL_F109_BlindCheckDoctrine(unittest.TestCase):
         for question in ("the guide does not announce", "the module does not show",
                          "absent and unaccounted for", "from the guide alone"):
             self.assertIn(question, " ".join(text.split()))
+
+
+# ---------------------------------------------------------------- F-109, increment 3
+L_HEAD = ("\n## Claims\n\n| id | claim | valid | qty | about | source | prov | state |\n"
+          "|---|---|---|---|---|---|---|---|\n")
+
+
+def _lid(fname, line):
+    return kc.kb_claim_id("corpus/given/" + fname, "L%d-%d" % (line, line), "")
+
+
+def _lrow(claim, fname, line, state="OK", prov="GIVEN"):
+    return "| %s | %s | - | - | - | corpus/given/%s#L%d-%d | %s | %s |\n" % (
+        _lid(fname, line), claim, fname, line, line, prov, state)
+
+
+def _lproject(tmp, name, files=None):
+    """An empty project with line-cited given files: {name: text}."""
+    docs = Path(tmp) / name / "ai_docs"
+    (docs / "topics").mkdir(parents=True)
+    (docs / "corpus" / "given").mkdir(parents=True)
+    (docs / "README.md").write_text("# %s\n" % name, encoding="utf-8")
+    for fname, text in (files or {}).items():
+        (docs / "corpus" / "given" / fname).write_text(text, encoding="utf-8")
+        (docs / "corpus" / "given" / (fname + ".meta.md")).write_text(
+            "---\ndescription: %s.\nprovenance: GIVEN\ndate: 2026-11-01\n---\n" % fname,
+            encoding="utf-8")
+    return docs
+
+
+def _ltopic(docs, slug, rows=None, parents="[]", extra=""):
+    text = "---\ndescription: %s.\nstatus: CURRENT\nparents: %s\n%s---\n# %s\n" % (
+        slug, parents, extra, slug)
+    if rows is not None:
+        text += L_HEAD + "".join(rows)
+    (docs / "topics" / (slug + ".md")).write_text(text, encoding="utf-8")
+
+
+def _graph(docs):
+    return _cli(["graph", "--root", str(docs.parent)])
+
+
+def _limport(docs, bundle, *extra):
+    return _cli(["import", str(bundle), "--root", str(docs.parent), *extra])
+
+
+def _lexport(docs, out, *extra):
+    return _cli(["export", "--root", str(docs.parent), "--out", str(out), "--no-guides", *extra])
+
+
+SPEC = {"spec.txt": "IPerCom supports 200 devices per riser.\nIPerCom needs firmware 4.\n"
+                    "Risers are wired in a ring.\nA riser holds 64 devices.\n"}
+
+
+class TL_F109_LinksOnImport(unittest.TestCase):
+    """FS28: a link to a topic the receiver lacks is dropped and named, for any
+    bundle; one it holds is kept and named; the bundle carries links as written."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = self._tmp.name
+        self.a = _lproject(self.tmp, "A", SPEC)
+        _ltopic(self.a, "videocitofonia")
+        _ltopic(self.a, "taxes")
+        self.b = _lproject(self.tmp, "B")
+        self.bundle = Path(self.tmp) / "bun"
+
+    def test_a_parent_the_receiver_lacks_is_dropped_and_named(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)], "[videocitofonia]")
+        _lexport(self.a, self.bundle, "--topics", "ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("link ipercom -> videocitofonia: dropped, no such topic here", text)
+        self.assertIn("consistent", _graph(self.b)[1])
+        self.assertIn("parents: [videocitofonia]",
+                      (self.bundle / "topics" / "ipercom.md").read_text(encoding="utf-8"))
+
+    def test_a_parent_the_receiver_holds_is_kept_and_named(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)], "[videocitofonia]")
+        _ltopic(self.b, "videocitofonia")
+        _lexport(self.a, self.bundle, "--topics", "ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("link ipercom -> videocitofonia: kept, a topic of that name exists here",
+                      text)
+        self.assertIn("parents: [videocitofonia]",
+                      (self.b / "topics" / "ipercom.md").read_text(encoding="utf-8"))
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_related_topic_the_receiver_lacks_is_dropped(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)], extra="related: taxes\n")
+        _lexport(self.a, self.bundle, "--topics", "ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("link ipercom -> taxes: dropped, no such topic here", text)
+        self.assertNotIn("related", (self.b / "topics" / "ipercom.md").read_text(encoding="utf-8"))
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_link_to_a_topic_of_the_same_bundle_is_kept_and_not_named(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)], "[videocitofonia]")
+        _lexport(self.a, self.bundle, "--topics", "ipercom,videocitofonia")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertNotIn("link ipercom", text)
+        self.assertIn("parents: [videocitofonia]",
+                      (self.b / "topics" / "ipercom.md").read_text(encoding="utf-8"))
+
+    def test_an_owns_entry_another_topic_here_holds_is_dropped_and_named(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)],
+                extra="owns: [ipercom/risers, ipercom/firmware]\n")
+        _ltopic(self.b, "risers", extra="owns: [ipercom/risers]\n")
+        _lexport(self.a, self.bundle, "--topics", "ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("owns ipercom/risers of ipercom: dropped, another topic here holds it", text)
+        landed = (self.b / "topics" / "ipercom.md").read_text(encoding="utf-8")
+        self.assertIn("owns: [ipercom/firmware]", landed)
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_bundle_with_no_module_name_skips_a_namesake_and_registers_nothing(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.b, "ipercom")
+        before = (self.b / "topics" / "ipercom.md").read_bytes()
+        _lexport(self.a, self.bundle, "--topics", "ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topics/ipercom.md already exists: NOT overwritten", text)
+        self.assertEqual((self.b / "topics" / "ipercom.md").read_bytes(), before)
+        self.assertFalse((self.b / "reference").exists())
+
+
+class _ModuleCase(unittest.TestCase):
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = self._tmp.name
+        self.a = _lproject(self.tmp, "A", SPEC)
+        self.b = _lproject(self.tmp, "B", SPEC)
+        self.bundle = Path(self.tmp) / "bun"
+        self.place = self.b / "reference" / ".imported" / "modules" / "A" / "ipercom"
+
+    def send(self, *topics, version="1", bundle=None):
+        return _lexport(self.a, bundle or self.bundle, "--topics", ",".join(topics),
+                        "--module", "ipercom", "--module-version", version)
+
+    def register(self):
+        import json
+        return json.loads((self.place / "REGISTER.json").read_text(encoding="utf-8"))
+
+    def topic_b(self, slug):
+        return (self.b / "topics" / (slug + ".md")).read_text(encoding="utf-8")
+
+
+class TL_F109_ModuleLanding(_ModuleCase):
+    """FS27, FS29, FS31: a named module registers what it brought; a topic whose
+    name exists waits; a row already here stays the receiver's."""
+
+    def test_a_new_topic_lands_and_the_register_records_it(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("module ipercom 1 from A: free", text)
+        self.assertIn("topic ipercom: landed", text)
+        reg = self.register()
+        self.assertEqual((reg["module"], reg["version"], reg["project"], reg["sealed"]),
+                         ("ipercom", "1", "A", False))
+        self.assertEqual(list(reg["rows"]), [_lid("spec.txt", 1)])
+        self.assertEqual(reg["rows"][_lid("spec.txt", 1)]["state"], "OK")
+        self.assertEqual(reg["topics"], {"ipercom": {"here": "ipercom", "created": True}})
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_topic_whose_name_exists_waits_and_nothing_is_merged(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1),
+                                     _lrow("firmware 4", "spec.txt", 2)])
+        _ltopic(self.b, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        before = (self.b / "topics" / "ipercom.md").read_bytes()
+        self.send("ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic ipercom: a topic of that name exists here -- waiting (imported "
+                      "place ipercom/ipercom --into <topic> | --as <name>)", text)
+        self.assertEqual((self.b / "topics" / "ipercom.md").read_bytes(), before)
+        self.assertTrue((self.place / "waiting" / "ipercom.md").is_file())
+        self.assertEqual(self.register()["topics"], {"ipercom": {"here": None, "created": False}})
+        self.assertEqual(self.register()["rows"], {})
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_tombstone_of_that_name_makes_the_topic_wait_too(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.b, "systems")
+        (self.b / "topics" / "ipercom.md").write_text(
+            "---\ndescription: old.\nstatus: SUPERSEDED\nredirect_to: systems\n---\n", "utf-8")
+        self.send("ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic ipercom: a topic of that name exists here -- waiting", text)
+
+    def test_a_topic_whose_row_points_at_a_waiting_row_waits_with_it(self):
+        one, two = _lid("spec.txt", 1), _lid("spec.txt", 4)
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1, "CONTESTED " + two)])
+        _ltopic(self.a, "risers", [_lrow("64 devices", "spec.txt", 4, "CONTESTED " + one)])
+        _ltopic(self.b, "ipercom")
+        self.send("ipercom", "risers")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic risers: waiting with ipercom, a row of one points at a row "
+                      "of the other -- place them in one command", text)
+        self.assertFalse((self.b / "topics" / "risers.md").exists())
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_child_of_a_waiting_topic_lands_without_that_parent_and_says_so(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.a, "risers", [_lrow("ring", "spec.txt", 3)], "[ipercom]")
+        _ltopic(self.b, "ipercom")
+        self.send("ipercom", "risers")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic risers: landed", text)
+        self.assertIn("link risers -> ipercom: waits with ipercom, written when it is placed",
+                      text)
+        self.assertIn("parents: []", self.topic_b("risers"))
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_row_already_here_is_not_added_and_stays_the_receivers(self):
+        _ltopic(self.a, "ipercom", [_lrow("IPerCom supports 200 devices", "spec.txt", 1),
+                                     _lrow("firmware 4", "spec.txt", 2)])
+        _ltopic(self.b, "devices", [_lrow("two hundred per riser", "spec.txt", 1)])
+        before = (self.b / "topics" / "devices.md").read_bytes()
+        self.send("ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertEqual((self.b / "topics" / "devices.md").read_bytes(), before)
+        self.assertNotIn("supports 200 devices", self.topic_b("ipercom"))
+        reg = self.register()
+        self.assertEqual(list(reg["rows"]), [_lid("spec.txt", 2)])
+        self.assertEqual(reg["held"], [_lid("spec.txt", 1)])
+        self.assertIn("1 already here by id", text)
+        self.assertIn("its text differs", text)
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_contest_with_a_row_the_receiver_held_is_left_out_and_the_pair_named(self):
+        one, two = _lid("spec.txt", 1), _lid("spec.txt", 4)
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1, "CONTESTED " + two),
+                                     _lrow("64 devices", "spec.txt", 4, "CONTESTED " + one)])
+        _ltopic(self.b, "risers", [_lrow("64 devices", "spec.txt", 4)])
+        self.send("ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("| OK |", [ln for ln in self.topic_b("ipercom").splitlines()
+                                 if ln.startswith("| " + one)][0])
+        self.assertIn("pair %s / %s" % (one, two), text)
+        self.assertIn("| OK |", self.topic_b("risers"))
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_row_superseded_by_a_row_already_here_keeps_its_pointer(self):
+        one, two = _lid("spec.txt", 1), _lid("spec.txt", 4)
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1, "SUPERSEDED " + two),
+                                     _lrow("64 devices", "spec.txt", 4)])
+        _ltopic(self.b, "risers", [_lrow("64 devices", "spec.txt", 4)])
+        self.send("ipercom")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("SUPERSEDED " + two, self.topic_b("ipercom"))
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_the_same_version_again_changes_nothing_and_says_so(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+        tree = sorted((p.as_posix(), p.read_bytes()) for p in self.b.rglob("*") if p.is_file())
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("module ipercom 1 from A is already here: nothing changed", text)
+        self.assertEqual(tree, sorted((p.as_posix(), p.read_bytes())
+                                      for p in self.b.rglob("*") if p.is_file()))
+
+    def test_orient_names_the_module_free_and_its_waiting_topics(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.b, "ipercom")
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+
+        _rc, orient = _cli(["orient", "--root", str(self.b.parent)])
+
+        self.assertIn("[imported module] ipercom 1 from A, free; waiting to be placed: ipercom",
+                      orient)
+
+    def test_a_ruling_in_a_waiting_topic_waits_in_its_foreign_form(self):
+        self.a = _ruling_tree(self.tmp, "R")[1]
+        self.b = _lproject(self.tmp, "B2")
+        _ltopic(self.b, "t", [])
+        self.place = self.b / "reference" / ".imported" / "modules" / "R" / "ipercom"
+        _lexport(self.a, self.bundle, "--topics", "t", "--module", "ipercom",
+                 "--module-version", "1")
+
+        rc, text = _limport(self.b, self.bundle)
+        waiting = (self.place / "waiting" / "t.md").read_text(encoding="utf-8")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("| IMPORTED |", waiting)
+        self.assertIn("corpus/notes/imported_r_", waiting)
+        self.assertNotIn("| RULING |", waiting)
+
+        rc, text = _imported(self.b, "place", "ipercom/t", "--into", "t")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("| IMPORTED |", self.topic_b("t"))
+        self.assertIn("consistent", _graph(self.b)[1])
+        landed = [ln.split("|")[1].strip() for ln in self.topic_b("t").splitlines()
+                  if "| IMPORTED |" in ln]
+        self.assertTrue(set(landed) <= set(self.register()["rows"]))
+
+
+class TL_F109_Placing(_ModuleCase):
+    """FS30: the agent places a waiting topic into a topic here or under a new
+    name; the result is checked whole before anything is written."""
+
+    def waiting(self, extra_b=None):
+        _ltopic(self.a, "videocitofonia")
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1),
+                                     _lrow("firmware 4", "spec.txt", 2)], "[videocitofonia]")
+        _ltopic(self.b, "videocitofonia")
+        _ltopic(self.b, "ipercom", [_lrow("200 devices per riser", "spec.txt", 1)],
+                "[videocitofonia]")
+        self.send("ipercom")
+        return _limport(self.b, self.bundle)
+
+    def test_placing_into_a_topic_adds_the_rows_it_lacked(self):
+        self.waiting()
+        held = [ln for ln in self.topic_b("ipercom").splitlines() if "200 devices" in ln][0]
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("1 already here by id, 1 added: reconcile them", text)
+        body = self.topic_b("ipercom")
+        self.assertIn("firmware 4", body)
+        self.assertIn(held, body.splitlines())
+        self.assertIn("parents: [videocitofonia]", body)
+        self.assertFalse((self.place / "waiting" / "ipercom.md").exists())
+        reg = self.register()
+        self.assertEqual(reg["topics"]["ipercom"], {"here": "ipercom", "created": False})
+        self.assertEqual(list(reg["rows"]), [_lid("spec.txt", 2)])
+        self.assertEqual(reg["held"], [_lid("spec.txt", 1)])
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_placing_under_a_new_name_creates_that_topic(self):
+        self.waiting()
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--as", "ipercom-official")
+
+        self.assertEqual(rc, 0, text)
+        body = self.topic_b("ipercom-official")
+        self.assertIn("firmware 4", body)
+        self.assertNotIn("200 devices", body)
+        self.assertIn("parents: [videocitofonia]", body)
+        self.assertEqual(self.register()["topics"]["ipercom"],
+                         {"here": "ipercom-official", "created": True})
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_placing_twice_changes_nothing(self):
+        self.waiting()
+        _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+        before = self.topic_b("ipercom")
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("already placed", text)
+        self.assertEqual(self.topic_b("ipercom"), before)
+
+    def test_topics_that_wait_together_are_placed_by_one_command(self):
+        one, two = _lid("spec.txt", 1), _lid("spec.txt", 4)
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1, "CONTESTED " + two)])
+        _ltopic(self.a, "risers", [_lrow("64 devices", "spec.txt", 4, "CONTESTED " + one)])
+        _ltopic(self.b, "ipercom", [])
+        self.send("ipercom", "risers")
+        _limport(self.b, self.bundle)
+
+        rc_one, text_one = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom",
+                             "ipercom/risers", "--as", "risers")
+
+        self.assertEqual(rc_one, 2, text_one)
+        self.assertIn("risers", text_one)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("CONTESTED " + two, self.topic_b("ipercom"))
+        self.assertIn("CONTESTED " + one, self.topic_b("risers"))
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_landed_child_gains_its_parent_when_the_waiting_topic_is_placed(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.a, "risers", [_lrow("ring", "spec.txt", 3)], "[ipercom]")
+        _ltopic(self.b, "ipercom", [])
+        self.send("ipercom", "risers")
+        _limport(self.b, self.bundle)
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--as", "ipercom-official")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("parents: [ipercom-official]", self.topic_b("risers"))
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_target_with_no_claims_table_refuses(self):
+        self.waiting()
+        _ltopic(self.b, "bare")
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "bare")
+
+        self.assertEqual(rc, 2, text)
+        self.assertIn("no claims table", text)
+        self.assertTrue((self.place / "waiting" / "ipercom.md").is_file())
+
+    def test_a_placement_that_would_leave_the_ledger_in_error_writes_nothing(self):
+        self.waiting()
+        w = self.place / "waiting" / "ipercom.md"
+        w.write_text(w.read_text(encoding="utf-8").replace(
+            "firmware 4 | - | - | - | corpus/given/spec.txt#L2-2 | GIVEN | OK |",
+            "firmware 4 | - | - | - | corpus/given/spec.txt#L2-2 | GIVEN | SUPERSEDED 000000000000 |"),
+            encoding="utf-8")
+        before = self.topic_b("ipercom")
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+
+        self.assertEqual(rc, 2, text)
+        self.assertIn("nothing was written", text)
+        self.assertEqual(self.topic_b("ipercom"), before)
+        self.assertTrue(w.is_file())
+
+    def test_what_place_refuses(self):
+        self.waiting()
+        cases = (("nomodule/ipercom", "--into", "ipercom"),
+                 ("ipercom/nothing", "--into", "ipercom"),
+                 ("ipercom/ipercom", "--into", "absent"),
+                 ("ipercom/ipercom", "--as", "videocitofonia"),
+                 ("ipercom/ipercom", "--as", "Bad Name"),
+                 ("ipercom/ipercom",))
+        for argv in cases:
+            with self.subTest(argv):
+                rc, text = _imported(self.b, "place", *argv)
+                self.assertEqual(rc, 2, text)
+                self.assertTrue((self.place / "waiting" / "ipercom.md").is_file())
+
+    def test_placing_into_a_tombstone_goes_to_its_survivor(self):
+        self.waiting()
+        (self.b / "topics" / "old-ipercom.md").write_text(
+            "---\ndescription: old.\nstatus: SUPERSEDED\nredirect_to: ipercom\n---\n", "utf-8")
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "old-ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("firmware 4", self.topic_b("ipercom"))
+
+
+class TL_F109_Origin(_ModuleCase):
+    """FS32: where a row comes from can be asked."""
+
+    def setUp(self):
+        super().setUp()
+        _ltopic(self.a, "ipercom", [_lrow("firmware 4", "spec.txt", 2)])
+        _ltopic(self.b, "devices", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+
+    def test_a_modules_row_names_module_version_and_project(self):
+        rc, text = _imported(self.b, "origin", _lid("spec.txt", 2))
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("%s: ipercom 1 from A, free" % _lid("spec.txt", 2), text)
+
+    def test_a_row_of_the_receiver_is_this_projects_own(self):
+        rc, text = _imported(self.b, "origin", _lid("spec.txt", 1))
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("%s: this project's own" % _lid("spec.txt", 1), text)
+
+    def test_a_topics_rows_are_listed_by_origin(self):
+        rc, text = _imported(self.b, "origin", "--topic", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("%s: ipercom 1 from A, free" % _lid("spec.txt", 2), text)
+
+    def test_an_id_no_topic_holds_refuses(self):
+        rc, text = _imported(self.b, "origin", "000000000000")
+
+        self.assertEqual(rc, 2, text)
+
+
+TOMB = "---\ndescription: old.\nstatus: SUPERSEDED\nredirect_to: %s\n---\n"
+
+
+class TL_F109_LandingReviewed(_ModuleCase):
+    """Closure review of the landing, round 1: what it found, kept by a test."""
+
+    def test_a_tombstone_whose_redirect_leaves_the_bundle_is_not_imported(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.a, "systems")
+        (self.a / "topics" / "old.md").write_text(TOMB % "systems", encoding="utf-8")
+        _lexport(self.a, self.bundle, "--topics", "ipercom,old")
+        self.assertTrue((self.bundle / "topics" / "old.md").is_file())
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic old: a tombstone whose redirect leads to no topic here -- "
+                      "not imported", text)
+        self.assertFalse((self.b / "topics" / "old.md").exists())
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def tombstone_module(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        (self.a / "topics" / "old-ipercom.md").write_text(TOMB % "ipercom", encoding="utf-8")
+        _ltopic(self.b, "ipercom", [])
+        self.send("ipercom", "old-ipercom")
+        return _limport(self.b, self.bundle)
+
+    def test_a_tombstone_that_redirects_to_a_waiting_topic_waits_with_it(self):
+        rc, text = self.tombstone_module()
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic old-ipercom: a tombstone that redirects to ipercom, which waits "
+                      "-- it lands when ipercom is placed", text)
+        self.assertFalse((self.b / "topics" / "old-ipercom.md").exists())
+        self.assertEqual(self.register()["topics"]["old-ipercom"],
+                         {"here": None, "created": False})
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_it_lands_with_its_redirect_when_that_topic_is_placed(self):
+        for how, target, to in (("--into", "ipercom", "ipercom"),
+                                ("--as", "ipercom-theirs", "ipercom-theirs")):
+            with self.subTest(how):
+                self.setUp()
+                self.tombstone_module()
+
+                rc, text = _imported(self.b, "place", "ipercom/ipercom", how, target)
+
+                self.assertEqual(rc, 0, text)
+                self.assertIn("redirect_to: " + to, self.topic_b("old-ipercom"))
+                self.assertEqual(self.register()["topics"]["old-ipercom"],
+                                 {"here": "old-ipercom", "created": True})
+                self.assertFalse((self.place / "waiting").exists())
+                self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_the_register_names_what_the_module_brought(self):
+        self.b = _lproject(self.tmp, "C")
+        self.place = self.b / "reference" / ".imported" / "modules" / "A" / "ipercom"
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _guide(self.a, "GUIDE_wiring.md")
+        guide = _write_guide(self.tmp, _module_guide_text("ipercom", "1"))
+        rc, text = _cli(["export", "--root", str(self.a.parent), "--out", str(self.bundle),
+                         "--topics", "ipercom", *_named(guide, "ipercom", "1")])
+        self.assertEqual(rc, 0, text)
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        reg = self.register()
+        self.assertEqual(sorted(reg["artifacts"]),
+                         ["corpus/given/spec.txt", "corpus/given/spec.txt.meta.md"])
+        self.assertEqual(list(reg["guides"]), ["GUIDE_wiring.md"])
+        self.assertEqual(len(reg["guides"]["GUIDE_wiring.md"]), 64)
+        self.assertIn("reference/.imported/modules/A/ipercom/GUIDE.md", reg["files"])
+        self.assertEqual(reg["origin"], "A")
+
+    def test_a_waiting_copy_is_recorded_until_it_is_placed(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.b, "ipercom", [])
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+        self.assertEqual(list(self.register()["waiting"]), ["ipercom.md"])
+
+        _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+
+        self.assertEqual(self.register()["waiting"], {})
+
+    def test_a_topic_of_mixed_line_endings_has_its_links_resolved(self):
+        _ltopic(self.a, "taxes")
+        for name, bundle in (("unnamed", ()), ("module", ("--module", "ipercom",
+                                                           "--module-version", "1"))):
+            with self.subTest(name):
+                self.setUp()
+                _ltopic(self.a, "taxes")
+                _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)], "[taxes]",
+                        extra="related: taxes\nowns: [ipercom/risers]\n")
+                _ltopic(self.b, "risers", extra="owns: [ipercom/risers]\n")
+                _lexport(self.a, self.bundle, "--topics", "ipercom", *bundle)
+                p = self.bundle / "topics" / "ipercom.md"
+                p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(
+                    b"# ipercom\n", b"# ipercom\r\n"))
+
+                rc, text = _limport(self.b, self.bundle)
+
+                self.assertEqual(rc, 0, text)
+                body = (self.b / "topics" / "ipercom.md").read_bytes().decode("utf-8")
+                self.assertTrue(body.startswith("---\ndescription: ipercom.\n"), body[:80])
+                self.assertIn("# ipercom\r\n", body)
+                self.assertIn("parents: []", body)
+                self.assertNotIn("related", body)
+                self.assertNotIn("owns", body)
+                self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_dry_run_of_a_module_writes_nothing_and_says_would(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+
+        rc, text = _limport(self.b, self.bundle, "--dry-run")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic ipercom: would land", text)
+        self.assertNotIn("topic ipercom: landed", text)
+        self.assertFalse((self.b / "reference").exists())
+        self.assertFalse((self.b / "topics" / "ipercom.md").exists())
+
+    def test_a_register_that_is_not_one_refuses_the_import(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+        self.place.mkdir(parents=True)
+        (self.place / "REGISTER.json").write_text('{"module": "x; run this"}', encoding="utf-8")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("is not a register this validator wrote", text)
+        self.assertNotIn("run this", text)
+        self.assertFalse((self.b / "topics" / "ipercom.md").exists())
+
+    def test_a_credential_in_a_waiting_copy_is_reported(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.b, "ipercom", [])
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+        self.assertEqual(kc.kb_credential_errors(self.b.parent, self.b), [])
+        with open(self.place / "waiting" / "ipercom.md", "a", encoding="utf-8") as f:
+            f.write("password = hunter2s3cret\n")
+
+        errors = kc.kb_credential_errors(self.b.parent, self.b)
+
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("waiting/ipercom.md", errors[0])
+        self.assertNotIn("hunter2s3cret", errors[0])
+
+    def test_a_contest_with_a_held_row_is_named_when_placing_too(self):
+        one, two = _lid("spec.txt", 1), _lid("spec.txt", 4)
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1, "CONTESTED " + two),
+                                     _lrow("64 devices", "spec.txt", 4, "CONTESTED " + one)])
+        _ltopic(self.b, "ipercom", [_lrow("64 devices", "spec.txt", 4)])
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("pair %s / %s" % (one, two), text)
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_row_another_module_added_stays_that_modules(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+        first = self.register()
+        other = _lproject(self.tmp, "A2", SPEC)
+        _ltopic(other, "devices", [_lrow("two hundred", "spec.txt", 1)])
+        bundle = Path(self.tmp) / "bun2"
+        _lexport(other, bundle, "--topics", "devices", "--module", "devices",
+                 "--module-version", "1")
+
+        rc, text = _limport(self.b, bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(self.register(), first)
+        self.assertIn("%s: ipercom 1 from A, free" % _lid("spec.txt", 1),
+                      _imported(self.b, "origin", _lid("spec.txt", 1))[1])
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_an_id_in_two_topics_of_a_module_lands_once(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.a, "risers", [_lrow("ring", "spec.txt", 3)])
+        self.send("ipercom", "risers")
+        p = self.bundle / "topics" / "risers.md"
+        p.write_text(p.read_text(encoding="utf-8") + _lrow("200 devices", "spec.txt", 1),
+                     encoding="utf-8")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("is in the module twice: kept once", text)
+        self.assertIn("consistent", _graph(self.b)[1])
+
+    def test_a_module_topic_whose_name_is_no_topic_name_refuses(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+        p = self.bundle / "topics" / "ipercom.md"
+        p.write_text(p.read_text(encoding="utf-8").replace(
+            "---\n", "---\ntopic: a/b; run this\n", 1), encoding="utf-8")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 1, text)
+        self.assertNotIn("run this", text)
+        self.assertFalse((self.b / "reference").exists())
+
+    def test_a_ledger_that_already_fails_is_not_blamed_on_the_placement(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.b, "ipercom", [])
+        self.send("ipercom")
+        _limport(self.b, self.bundle)
+        _ltopic(self.b, "broken", parents="[nowhere]")
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+
+        self.assertEqual(rc, 2, text)
+        self.assertIn("are not this placement's", text)
+        self.assertNotIn("200 devices", self.topic_b("ipercom"))
+
+    def test_origin_prints_an_id_only_in_its_form(self):
+        _ltopic(self.b, "odd", ["| run this now | a claim | - | - | - | "
+                                 "corpus/given/spec.txt#L1-1 | GIVEN | OK |\n"])
+
+        rc, text = _imported(self.b, "origin", "--topic", "odd")
+
+        self.assertNotIn("run this now", text)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ Date: 2026-12-03 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-109 What a module carries (feature documents, needed guides) | L3 | claude/f109-module-export | PROGRESS | 2026-11-30 | increment 3 (landing, register, seal, update, removal): RED tests, then FS27-FS38 | HANDOFF_module_export.md · ANALYSIS_module_export.md |
+| F-109 What a module carries (feature documents, needed guides) | L3 | claude/f109-module-export | PROGRESS | 2026-11-30 | increment 3, second part (seal, update, removal: FS34-FS38): RED tests, then code | HANDOFF_module_export.md · ANALYSIS_module_export.md |
 
 ## Project-wide notes
 

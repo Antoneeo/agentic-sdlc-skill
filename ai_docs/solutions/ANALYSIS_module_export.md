@@ -762,7 +762,7 @@ Enumerated with grep over every `scripts/` directory on 2026-11-30 and 2026-12-0
 
 | Existing population | Today | After | Who sees it |
 |---|---|---|---|
-| bundles already exported, and any bundle with no module name | imported; a topic whose name exists skipped; a topic linked to one the receiver lacks lands and fails `graph` | the same, except that the link is dropped and named (FS28) | the receiver, one line |
+| bundles already exported, and any bundle with no module name | imported; a topic whose name exists skipped; a topic linked to one the receiver lacks lands and fails `graph` | the same, except that the link is dropped and named (FS28), and that a tombstone whose redirect leads to no topic of the receiver is not imported and is named (it landed and failed `graph`) | the receiver, one line |
 | people who import the same bundle twice | a no-op | a no-op for an unnamed bundle and for an equal version of a module | nobody |
 | clones of one project in folders of different names | named differently as origin (`portability.md` §4) | the same: a module from a renamed clone is another module, not an update | the receiver |
 | topics imported before this unit | ordinary topics, origin unrecorded | the same: no register, not sealed, not updatable | nobody |
@@ -871,7 +871,8 @@ Three increments, each releasable.
 3. [x] Increment 2, the guide and the blind check: FS14–FS19, FS26 (2026-12-03; FS17's
    sealed-or-free and waiting topics, and FS26's identity of a module, come with the
    register of increment 3; the replays AC21 and AC22 still to run).
-4. [ ] Increment 3, landing, seal, update: FS27–FS38.
+4. [ ] Increment 3, landing, seal, update: FS27–FS38. Landing done (FS27–FS33,
+   2026-12-03); the seal, update and removal (FS34–FS38) follow.
 5. [ ] Doctrine; copies ×3; manifests ×4; replays green.
 6. [ ] r68–r79; ADR; Component Map; derived documents; READMEs; CHANGELOG; batteries;
    probe `after` green; E2E and merge-review documents; closure review per increment.
@@ -898,6 +899,46 @@ alone an analysis reaches almost nothing, because analyses name each other by un
 with both, one step carries 2 to 5 documents, two steps 6 to 9, no limit about 50 (FS2).
 
 ## Diary / Current State
+
+**2026-12-03 — increment 3, first part: landing (R20).** TDD: 30 tests written first in
+kb `test_claim_ledger.py` (all red), then the code in the four copies — `kb_land_plan`,
+`kb_land_rows`, `kb_resolve_links`, the register (`kb_register_load`, `kb_registers`),
+`kb_cmd_place`, `kb_cmd_origin`; in the core, the orientation line reads the register.
+Probe `after`: `[H]`, `[K]`, `[N]`, `[O]` green; `[L]` and `[M]` stay red for the seal
+and the update. Built as designed, with these choices the design left open, each to be
+read by the closure review:
+- the register is `REGISTER.json` in the module's folder, and a waiting topic's copy
+  sits in `waiting/` beside it; the credential scan reads the waiting copies;
+- a tombstone whose redirect leads to no topic here is **not imported** and is named:
+  FS28 says a link is dropped, and a tombstone with its redirect dropped is a graph
+  error — the one way to keep the receiver's graph clean;
+- a contest with a row held here is left out only when the held row does not already
+  name the module's row back; when it does, the pointer is kept (the rule of F-083);
+- `imported place` writes the files, runs the checks `graph` runs, and puts every file
+  back when they fail — the check reads the project as a whole, so the result is judged
+  in place. An interruption between the write and the check would leave the files
+  written (`audit/known_defects.md`);
+- until the update exists (second part), a module registered here in another version
+  refuses the import; the same version changes nothing and says so;
+- names read from a bundle or a register are printed only in their strict form (an id of
+  twelve hex digits, a topic name, a module name); anything else is replaced by fixed words.
+After the closure review's first round (FAIL, `REVIEW_LOG.md`): a tombstone that
+redirects to a module topic that waits now waits with it and lands, under its own name,
+when that topic is placed — it used to crash the import; the register records what FS27
+names (the artifacts the module wrote, its guides and snapshots, its set-aside files
+found already there, its waiting copies) — it held only two of them; a topic's header is
+edited where it is read, so a file of mixed line endings has its links resolved; a
+module's topic whose name is no topic name refuses the import, and so do two topics of
+one name in a module; a row the module carries in two topics lands once; a placement in
+a project whose ledger already fails refuses before writing and says the errors are not
+its own; a dry run says `would land`. What changes for a bundle with no module name is
+the link resolution of FS28 and its one consequence, the tombstone above; a topic whose
+header never closes is written as it is, with a note.
+Closure review, round 2: PASS WITH WARNINGS (`audit/reviews/REVIEW_LOG.md`, row of
+2026-12-03); two of its warnings are kept in `audit/known_defects.md` for the second part.
+Three tests of increment 2 changed with the behaviour: a second import of the same
+version now says the module is already here; the two cases of a guide found already
+set aside are reached with no register, as an earlier version of the skill left them.
 
 **2026-11-30 — opened and analysed; design review FAIL → PASS** (`REVIEW_LOG.md`).
 Feature documents and needed guides (R1, R2).

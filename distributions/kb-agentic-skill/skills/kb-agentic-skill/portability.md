@@ -45,6 +45,10 @@ sdlc_check.py check                             # always, right after
 3. After importing: *"Nothing was overwritten. Anything already there stayed as it was"* —
    and, if a topic was skipped, *"a topic with the same name already exists; I have not
    merged them, because they may not be the same subject. Do you want me to look?"*
+   From a module with a name, such a topic waits instead (§3): *"their topic `<name>`
+   waits beside yours. I'll read both and tell you whether they are one subject."* If
+   the import dropped a link: *"their topic pointed at `<name>`, which this project
+   does not have; I left that link out."*
 4. If an imported ruling arrived: *"one decision came from the other project. I have kept
    it, marked as theirs, and it cannot settle anything here until you confirm it. The
    question it had closed is open again here, with their decision beside the sources."*
@@ -167,6 +171,41 @@ and it refuses to let the bundle settle them either: a ruling arrives foreign (�
 - **Never overwrites a topic.** A slug that already exists is reported and skipped: two
   projects using the word `pricing` may mean two different things, and that judgement is
   the placement pass's (`taxonomy.md`, five verdicts, `owns:` against double placement).
+  From a module with a name the topic is not skipped: it **waits** (below).
+- **Links hold here or are left out.** A topic's `parents:`, `related:` and tombstone
+  `redirect_to:` are resolved as it lands, for any bundle: a link to a topic that lands
+  with it is kept; to any other topic it is kept when a topic of that name exists here,
+  and dropped otherwise — each named in the output (`link <topic> -> <name>: kept | dropped`).
+  An `owns:` entry another topic here holds is dropped and named. A tombstone whose
+  redirect leads to no topic here is not imported, and named; one that redirects to a
+  module topic that waits waits with it, and lands when that topic is placed. The bundle keeps the
+  links as written: the same bundle resolves differently in another project.
+- **A module with a name is registered.** `import` writes
+  `reference/.imported/modules/<source project>/<module>/REGISTER.json`: the module's
+  name, version, project, sealed or free, the date; for each row it added, the id, where
+  it went, its state as it landed and a fingerprint of what the module said; the ids it
+  carries that this project already held; where each of its topics went; the artifacts
+  it wrote, its guides and its set-aside files, each with its hash as it landed. Generated,
+  never edited by hand. Importing the same version again changes nothing and says so.
+  - *A row already here stays this project's own.* A row whose id this project holds is
+    not added, not changed and not the module's: the register only notes that the module
+    carries it too, and the output says when its text differs. A contest between a row
+    the module adds and a row held here that does not name it back is left out and the
+    pair named — the import never edits a row here.
+  - *A topic whose name exists here waits.* Its copy, rulings already foreign (§4), goes
+    to the module's folder under `waiting/`; nothing of it is merged. A topic with a row
+    pointing at a row of a waiting topic waits with it. A landed topic's link to a
+    waiting one is left out and written when that topic is placed.
+  - *The agent places it.* `imported place <module>/<topic> --into <topic>` adds the
+    rows this project lacks to the end of that topic's claims table (a tombstone leads
+    to its survivor); `--as <name>` lands the topic under a name free here. Topics that
+    wait together are given in one command, each with its own `--into` or `--as`. The
+    result is checked as `graph` checks it; when it is not clean, or the target has no
+    claims table, every file is put back as it was. It prints `<n> already here by id,
+    <m> added: reconcile them`, then the rows whose text differs and the contests left
+    out.
+  - *Whose row it is.* `imported origin <id>` (or `--topic <slug>`) answers `<module>
+    <version> from <project>, sealed | free` or `this project's own`.
 - **Never deletes.** The doctrine is tombstones over deletion; an additive import has no
   business removing anything.
 - **All or nothing.** The whole plan is computed before a byte is written. An import that
@@ -205,8 +244,8 @@ and it refuses to let the bundle settle them either: a ruling arrives foreign (�
   <module>/GUIDE.md` with only its name, version and `imported_from:` in the header.
   One that fails is skipped with one line, in this importer's own words, and the rest
   is imported. A copy already there is kept. No command prints a guide's text; `orient`
-  names the module, its version and its project, and nothing else; `check` reports a credential-shaped
-  line in it. It is never promoted. Importers that do not know it ignore it.
+  names the module, its version, its project, sealed or free and the topics that wait to be placed, and nothing else; `check` reports a credential-shaped
+  line in it and in a waiting topic. It is never promoted. Importers that do not know it ignore it.
 
 It refuses on: a missing or unmarked `MANIFEST.md`, or one from a newer version of the
 skill (update, then import again); a path that escapes the docs root; a file that is not
@@ -214,10 +253,12 @@ knowledge (above); an
 artifact whose name matches an existing one **with different bytes** (content-addressed
 names must mean equal content — a mismatch means one of the two is lying about its
 origin); an incomplete conflict set — a `CONTESTED` or `SUPERSEDED` pointer that would
-resolve to no row, or to a row of this project that does not name it back (an import
-never edits an existing topic); a row settled by a ruling the import does not write, or
+resolve to no row, or — from a bundle with no module name — to a row of this project
+that does not name it back (an import never edits an existing topic); a row settled by a ruling the import does not write, or
 by a row this project holds as `IMPORTED`; a ruling it cannot carry foreign (§4); a
-`DECLARED` row (an export never ships one, so the bundle was edited by hand). Each
+`DECLARED` row (an export never ships one, so the bundle was edited by hand); a module
+registered here in another version (updating a module is its own step); a module's
+topic whose name is no topic name, or two topics of one name in a module. Each
 refusal names the row and writes nothing.
 
 After importing, run `check`. The import is deliberately not a validator.

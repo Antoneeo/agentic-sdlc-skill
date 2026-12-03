@@ -8,6 +8,7 @@ import argparse
 import codecs
 import contextlib
 import io
+import json
 import os
 import hashlib
 import ntpath
@@ -1575,14 +1576,14 @@ def kb_credential_errors(root, docs):
     # F-109 FS16 (T6): a module's guide is another project's text too
     mods = docs / KB_MODULES_ASIDE
     if mods.is_dir() and _memory_safe(docs, mods):
-        for p in sorted(mods.glob("*/*/*")):
+        for p in sorted(list(mods.glob("*/*/*")) + list(mods.glob("*/*/%s/*" % KB_WAITING))):
             if not p.is_file() or p.is_symlink() or not _memory_safe(docs, p):
                 continue
             found = kb_credential_findings(p)
             if found:
                 errors.append(_kb_cred_message(
                     "%s/%s" % (KB_MODULES_ASIDE, p.relative_to(mods).as_posix()), found,
-                    "a set-aside module guide from another project: delete it or ask "
+                    "a set-aside module file from another project: delete it or ask "
                     "the sender for a redacted module"))
     return errors
 
@@ -2128,7 +2129,7 @@ def _kb_rewrite_derived_from(data, renames):
     return bom + nl.join(lines).encode("utf-8")
 
 
-def kb_import_foreign_rulings(bundle, docs, topic_rels, written, project):
+def kb_import_foreign_rulings(bundle, docs, topic_rels, written, project, lenient=False):
     """F-083 -- knowledge crosses a project boundary, authority does not
     (portability.md §4, owner rulings 2026-08-03 and R3 of F-083).
 
@@ -2311,6 +2312,8 @@ def kb_import_foreign_rulings(bundle, docs, topic_rels, written, project):
             if t not in prov_of and t in held and kind == "CONTESTED":
                 hkind, hts = _kb_states(held[t][1])
                 if hkind != "CONTESTED" or r["_id"] not in hts:
+                    if lenient:       # F-109 FS30: left out and named when it lands
+                        continue
                     errors.append("claim %s in %s is CONTESTED with %s, which this "
                                   "project holds without naming it back: the import "
                                   "never edits an existing topic -- add the pointer "
@@ -2466,6 +2469,32 @@ def kb_import_plan(bundle, docs, report=None):
     if version not in ("1", str(KB_BUNDLE_GUIDES), str(KB_BUNDLE_FEATURES)):
         return [], [], [], ["%s carries no 'kb_bundle: 1'" % BUNDLE_MANIFEST]
     ver = int(version)
+    project = str(meta.get("source_project", "")).strip()
+    module = kb_manifest_module(meta)
+    if module:
+        # F-109 FS27: a module registered here is not imported over itself
+        module = module + (kb_safe_folder(project),)
+        rpath = docs / KB_MODULES_ASIDE / module[2] / module[0] / KB_REGISTER
+        if rpath.exists():
+            reg = kb_register_load(docs, rpath)
+            if reg is None:
+                on_disk = [p.name for p in rpath.parent.parent.iterdir()
+                           if p.name.lower() == module[0].lower() and p.name != module[0]]
+                if on_disk and kb_module_name(on_disk[0]):
+                    return [], [], [], ["a module named %s from %s is registered here, and "
+                                        "this one is %s: names that differ only by letter "
+                                        "case cannot both be kept on this disk"
+                                        % (on_disk[0], module[2], module[0])]
+                return [], [], [], ["%s/%s/%s/%s is not a register this validator wrote: "
+                                    "restore it from version control"
+                                    % (KB_MODULES_ASIDE, module[2], module[0], KB_REGISTER)]
+            if reg["version"] == module[1]:
+                if report is not None:
+                    report["module_same"] = module
+                return [], [], [], []
+            return [], [], [], ["module %s %s from %s is registered here and this bundle is "
+                                "version %s: a module is not imported over another version "
+                                "of itself" % (module[0], reg["version"], module[2], module[1])]
 
     known_ids = set()
     target = kb_collect_topics(docs)
@@ -2515,10 +2544,10 @@ def kb_import_plan(bundle, docs, report=None):
             continue
         if rel.startswith("topics/"):
             topic_rels.append(rel)
-            if dst.is_file():
+            if dst.is_file() and not module:
                 skipped.append(rel)
                 continue
-            written.add(rel)
+            written.add(rel)             # a module's topics all turn foreign (FS27)
         entries.append((rel, p, dst))
     if report is not None:
         report["clutter"] = clutter
@@ -2546,7 +2575,7 @@ def kb_import_plan(bundle, docs, report=None):
         return [], skipped, [], errors
 
     content, drop, rep, errors = kb_import_foreign_rulings(
-        bundle, docs, topic_rels, written, str(meta.get("source_project", "")).strip())
+        bundle, docs, topic_rels, written, project, lenient=bool(module))
     if report is not None:
         report.update(rep)
     if errors:
@@ -2567,16 +2596,41 @@ def kb_import_plan(bundle, docs, report=None):
 
     if errors:
         return [], skipped, [], errors
-    project = str(meta.get("source_project", "")).strip()
     needed = _kb_manifest_needed(sdlc_core.read_text(man), meta, guide_files)
     aside, guide_report = kb_set_aside_plan(docs, guide_files, snapshot_files, project,
                                             needed=needed)
+    g_aside = list(aside)
     f_aside, f_report = kb_feature_aside_plan(docs, feature_files, project)
     aside += f_aside
     guide_report.update(f_report)
     m_aside, m_report = kb_module_aside_plan(docs, sdlc_core.read_text(man), meta, project)
     aside += m_aside
     guide_report.update(m_report)
+    # F-109 FS27-FS31: what the topics become here -- links resolved, a module's
+    # rows registered, a topic whose name exists here left waiting
+    # FS27: the register names everything the module brought, with its hash as it
+    # landed -- its set-aside files, the artifacts it wrote, its guides and snapshots
+    def sha(data):
+        return hashlib.sha256(data).hexdigest()
+    files = dict((rel, sha(data)) for rel, data, _d in f_aside + m_aside)
+    files.update(f_report.get("features_files") or {})
+    if m_report.get("module_guide_state") == "already":
+        files[m_report["module_guide"]] = kb_sha256_bytes(docs / m_report["module_guide"])
+    g_written = dict((rel, sha(data)) for rel, data, _d in g_aside)
+    extra = {"origin": project or "unknown",
+             "artifacts": dict((rel, sha(data)) for rel, data, _d in writes
+                               if rel.startswith("corpus/")),
+             "guides": dict((n, g_written.get("%s/%s" % (KB_SET_ASIDE, n)))
+                            for n in sorted(guide_files)),
+             "snapshots": dict((rel, d) for rel, d in sorted(g_written.items())
+                               if "/.sources/" in rel)}
+    landed, l_aside, landing, errors = kb_land_plan(
+        docs, [w for w in writes if w[0].startswith("topics/")], module, files, extra)
+    if errors:
+        return [], skipped, [], errors
+    writes = [w for w in writes if not w[0].startswith("topics/")] + landed
+    aside += l_aside
+    guide_report["landing"] = landing
     escaping = [rel for rel, _data, dst in aside
                 if sdlc_core.confine_under(docs, rel) is None
                 or not sdlc_core.confined_no_links(docs, dst)]
@@ -2954,7 +3008,8 @@ def kb_feature_aside_plan(docs, feature_files, project):
     and skipped and named when it differs."""
     folder = kb_safe_folder(project)
     origin = project or "unknown"
-    writes, report = [], {"features": [], "features_skipped": [], "features_folder": folder}
+    writes, report = [], {"features": [], "features_skipped": [], "features_folder": folder,
+                          "features_files": {}}
     for rel in sorted(feature_files):
         name = feature_files[rel].name
         data = feature_files[rel].read_bytes()
@@ -2965,6 +3020,9 @@ def kb_feature_aside_plan(docs, feature_files, project):
             continue
         dst = docs / KB_FEATURES_ASIDE / folder / name
         if dst.exists():
+            if dst.is_file() and kb_sha256_bytes(dst) == hashlib.sha256(data).hexdigest():
+                report["features_files"]["%s/%s/%s" % (KB_FEATURES_ASIDE, folder, name)] = \
+                    hashlib.sha256(data).hexdigest()
             if not dst.is_file() or kb_sha256_bytes(dst) != hashlib.sha256(data).hexdigest():
                 report["features_skipped"].append(
                     (name, "a set-aside copy of that name differs -- delete it and import "
@@ -3309,6 +3367,724 @@ def kb_cmd_imported(root, docs, action, name):
     print("[ok] %s and its snapshot deleted (the bundle still holds them); recorded in "
           "%s/%s as discarded from %s" % (name, KB_SET_ASIDE, KB_DISCARDED, origin))
     return 0
+
+
+# ------------------------------------------- a module lands (F-109 FS27-FS33)
+# A bundle that names itself a module registers what it brought: the register
+# is generated, kept in the module's folder of the set-aside place, and is the
+# one answer to "whose row is this". A topic whose name exists here is never
+# merged by the import: it waits in the module's folder until the agent places
+# it. A row this project already held stays this project's own.
+KB_REGISTER = "REGISTER.json"
+KB_WAITING = "waiting"
+
+
+def _kb_show_id(rid):
+    """An id as it may be printed: a bundle's cell is external input."""
+    return rid if re.fullmatch(r"[0-9a-f]{12}", rid or "") else "(an id of another form)"
+
+
+def _kb_show_slug(slug):
+    return slug if SLUG_RE.match(slug or "") else "(a name that is no topic name)"
+
+
+def _kb_topic_gone(meta):
+    """A topic's tombstone: superseded, its readers sent on by `redirect_to`."""
+    return ((meta or {}).get("status") or "").strip() == "SUPERSEDED"
+
+
+def _kb_topic_slug(text, rel):
+    """(slug, meta) of a topic's text, as kb_load_topics names it."""
+    meta = sdlc_core.load_frontmatter(text.splitlines()) or {}
+    return (meta.get("topic") or posixpath.basename(rel)[:-3]).strip(), meta
+
+
+def kb_manifest_module(meta):
+    """(name, version) when a manifest names its module usably, else None."""
+    name = kb_module_name(kb_unquote(meta.get("module")).strip())
+    version = kb_unquote(meta.get("module_version")).strip()
+    if name is None or kb_version_key(version) is None:
+        return None
+    return name, version
+
+
+def kb_register_load(docs, path):
+    """A module's register, or None when it is absent or not one this
+    validator wrote: its names are checked again before any is printed."""
+    try:
+        if not path.is_file() or path.is_symlink() \
+                or not sdlc_core.confined_no_links(docs, path):
+            return None
+        reg = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not (isinstance(reg, dict) and reg.get("module") == path.parent.name
+            and kb_module_name(reg.get("module")) is not None
+            and reg.get("project") == path.parent.parent.name
+            and kb_version_key(reg.get("version")) is not None
+            and isinstance(reg.get("rows"), dict) and isinstance(reg.get("topics"), dict)
+            and isinstance(reg.get("held"), list) and isinstance(reg.get("pending"), list)):
+        return None
+    return reg
+
+
+def kb_register_bytes(reg):
+    return (json.dumps(reg, indent=1, sort_keys=True) + "\n").encode("utf-8")
+
+
+def kb_registers(docs):
+    """[(module folder, register)] for every module registered here."""
+    base = docs / KB_MODULES_ASIDE
+    out = []
+    if not base.is_dir() or not _memory_safe(docs, base):
+        return out
+    for p in sorted(base.glob("*/*/" + KB_REGISTER)):
+        reg = kb_register_load(docs, p)
+        if reg is not None:
+            out.append((p.parent, reg))
+    return out
+
+
+def _kb_register_row(row, state, slug):
+    """What the register keeps of a row a module added (FS27): where it went,
+    its state as it landed, and the fingerprint of what the module said."""
+    sources = sorted(s.strip() for s in row["source"].split(";") if s.strip())
+    fp = hashlib.sha256("\x1f".join(
+        [row["claim"], row["valid"], row["qty"], row["prov"]] + sources).encode("utf-8"))
+    return {"topic": slug, "state": state, "fp": fp.hexdigest(), "sources": sources}
+
+
+def _kb_held_rows(docs):
+    """{id: row} of every claim this project holds."""
+    held = {}
+    for _slug, (_p, _t, rows) in kb_collect_topics(docs).items():
+        for r in rows:
+            if r["id"]:
+                held.setdefault(r["id"], r)
+    return held
+
+
+def _kb_owned(here):
+    owned = {}
+    for slug, n in here.items():
+        if not _kb_topic_gone(n["meta"]):
+            for c in _as_list(n["meta"].get("owns")):
+                owned.setdefault(c, slug)
+    return owned
+
+
+def kb_land_rows(text, held, taken=()):
+    """A module topic's rows against the rows held here (FS30, FS31).
+    -> (text without the rows already here, [(row, state, line)] added,
+    [ids already here], [of those, the ids whose claim reads differently],
+    [(added id, held id)] contests left out, [ids this import already landed
+    from another topic of the module -- kept once]).
+
+    A row whose id is here is not added: the one here stands, untouched. A
+    contest between an added row and a row held here is left out unless the
+    held row already names it back -- the import never edits a row here."""
+    rows = kb_parse_claims(text)[0]
+    lines = text.split("\n")
+    added, here, differs, pairs, gone, twice, seen = [], [], [], [], set(), [], set(taken)
+    for r in rows:
+        rid, i = r["id"], r["_line"] - 1
+        if rid and rid in seen:
+            twice.append(rid)
+            gone.add(i)
+            continue
+        seen.add(rid)
+        if rid and rid in held:
+            here.append(rid)
+            if " ".join(r["claim"].split()) != " ".join(held[rid]["claim"].split()):
+                differs.append(rid)
+            gone.add(i)
+            continue
+        kind, targets = _kb_states(r["state"])
+        state = r["state"]
+        if kind == "CONTESTED":
+            keep = []
+            for t in targets:
+                hkind, hts = _kb_states(held[t]["state"]) if t in held else (None, [])
+                if t in held and not (hkind == "CONTESTED" and rid in hts):
+                    pairs.append((rid, t))
+                else:
+                    keep.append(t)
+            if keep != targets:
+                state = ("CONTESTED " + ", ".join(keep)) if keep else "OK"
+                lines[i] = _kb_replace_cells(lines[i], {CLAIM_COLUMNS.index("state"): state})
+        added.append((r, state, lines[i]))
+    return ("\n".join(ln for i, ln in enumerate(lines) if i not in gone),
+            added, here, differs, pairs, twice)
+
+
+def _kb_row_notes(here, differs, pairs, twice=()):
+    out = []
+    for rid in twice:
+        out.append("[note] row %s is in the module twice: kept once" % _kb_show_id(rid))
+    for rid in differs:
+        out.append("[note] row %s is already here and its text differs from the module's: "
+                   "the one here stands, untouched" % _kb_show_id(rid))
+    for a, b in pairs:
+        out.append("[note] pair %s / %s: the module contests a row this project held -- "
+                   "the contest is left out, decide it here"
+                   % (_kb_show_id(a), _kb_show_id(b)))
+    return out
+
+
+def kb_resolve_links(data, slug, meta, exists, moved, waiting, owned, shown=None):
+    """The header links of a topic as they hold in this project (FS28).
+    -> (bytes, lines to print, pending links). A link to a topic that lands
+    with it follows where that topic went; to a module topic that waits, it is
+    left out and kept as pending; to any other topic it is kept when a topic of
+    that name exists here, dropped otherwise -- and named either way. An `owns`
+    entry another topic here holds is dropped and named. `owned` gains what
+    this topic keeps."""
+    shown = shown or slug
+    keys, said, pending = {}, [], []
+
+    def one(target, key):
+        if target in moved:
+            return moved[target]
+        if target in waiting:
+            said.append("link %s -> %s: waits with %s, written when it is placed"
+                        % (_kb_show_slug(shown), _kb_show_slug(target), _kb_show_slug(target)))
+            pending.append({"from": slug, "key": key, "to": target})
+            return None
+        if target in exists and SLUG_RE.match(target):
+            said.append("link %s -> %s: kept, a topic of that name exists here"
+                        % (_kb_show_slug(shown), target))
+            return target
+        said.append("link %s -> %s: dropped, no such topic here"
+                    % (_kb_show_slug(shown), _kb_show_slug(target)))
+        return None
+
+    if _kb_topic_gone(meta):
+        target = (meta.get("redirect_to") or "").strip()
+        to = one(target, "redirect_to")
+        if to is None:
+            return None, said, []
+        if to != target:
+            keys["redirect_to"] = to
+    else:
+        parents, new = _as_list(meta.get("parents")), []
+        for p in parents:
+            to = one(p, "parents")
+            if to and to not in new:
+                new.append(to)
+        if new != parents:
+            keys["parents"] = "[%s]" % ", ".join(new)
+        related = (meta.get("related") or "").strip()
+        if related:
+            to = one(related, "related")
+            if to != related:
+                keys["related"] = to
+        owns, kept = _as_list(meta.get("owns")), []
+        for c in owns:
+            if c in owned:
+                said.append("owns %s of %s: dropped, another topic here holds it"
+                            % (c if OWNS_RE.match(c) else "(an entry of another form)",
+                               _kb_show_slug(shown)))
+            else:
+                kept.append(c)
+                owned[c] = shown
+        if kept != owns:
+            keys["owns"] = ("[%s]" % ", ".join(kept)) if kept else None
+    if keys:
+        data = _kb_header_keys(data, keys)
+    return data, said, pending
+
+
+def _kb_header_keys(data, keys):
+    """A topic's header with the named keys written, replaced or (None)
+    removed. Lines are taken as `load_frontmatter` takes them -- split on the
+    line feed, whatever ending each carries -- so a file of mixed endings is
+    edited where it is read (the core's writer splits on the file's one
+    ending, and misses the header of such a file)."""
+    bom, text = sdlc_core.bom_text(data)
+    lines = text.split("\n")
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("no header")
+    end = next((i for i in range(1, min(len(lines), 60)) if lines[i].strip() == "---"), None)
+    if end is None:
+        raise ValueError("a header never closed")
+    cr = "\r" if lines[0].endswith("\r") else ""
+    for key, value in keys.items():
+        pat = re.compile(r"^" + re.escape(key) + r"\s*:", re.I)
+        hits = [i for i in range(1, end) if pat.match(lines[i])]
+        for i in reversed(hits if value is None else hits[1:]):
+            del lines[i]
+            end -= 1
+        if value is None:
+            continue
+        if hits:
+            lines[hits[0]] = "%s: %s%s" % (key, value, cr)
+        else:
+            lines.insert(end, "%s: %s%s" % (key, value, cr))
+            end += 1
+    return bom + "\n".join(lines).encode("utf-8")
+
+
+def kb_ledger_errors(docs):
+    """Everything `graph` fails on: the topic graph and the claim ledger."""
+    return kb_graph_check(docs)[0] + kb_check_claims(docs)[0]
+
+
+def kb_land_plan(docs, topic_w, module=None, files=None, extra=None):
+    """What the topics of an import become here (FS27-FS31).
+    `topic_w`: [(rel, bytes, dst)] of the bundle's topics, rulings already
+    foreign. `module`: (name, version, project folder) when the bundle names
+    itself a module; `files` and `extra` are what else it brought, for the
+    register. -> (topic writes, set-aside writes, lines to print, errors).
+
+    Any bundle: the header links of a topic that lands are resolved (FS28).
+    A module: a topic whose name exists here waits, with every topic whose
+    rows point at its rows and every tombstone that redirects to it; the rows
+    of a topic that lands are added unless their id is here; the register
+    records all of it."""
+    here = kb_load_topics(docs)
+    exists, owned, held = set(here), _kb_owned(here), _kb_held_rows(docs)
+    writes, aside, said, errors, topics = [], [], [], [], []
+    for rel, data, dst in sorted(topic_w):
+        bom, text = sdlc_core.bom_text(data)
+        slug, meta = _kb_topic_slug(text, rel)
+        if module and not SLUG_RE.match(slug):
+            errors.append("%s: its name is no topic name (lowercase letters, digits and "
+                          "`-`): a module's topic is placed and asked about by name" % rel)
+        elif module and slug in [t[0] for t in topics]:
+            errors.append("%s: the module holds two topics of one name" % rel)
+        else:
+            topics.append((slug, meta, rel, bom, text, dst))
+    if errors:
+        return [], [], [], errors
+    waiting = {}                      # slug -> (why, the topic it waits with)
+    if module:
+        ids = {}
+        for slug, _meta, _rel, _bom, text, dst in topics:
+            ids[slug] = [(r, [t for t in _kb_states(r["state"])[1] if t not in held])
+                         for r in kb_parse_claims(text)[0] if not (r["id"] and r["id"] in held)]
+            if slug in exists or dst.exists():
+                waiting[slug] = ("name", None)
+        grew = True
+        while grew:
+            grew = False
+            for slug, meta, _rel, _bom, _text, _dst in topics:
+                if slug in waiting:
+                    continue
+                to = (meta.get("redirect_to") or "").strip()
+                if _kb_topic_gone(meta) and to in waiting:
+                    waiting[slug] = ("redirect", to)     # FS28, FS29: it follows its target
+                    grew = True
+                    continue
+                for _r, targets in ids[slug]:
+                    with_ = next((w for w in waiting
+                                  if any(t in [x["id"] for x, _ts in ids[w]] for t in targets)),
+                                 None)
+                    if with_ is not None:
+                        waiting[slug] = ("rows", with_)
+                        grew = True
+                        break
+    landing = [t for t in topics if t[0] not in waiting]
+    # a tombstone whose redirect leads to no topic here would land broken
+    dead = set()
+    while True:
+        alive = set(t[0] for t in landing) - dead
+        more = set(t[0] for t in landing if t[0] not in dead and _kb_topic_gone(t[1])
+                   and (t[1].get("redirect_to") or "").strip() not in alive | exists)
+        if not more:
+            break
+        dead |= more
+    moved = dict((t[0], t[0]) for t in landing if t[0] not in dead)
+    reg, taken = None, set()
+    if module:
+        name, version, folder = module
+        reg = {"module": name, "version": version, "project": folder, "sealed": False,
+               "date": time.strftime("%Y-%m-%d"), "rows": {}, "held": [], "topics": {},
+               "pending": [], "files": dict(files or {}), "waiting": {}}
+        reg.update(extra or {})
+    for slug, meta, rel, bom, text, dst in landing:
+        if slug in dead:
+            said.append("topic %s: a tombstone whose redirect leads to no topic here -- "
+                        "not imported" % _kb_show_slug(slug))
+            continue
+        if module:
+            text, added, here_ids, differs, pairs, twice = kb_land_rows(text, held, taken)
+            for r, state, _line in added:
+                if r["id"]:
+                    reg["rows"][r["id"]] = _kb_register_row(r, state, slug)
+                    taken.add(r["id"])
+            reg["held"] += [i for i in here_ids if i not in reg["held"]]
+            reg["topics"][slug] = {"here": slug, "created": True}
+            said.append("topic %s: landed" % _kb_show_slug(slug))
+            if here_ids:
+                said.append("topic %s: %d already here by id, left as this project's own; "
+                            "%d added" % (_kb_show_slug(slug), len(here_ids), len(added)))
+            said += _kb_row_notes(here_ids, differs, pairs, twice)
+        data = bom + text.encode("utf-8")
+        try:
+            out, lines, pending = kb_resolve_links(data, slug, meta, exists, moved, waiting,
+                                                   owned)
+        except ValueError:
+            if module:
+                errors.append("%s opens a header it never closes" % rel)
+                continue
+            out, lines, pending = data, ["[note] %s opens a header it never closes: written "
+                                         "as it is, its links not resolved" % rel], []
+        said += lines
+        if module:
+            reg["pending"] += pending
+        writes.append((rel, out, dst))
+    if module:
+        base = "%s/%s/%s" % (KB_MODULES_ASIDE, folder, name)
+        for slug, _meta, rel, bom, text, _dst in topics:
+            if slug not in waiting:
+                continue
+            why, with_ = waiting[slug]
+            reg["topics"][slug] = {"here": None, "created": False}
+            data = bom + text.encode("utf-8")
+            reg["waiting"][posixpath.basename(rel)] = hashlib.sha256(data).hexdigest()
+            wrel = "%s/%s/%s" % (base, KB_WAITING, posixpath.basename(rel))
+            aside.append((wrel, data, docs.joinpath(*wrel.split("/"))))
+            if why == "name":
+                said.append("topic %s: a topic of that name exists here -- waiting (imported "
+                            "place %s/%s --into <topic> | --as <name>)" % (slug, name, slug))
+            elif why == "redirect":
+                said.append("topic %s: a tombstone that redirects to %s, which waits -- it "
+                            "lands when %s is placed" % (slug, with_, with_))
+            else:
+                said.append("topic %s: waiting with %s, a row of one points at a row of the "
+                            "other -- place them in one command" % (slug, with_))
+        rrel = "%s/%s" % (base, KB_REGISTER)
+        aside.append((rrel, kb_register_bytes(reg), docs.joinpath(*rrel.split("/"))))
+    if errors:
+        return [], [], [], errors
+    return writes, aside, said, errors
+
+
+def _kb_table_end(lines):
+    """The index after the last line of the claims table, or None with no table."""
+    start = next((i for i, ln in enumerate(lines) if ln.strip() == CLAIM_HEADING), None)
+    if start is None:
+        return None
+    last = None
+    for i in range(start + 1, len(lines)):
+        ln = lines[i].strip()
+        if ln.startswith("## "):
+            break
+        if ln.startswith("|"):
+            last = i
+    return None if last is None else last + 1
+
+
+def kb_cmd_place(root, docs, steps):
+    """`imported place <module>/<topic> --into <topic> | --as <name> [...]`
+    (F-109 FS30), run by the agent: a waiting topic's rows go to the end of a
+    topic here, or the topic lands under a new name. A row whose id is here is
+    not added. The result is checked as `graph` checks it; when it is not
+    clean, every file is put back as it was. Exit 2 with the reason."""
+    def refuse(msg):
+        print("[ERROR] imported place: %s -- nothing was written." % msg)
+        return 2
+    regs = kb_registers(docs)
+    place = reg = module = None
+    todo = []
+    for addr, how, target in steps:
+        parts = addr.split("/")
+        if len(parts) not in (2, 3) or not all(parts):
+            return refuse("%r is not <module>/<topic> (or <project>/<module>/<topic>)" % addr)
+        project = parts[0] if len(parts) == 3 else None
+        hits = [(pl, rg) for pl, rg in regs
+                if rg["module"] == parts[-2] and project in (None, rg["project"])]
+        if not hits:
+            return refuse("no imported module %r is registered here" % parts[-2])
+        if len(hits) > 1:
+            return refuse("module %r came from more than one project (%s): write "
+                          "<project>/<module>/<topic>"
+                          % (parts[-2], ", ".join(rg["project"] for _pl, rg in hits)))
+        if place is not None and hits[0][0] != place:
+            return refuse("one command places the topics of one module")
+        place, reg = hits[0]
+        module = parts[-2]
+        entry = reg["topics"].get(parts[-1])
+        if not isinstance(entry, dict):
+            return refuse("module %s brought no topic %r" % (module, parts[-1]))
+        if entry.get("here"):
+            print("[note] %s is already placed (in %s): nothing changed"
+                  % (addr, _kb_show_slug(entry["here"])))
+            continue
+        if parts[-1] in [s for s, _h, _t in todo]:
+            return refuse("%s is given twice" % addr)
+        todo.append((parts[-1], how, target))
+    if not todo:
+        return 0
+    before = kb_ledger_errors(docs)
+    if before:                       # W12: never blamed on the placement
+        for e in before:
+            print("[ERROR] %s" % e)
+        return refuse("the ledger does not pass `graph` as it is (the errors above are not "
+                      "this placement's): fix them, then place")
+    wdir, wfiles = place / KB_WAITING, {}
+    if wdir.is_dir() and sdlc_core.confined_no_links(docs, wdir):
+        for p in sorted(wdir.glob("*.md")):
+            if p.is_file() and not p.is_symlink():
+                bom, text = sdlc_core.bom_text(p.read_bytes())
+                wfiles[_kb_topic_slug(text, p.name)[0]] = (p, bom, text)
+    here = kb_load_topics(docs)
+    held, created, plan = _kb_held_rows(docs), {}, []
+    for slug, how, target in todo:
+        if slug not in wfiles:
+            return refuse("the waiting copy of %s/%s is gone from %s/"
+                          % (module, slug, place.relative_to(docs).as_posix()))
+        if how == "into":
+            seen, to = set(), target
+            while to in here and to not in seen and _kb_topic_gone(here[to]["meta"]):
+                seen.add(to)
+                to = (here[to]["meta"].get("redirect_to") or "").strip()
+            if to not in here or _kb_topic_gone(here[to]["meta"]):
+                return refuse("no topic %r here to place into" % target)
+            plan.append((slug, how, to))
+            continue
+        if not SLUG_RE.match(target):
+            return refuse("%r cannot name a topic (lowercase letters, digits and `-`)" % target)
+        path = docs / "topics" / (target + ".md")
+        if target in here or target in created or path.exists():
+            return refuse("a topic named %r exists here: place --into it, or choose "
+                          "another name" % target)
+        created[target] = path
+        plan.append((slug, how, target))
+    moved = dict((s, e["here"]) for s, e in reg["topics"].items()
+                 if isinstance(e, dict) and e.get("here"))
+    moved.update((slug, to) for slug, _how, to in plan)
+    # FS28, FS29: a tombstone that waited for its redirect lands with it, under
+    # its own name, when that name is still free here
+    tombs, grew = {}, True
+    while grew:
+        grew = False
+        for s in sorted(reg["topics"]):
+            if s in moved or s not in wfiles or not SLUG_RE.match(s):
+                continue
+            meta = _kb_topic_slug(wfiles[s][2], s + ".md")[1]
+            path = docs / "topics" / (s + ".md")
+            if _kb_topic_gone(meta) and (meta.get("redirect_to") or "").strip() in moved \
+                    and s not in here and s not in created and not path.exists():
+                created[s], moved[s], tombs[s] = path, s, meta
+                grew = True
+    still = dict((s, [r["id"] for r in kb_parse_claims(wfiles[s][2])[0]])
+                 for s in reg["topics"] if s not in moved and s in wfiles)
+    waiting = set(s for s in reg["topics"] if s not in moved)
+    landed, taken = {}, set()
+    for slug, _how, _to in plan:      # an id two waiting topics carry is added once
+        landed[slug] = kb_land_rows(wfiles[slug][2], held, taken)
+        taken |= set(r["id"] for r, _s, _l in landed[slug][1] if r["id"])
+    adding = set(r["id"] for res in landed.values() for r, _s, _l in res[1])
+    for slug, _how, _to in plan:
+        for _r, state, _line in landed[slug][1]:
+            for t in _kb_states(state)[1]:
+                with_ = next((w for w in still if t in still[w]), None)
+                if t not in held and t not in adding and with_ is not None:
+                    return refuse("%s waits with %s, a row of one points at a row of the "
+                                  "other: place them in one command"
+                                  % (_kb_show_slug(slug), _kb_show_slug(with_)))
+    new, said, pending = {}, [], []
+    exists, owned = set(here) | set(created), _kb_owned(here)
+    for s, meta in sorted(tombs.items()):
+        to = moved[(meta.get("redirect_to") or "").strip()]
+        try:
+            new[created[s]] = _kb_header_keys(
+                wfiles[s][1] + wfiles[s][2].encode("utf-8"), {"redirect_to": to})
+        except ValueError:
+            return refuse("the waiting copy of %s has no header to write its redirect in" % s)
+        said.append("topic %s: a tombstone, landed -- it redirects to %s" % (s, to))
+    for slug, how, to in plan:
+        text, added, here_ids, differs, pairs, twice = landed[slug]
+        _p, bom, _text = wfiles[slug]
+        if how == "into":
+            path = docs / here[to]["file"]
+            if not sdlc_core.confined_no_links(docs, path):
+                return refuse("%s reaches outside the docs root (a link or junction on "
+                              "the way)" % here[to]["file"])
+            tbom, ttext = sdlc_core.bom_text(new[path] if path in new else path.read_bytes())
+            nl = "\r\n" if "\r\n" in ttext else "\n"
+            lines = ttext.split(nl)
+            end = _kb_table_end(lines)
+            if end is None or kb_parse_claims(ttext.replace("\r\n", "\n"))[1]:
+                return refuse("topic %s has no claims table to add to (or one whose header "
+                              "is not the ledger's): give it one, or place --as a new name"
+                              % to)
+            lines[end:end] = [line.rstrip("\r") for _r, _s, line in added]
+            new[path] = tbom + nl.join(lines).encode("utf-8")
+        else:
+            meta = _kb_topic_slug(text, slug + ".md")[1]
+            try:
+                data, lines, more = kb_resolve_links(bom + text.encode("utf-8"), slug, meta,
+                                                     exists, moved, waiting, owned, shown=to)
+                if data is not None and meta.get("topic"):
+                    data = _kb_header_keys(data, {"topic": to})
+            except ValueError:
+                return refuse("the waiting copy of %s opens a header it never closes" % slug)
+            if data is None:
+                return refuse("%s is a tombstone whose redirect leads to no topic here" % slug)
+            said += lines
+            pending += more
+            new[created[to]] = data
+    kept = []
+    for e in reg["pending"] + pending:
+        if not (isinstance(e, dict)
+                and all(isinstance(e.get(k), str) for k in ("from", "key", "to"))):
+            continue
+        frm, to = moved.get(e["from"]), moved.get(e["to"])
+        if not (frm and to):
+            kept.append(e)
+            continue
+        path = created.get(frm) or (docs / here[frm]["file"] if frm in here else None)
+        if path is None or frm == to:
+            continue
+        data = was = new[path] if path in new else path.read_bytes()
+        meta = sdlc_core.load_frontmatter(sdlc_core.bom_text(data)[1].splitlines()) or {}
+        try:
+            if e["key"] == "parents" and to not in _as_list(meta.get("parents")):
+                data = _kb_header_keys(
+                    data, {"parents": "[%s]" % ", ".join(_as_list(meta.get("parents")) + [to])})
+            elif e["key"] == "related" and not (meta.get("related") or "").strip():
+                data = _kb_header_keys(data, {"related": to})
+        except ValueError:
+            return refuse("topic %s has no header to write the link in" % frm)
+        new[path] = data
+        said.append("link %s -> %s: %s"
+                    % (_kb_show_slug(frm), _kb_show_slug(to),
+                       "written" if data != was else "not written, the topic here already "
+                       "has that link or another in its place"))
+    rpath = place / KB_REGISTER
+    if not sdlc_core.confined_no_links(docs, rpath):
+        return refuse("the module's register reaches outside the docs root")
+    backup = dict((p, p.read_bytes() if p.exists() else None) for p in new)
+
+    def put_back():
+        for p, data in backup.items():
+            if data is None:
+                if p.exists():
+                    p.unlink()
+            else:
+                p.write_bytes(data)
+    try:
+        for p, data in new.items():
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+        errors = kb_ledger_errors(docs)
+    except BaseException:
+        put_back()
+        raise
+    if errors:
+        put_back()
+        for e in errors:
+            print("[ERROR] %s" % e)
+        return refuse("with this placement the ledger would not pass `graph` (the errors "
+                      "above); every file is as it was")
+    gone_waiting = reg.get("waiting") if isinstance(reg.get("waiting"), dict) else {}
+    for s in sorted(tombs):
+        reg["topics"][s] = {"here": s, "created": True}
+        gone_waiting.pop(wfiles[s][0].name, None)
+        wfiles[s][0].unlink()
+    for slug, how, to in plan:
+        _text, added, here_ids, differs, pairs, twice = landed[slug]
+        for r, state, _line in added:
+            if r["id"]:
+                reg["rows"][r["id"]] = _kb_register_row(r, state, to)
+        reg["held"] += [i for i in here_ids if i not in reg["held"]]
+        reg["topics"][slug] = {"here": to, "created": how == "as"}
+        gone_waiting.pop(wfiles[slug][0].name, None)
+        wfiles[slug][0].unlink()
+        print("[ok] %s/%s placed %s %s: %d already here by id, %d added: reconcile them"
+              % (module, _kb_show_slug(slug), "into" if how == "into" else "as", to,
+                 len(here_ids), len(added)))
+        for line in _kb_row_notes(here_ids, differs, pairs, twice):
+            print(line)
+    reg["waiting"] = gone_waiting
+    reg["pending"] = kept
+    rpath.write_bytes(kb_register_bytes(reg))
+    try:
+        wdir.rmdir()
+    except OSError:
+        pass
+    for line in said:
+        print("     " + line)
+    print("[note] run 'sdlc_check.py index', then 'check': the topic index names what "
+          "is here now.")
+    return 0
+
+
+def kb_cmd_origin(docs, rid, topic):
+    """`imported origin <id>` / `--topic <slug>` (F-109 FS32): for each row,
+    the module that added it -- name, version, project, sealed or free -- or
+    `this project's own`. Read from the registers, never from a row's text."""
+    topics = kb_collect_topics(docs)
+    if topic:
+        if topic not in topics:
+            print("[ERROR] imported origin: no topic %r here." % topic)
+            return 2
+        ids = [r["id"] for r in topics[topic][2] if r["id"]]
+    else:
+        if not rid or not any(r["id"] == rid for _p, _t, rows in topics.values()
+                              for r in rows):
+            print("[ERROR] imported origin: no row %r in a topic here (an id, or "
+                  "--topic <slug>)." % (rid or ""))
+            return 2
+        ids = [rid]
+    regs = kb_registers(docs)
+    for i in ids:
+        owner = next((rg for _pl, rg in regs if i in rg["rows"]), None)
+        if owner is not None:
+            print("%s: %s %s from %s, %s" % (_kb_show_id(i), owner["module"], owner["version"],
+                                             owner["project"],
+                                             "sealed" if owner.get("sealed") is True else "free"))
+            continue
+        also = ["%s %s from %s" % (rg["module"], rg["version"], rg["project"])
+                for _pl, rg in regs if i in rg["held"]]
+        print("%s: this project's own%s"
+              % (_kb_show_id(i), " (%s carries it too)" % ", ".join(also) if also else ""))
+    if not ids:
+        print("[ok] topic %s holds no row" % topic)
+    return 0
+
+
+def _kb_place_main(rest):
+    """`imported place` reads its own arguments: each <module>/<topic> is
+    followed by its own --into or --as, and the order is the meaning."""
+    steps, opts, cur, bad, i = [], {"--root": None, "--docs-dir": None}, None, None, 0
+    usage = "imported place <module>/<topic> --into <topic> | --as <name> [...]"
+    while i < len(rest) and bad is None:
+        a = rest[i]
+        if a in ("--root", "--docs-dir", "--into", "--as"):
+            if i + 1 >= len(rest):
+                bad = "%s needs a value" % a
+            elif a in opts:
+                opts[a] = rest[i + 1]
+            elif cur is None:
+                bad = "%s comes after the <module>/<topic> it places" % a
+            else:
+                steps.append((cur, a[2:], rest[i + 1]))
+                cur = None
+            i += 2
+        elif a.startswith("--"):
+            bad = "unknown option %s" % a
+        elif cur is not None:
+            bad = "%s has no --into <topic> or --as <name>" % cur
+        else:
+            cur = a
+            i += 1
+    if bad is None and cur is not None:
+        bad = "%s has no --into <topic> or --as <name>" % cur
+    if bad is None and not steps:
+        bad = "nothing to place"
+    if bad:
+        print("[ERROR] imported place: %s (%s) -- nothing was written." % (bad, usage))
+        return 2
+    args = argparse.Namespace(root=opts["--root"], docs_dir=opts["--docs-dir"])
+    try:
+        root, docs = _kb_root(args)
+    except sdlc_core.AmbiguousDocsRoot as e:
+        print("[ERROR] %s" % e)
+        return 1
+    return kb_cmd_place(root, docs, steps)
 
 
 # ------------------------------------------------------------------ commands
@@ -4300,6 +5076,10 @@ def kb_cmd_import(args):
         print("[ERROR] nothing was written: an import that half-applies leaves a "
               "tree whose checks fail and whose owner cannot tell what landed.")
         return 1
+    if report.get("module_same"):
+        print("[ok] module %s %s from %s is already here: nothing changed"
+              % report["module_same"])
+        return 0
     if report.get("clutter"):
         print("[note] %d operating-system file(s) skipped, never written: %s"
               % (len(report["clutter"]), ", ".join(report["clutter"])))
@@ -4332,6 +5112,10 @@ def kb_cmd_import(args):
     elif state == "skipped":
         print("[note] module guide skipped: %s -- the rest is imported"
               % report["module_guide_why"])
+    for line in report.get("landing", []):
+        if args.dry_run:
+            line = line.replace(": landed", ": would land")
+        print(line if line.startswith("[note]") else "     " + line)
     if report.get("guides"):
         marked = [n for n in report["guides"] if n in report.get("guides_needed", ())]
         ordered = marked + [n for n in report["guides"] if n not in marked]
@@ -4608,6 +5392,13 @@ shared project memory -- also available:
   imported promote|discard|undiscard <GUIDE_x.md>
                               on the person's answer: put a set-aside guide in
                               force, drop it, or forget that it was dropped
+  imported place <module>/<topic> --into <topic> | --as <name> [...]
+                              a module's topic that waits (its name exists here):
+                              add its rows to a topic here, or land it under a
+                              new name; checked whole, written only if clean
+  imported origin <id> | --topic <slug>
+                              whose row it is: the module that added it, or
+                              this project's own
   adopt                       dry run: document guides resting on .sources/
                               snapshots, and what moving them into corpus/given/
                               involves (writes nothing; portability.md par.6)
@@ -4634,6 +5425,8 @@ def main(argv=None):
     # spine runs it on the raw argv, the overlay only appends the topic router.
     if argv and argv[0] == "orient":
         return kb_cmd_orient(argv)
+    if argv[:2] == ["imported", "place"]:
+        return _kb_place_main(argv[2:])
     # Forward-by-default: anything not intercepted goes to the spine untouched.
     # Never a hand-copied command tuple - that is how a spine command gets
     # silently dropped (mkt_check.py ships that exact defect with `migrate`).
@@ -4698,8 +5491,9 @@ def main(argv=None):
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     p = sub.add_parser("imported")
-    p.add_argument("action", choices=("promote", "discard", "undiscard"))
-    p.add_argument("name")
+    p.add_argument("action", choices=("promote", "discard", "undiscard", "origin"))
+    p.add_argument("name", nargs="?")
+    p.add_argument("--topic")
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     args = ap.parse_args(argv)
@@ -4732,6 +5526,12 @@ def main(argv=None):
     if args.cmd == "inventory":
         return kb_cmd_inventory(root, docs, args.path)
     if args.cmd == "imported":
+        if args.action == "origin":
+            return kb_cmd_origin(docs, args.name, args.topic)
+        if not args.name:
+            print("[ERROR] imported %s: name the guide (GUIDE_x.md) -- nothing changed."
+                  % args.action)
+            return 2
         return kb_cmd_imported(root, docs, args.action, args.name)
     if args.cmd == "validate":
         return kb_cmd_validate(root, docs, strict=args.strict, hybrid=args.hybrid)

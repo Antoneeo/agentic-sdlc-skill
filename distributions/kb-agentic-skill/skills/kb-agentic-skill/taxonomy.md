@@ -79,6 +79,12 @@ A merged or renamed topic keeps its file: `status: SUPERSEDED`, `redirect_to: <s
 body emptied. Inbound references resolve through it; a claim re-placed from an old
 source lands on the survivor instead of resurrecting the dead slug.
 
+**A module's topic that waits.** When an import says a topic of a module waits because
+its name exists here (`portability.md` §3), run this pass on it as on any new concept:
+the waiting copy against the topic of that name. `SAME` → `imported place … --into` that
+topic; a different subject → `--as` a name free here, a sibling. The command adds rows
+and writes one file; the verdict is yours and the person's.
+
 ## 6. The same descent, answer mode
 
 The descent above also serves ANSWERING (`SKILL.md` §Topic Recall): when a reply would

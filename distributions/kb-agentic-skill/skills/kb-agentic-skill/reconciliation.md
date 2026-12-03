@@ -150,3 +150,12 @@ Ratification is the ruling procedure above, and it is you deciding: your own not
 your own `basis:`, a `RULING` row on it, and every row `CONTESTED` with the imported one —
 transitively, when it sits in more than one set — `SUPERSEDED <your id>`, the imported row
 included. A `RULING` on a note that names a foreign origin is refused.
+
+## Rows a module added
+
+After an import or `imported place` of a module with a name (`portability.md` §3), the
+rows it added are the sender's account and the rows already here by id stayed yours,
+untouched. Reconcile what the command named, as any pair: a row whose text differs from
+the module's — read both, the one here stands until you decide; a contest the module
+carried with a row you held, left out — classify it (§1) and, when it is a contest,
+write the state on both rows yourself. `imported origin` says whose a row is.
