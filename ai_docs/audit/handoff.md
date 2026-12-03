@@ -5,7 +5,6 @@ Date: 2026-12-03 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-109 What a module carries (feature documents, needed guides) | L3 | claude/f109-module-export | PROGRESS | 2026-11-30 | unit closure - replays (AC12, AC13, AC21, AC22, AC31, AC33, AC36, AC41), ADR, READMEs, E2E and merge-review documents | HANDOFF_module_export.md · ANALYSIS_module_export.md |
 
 ## Project-wide notes
 

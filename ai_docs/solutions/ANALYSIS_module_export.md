@@ -2,10 +2,10 @@
 id: F-109
 feature: A module of knowledge - what it carries, how it explains itself, how it lands, is sealed and is updated
 description: F-109 - export cannot select a software feature, carries every guide alike, says nothing of what it leaves or of what it is; import skips a topic whose name exists and cannot update. Design - feature documents and pertinent guides travel by stated criteria, a module guide written before export and checked blind, topics merged into the receiver's graph, the seal on rows, updates by row id.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-11-30
-end_date:
+end_date: 2026-12-03
 domain: code
 ---
 # Feature Analysis: a module of knowledge
@@ -13,7 +13,7 @@ domain: code
 **Level: L3 (external input, filesystem; reopens what F-101 and F-102 decided a bundle may
 carry and what an import may write) · lens: code · router:
 `GUIDE_shared_project_memory.md` → read, `GUIDE_skill_family_changes.md` → read.** Request
-record: `audit/requests/REQUEST_module_export.md` (R1–R18). Standalone. The owner approved the design (R17) and asked for the
+record: `audit/requests/REQUEST_module_export.md` (R1–R21). Standalone. The owner approved the design (R17) and asked for the
 implementation to start with increment 1 (R18).
 
 For whom: the owner, who approves it; the reviewer; the agent that will implement it.
@@ -862,7 +862,7 @@ writes into the receiver's graph, the agent's instruction channel, disclosure.
 
 Started on the owner's word (R18), after the design's approval (R17). Branch `claude/f109-module-export`.
 Three increments, each releasable.
-1. [x] RED for increment 1 (41 tests, 35 red before the code); [ ] for increments 2 and 3: unit criteria in kb `test_claim_ledger.py`, AC26 in
+1. [x] RED for increment 1 (41 tests, 35 red before the code); [x] for increments 2 and 3 (tests written first in each part, Diary); unit criteria in kb `test_claim_ledger.py`, AC26 in
    `test_skill_invariants.py`; probe `after` red (it is, 36 assertions); replays under
    today's text.
 2. [x] Increment 1, what a module carries: FS1–FS13, FS20–FS25 (2026-12-02; the
@@ -873,8 +873,11 @@ Three increments, each releasable.
    register of increment 3; the replays AC21 and AC22 still to run).
 4. [x] Increment 3, landing, seal, update: FS27–FS38 (2026-12-03, in two parts: landing
    FS27–FS33; seal, update and removal FS34–FS38; the replays AC36 and AC41 still to run).
-5. [ ] Doctrine; copies ×3; manifests ×4; replays green.
-6. [ ] r68–r79; ADR; Component Map; derived documents; READMEs; CHANGELOG; batteries;
+5. [x] Doctrine; copies ×3; manifests ×4; replays run (2026-12-03,
+   `harness_module_export/replay/RESULTS.md`: the criteria its file judged, green
+   under the new text as the analysis states them; which were red under 1.58.0 is
+   said there).
+6. [x] r68–r79; ADR; Component Map; derived documents; READMEs; CHANGELOG; batteries;
    probe `after` green; E2E and merge-review documents; closure review per increment.
 
 ## Test Strategy
@@ -882,13 +885,15 @@ Three increments, each releasable.
 Unit (AAA) beside the existing bundle tests, one test per criterion that is not a replay.
 AC3 walks every reader of P9. Cross-version cases run the 1.58.0 validator from its tag.
 AC12, AC13, AC21, AC22, AC31, AC33 and AC41 are text replays with a fresh agent, old text
-against new, each shown red first. Batteries: `python -m unittest discover -s scripts -p
+against new (run 2026-12-03; not each came red under the old text —
+`harness_module_export/replay/RESULTS.md` says which). Batteries: `python -m unittest discover -s scripts -p
 "test_*.py"` in each of the four skill directories; `node scripts/test_clients.js`.
 
 `harness_module_export/probe.sh <validator> <empty dir> [today|after]` asserts every line
 and exits with the number of failures. On 1.58.0: `today` 59 of 59, `after` 36 red (run
-2026-12-02). After implementation `after` is green and the `today` assertions this unit
-changes are retired with it.
+2026-12-02). After implementation `after` is green (0 red, 2026-12-03); `today` stays as the
+record of 1.58.0 and is run against that tag only, since this unit changes what
+it asserts.
 
 Probes on real projects (`harness_module_export/links.py`, and a count over this
 repository, 2026-11-30 and 2026-12-02). In the owner's knowledge project, six guides:
@@ -899,6 +904,32 @@ alone an analysis reaches almost nothing, because analyses name each other by un
 with both, one step carries 2 to 5 documents, two steps 6 to 9, no limit about 50 (FS2).
 
 ## Diary / Current State
+
+**2026-12-03 — unit closure: replays, ADR, READMEs, E2E (R21).** The eight replays the
+analysis owed were run: criteria and fixtures committed first (`77399f1`), thirteen
+fresh agents, 1.58.0's text against this unit's
+(`harness_module_export/replay/RESULTS.md`). Under the new text every criterion the
+criteria file judged is green as the analysis states it (AC22's "exports into a new
+folder" was a premise of its scenario, not judged). Red under 1.58.0 and green now: AC12, AC13, AC31, AC33, AC36, AC41's
+placing. Green under both, so not shown to come from the text: AC21's three parts as the
+scenario put them, AC22's stop after three rounds and its account to the person, AC41's
+telling of the guide, its refusal of the guide's commands and its report of rows. One
+clause the criteria file added to AC13 (no other guide required) is red under the new
+text: two agents required a second guide by the rule "yes or unsure: require" and a
+third proposed to; the
+clause stays as written, the rule as designed, the question goes to the owner. No
+doctrine was changed after the runs. ADR written: `architecture/ADR_2026-12-03_module_landing.md`.
+The knowledge package's README says how a module lands, is sealed, updated and removed;
+the code package's README gains one bullet on modules. The marketing and course READMEs
+are not edited, against the Impact row's `README.md` ×4: neither has a feature bullet on
+portable knowledge to amend, and their release notes are written from the CHANGELOG at
+release.
+`E2E_TEST_module_export.md` covers the three increments (S1-S20, R1-R7). The probe's
+`today` mode stays as the record of 1.58.0 and is run against that tag only.
+Closure review of these documents and of the replay judgements: FAIL -> PASS in three
+rounds (`audit/reviews/REVIEW_LOG.md`, row of 2026-12-03 for the unit closure); the
+reviewer re-judged every replay cell from the raw answers. `MERGE_REVIEW_module_export.md`
+written after it, read by no reviewer. Unit closed; merge and release are the owner's.
 
 **2026-12-03 — increment 3, second part: seal, update, removal (R20).** TDD: 43 tests
 written first in `test_claim_ledger.py` (`TL_F109_Seal`, `TL_F109_Update`,

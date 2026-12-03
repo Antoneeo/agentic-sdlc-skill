@@ -96,4 +96,4 @@
 | F-106 | Scope of review findings - how far the fix of a defect that predates the change reaches, and where a deferred one goes | code | L3 | COMPLETED | 2026-11-21 | 2026-11-21 | solutions/ANALYSIS_finding_scope.md |
 | F-107 | Known-defects register - one line per defect found and not fixed, read for the place a change reaches, deleted by the fixing change | code | L3 | COMPLETED | 2026-11-21 | 2026-11-21 | solutions/ANALYSIS_known_defects.md |
 | F-108 | Question admission - at L3 under an approved Vision a question is asked only when the Vision admits its answer; recommendations accepted in bulk are a source only that far | code | L3 | COMPLETED | 2026-11-22 | 2026-11-22 | solutions/ANALYSIS_question_admission.md |
-| F-109 | A module of knowledge - what it carries, how it explains itself, how it lands, is sealed and is updated | code | L3 | IN_PROGRESS | 2026-11-30 |  | solutions/ANALYSIS_module_export.md |
+| F-109 | A module of knowledge - what it carries, how it explains itself, how it lands, is sealed and is updated | code | L3 | COMPLETED | 2026-11-30 | 2026-12-03 | solutions/ANALYSIS_module_export.md |
