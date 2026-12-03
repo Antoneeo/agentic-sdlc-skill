@@ -59,6 +59,7 @@ not manifested here.
 | `architecture/ADR_2026-10-27_context_only_recall_hook.md` | CURRENT | ADR - the constraint recall is a PreToolUse hook that adds context and never decides; the project is resolved from the edited file; validate's note on a miss... |
 | `architecture/ADR_2026-10-27_declarations_and_corpus_reach.md` | CURRENT | Why a document the project sent is its own claim provenance (DECLARED) that never crosses a project boundary, why its contradiction with the ledger is a one-... |
 | `architecture/ADR_2026-11-04_codex_hook_profile.md` | CURRENT | Separate Codex hook transport from Claude while reusing the existing validation rules. |
+| `architecture/ADR_2026-12-03_module_landing.md` | CURRENT | Why an imported module is tracked row by row in a generated register, and why a namesake topic waits instead of being merged or skipped. |
 
 ## functional/
 

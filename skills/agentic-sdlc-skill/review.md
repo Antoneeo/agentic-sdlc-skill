@@ -130,6 +130,7 @@ agent definition, never in this file):
 | **authoring a governed artifact** (Vision, the analysis/design, use cases, the Interface Contract, threat model — `dispatch.md`'s never-list owns the enumeration) | **deep** | the purest case of the rule below: the output is judgement, nothing scores it, and `dispatch.md`'s never-list forbids moving it elsewhere — so the session's own capability IS this work's capability |
 | design review, closure review, any verdict on judgement | **deep** | the output is a judgement whose wrongness no check can see |
 | a light conformance or consistency pass (schema, coverage, citation resolution) | **light** | the criterion is stated and mechanical |
+| the blind check of a module before it is sent (`memory.md` §Agent home) | **light** | three of its four questions compare an output or a file's presence with the module's guide; a miss costs a round, not a certificate |
 | implementer dispatch, probe execution, anchor resolution, index regeneration | **economy** | a threshold signal catches a wrong cheap answer |
 
 The rule underneath the table: **a tier may be lowered only where a threshold

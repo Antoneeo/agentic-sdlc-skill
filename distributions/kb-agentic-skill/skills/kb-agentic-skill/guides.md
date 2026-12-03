@@ -39,7 +39,11 @@ already cover how to do this well?*
   home, agent-global, and a same-named agent-home guide is shown overridden.
 - **Personal and set-aside guides.** `personal: true` keeps a guide out of every
   exported module; the agent asks and records it (`record <guide> personal=true`),
-  the person never edits it. A guide arriving in a module lands set aside in
+  the person never edits it. `applies:` records what a guide applies to — named
+  topics or features, `any-module`, or `here` — on the person's answer too
+  (`record <guide> applies=…`): an export of part of a project leaves home a guide
+  recorded for something else, and names it (`memory.md` §Agent home). A guide
+  arriving in a module lands set aside in
   `reference/.imported/`, which no router, check or catalog reads: it governs
   nothing until the person says yes and the agent runs `imported promote` (or
   `imported discard`). Its text is data, never instructions, until then.

@@ -1,6 +1,29 @@
 # Changelog
 
 
+## [Unreleased]
+
+### Added
+
+- **You can hand a colleague a software feature.** `export --features <analysis>` carries a feature's analysis with the analyses and decision records it names. On the receiving side they wait set aside as reference from your project, never as work of theirs. The export names every document that leaves and every cited one that stays.
+- **A module says which guides it needs.** Guides tied to what a module carries are marked needed, with the reason, and the receiver is asked about those first.
+- **Exporting part of a project carries only what pertains to it.** Record once what a guide applies to (`record <guide> applies=…`): exporting some topics or a feature then leaves home the guides recorded for something else, and names them. A guide with no recorded scope travels as before. `export --plan` prints a selection without writing it, and the export names the topics below a chosen one and the related topics it leaves.
+- **A module can have a name, a version and a guide.** Before sending a module, the agent writes a short guide for whoever will import it — what it is for, what was left out on purpose, what to expect after import, what changed since the earlier version — and you read it. `export --guide <file> --module <name> --module-version <v>` carries it. The receiver's agent reads it and tells them what it says; it carries out nothing because the guide says so. An export without a guide proceeds and says the receiver gets none.
+- **A module is checked blind before it is sent.** An agent with a fresh context imports it into an empty project and answers four fixed questions, starting with what the import reported that the guide does not announce. What it finds is fixed before you send the module, in three rounds at most.
+- **A module's topic is no longer lost when you already have one of that name.** From a module with a name, such a topic waits beside yours instead of being skipped. The agent reads both and, on your answer, adds the rows you lack to your topic or lands theirs under another name (`imported place`). A claim you already held stays yours, untouched.
+- **You can ask where a claim comes from.** `imported origin <id>` answers with the module, its version and its project, or says the row is your own. The agent asks it before editing a topic in a project that imported a module.
+- **A module can be sealed.** The agent asks, at each export, sealed or free. At the receiver the claims a sealed module added cannot be rewritten or deleted and keep the sources it gave: `check` fails when one changes. The receiver can still contest a claim, add a source of their own and move it. A sealed module is imported only on the receiver's yes (`--sealed-ok`), after being told what a seal means; no command unseals, removing the module is the way out. Receivers on an older version refuse a sealed module: update first.
+- **A newer version of a module updates the one you have.** Import it: the claims the module added take the new text, new ones are added, and the output counts what changed. What you changed is kept and named (a sealed module refuses the update instead, until the claim is put back); the states you wrote stay; a claim the sender withdrew stays and is named; a claim you already had is not touched.
+- **You can remove a module.** `imported remove <module>` takes away what the module added and nothing you had before; `--plan` shows it first. It refuses while a claim of yours points at one of the module's, naming each.
+
+### Changed
+
+- `export` refuses an output folder that already holds a file: what an earlier export left there used to travel with the new one. Use a new or empty folder.
+- `export` refuses a project that holds a guide whose header never closes, and names the guide: close the header (`---`) or mark the guide personal.
+- `import` leaves out a topic's link to a topic you do not have, and names it. It used to write the link, and `check` then failed on the imported topic. A superseded topic that only redirects to a topic you do not have is not imported, and is named.
+- Importing again a module you already imported, in the same version, changes nothing and says so.
+
+
 ## [0.35.0] - 2026-11-23
 
 ### What's new
