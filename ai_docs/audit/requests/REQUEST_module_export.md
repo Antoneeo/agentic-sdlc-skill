@@ -450,3 +450,15 @@ the missing ruling for the export's refusal of a guide whose header never closes
 with a second button "Prima i replay", the owner answered:
 
 > Sì, incremento 3
+
+### R21 — 2026-12-03 — unit closure started
+
+Context (agent): increment 3 committed on the branch in two parts (c850e84, af64562;
+550363d, 871a7b1), each after its closure review, FAIL then PASS WITH WARNINGS; reported
+with what stays open — four criteria legs without a test, a feature document two modules
+share not replaced on update, the removal's trust in the register, and, to close the
+unit, the replays (AC12, AC13, AC21, AC22, AC31, AC33, AC36, AC41), the ADR, the READMEs,
+the E2E and merge-review documents. Asked "Procedo con la chiusura dell'unità (replay,
+ADR, README, E2E, merge-review)?", with a second button "Non ora", the owner answered:
+
+> Sì, chiusura
