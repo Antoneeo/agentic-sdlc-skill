@@ -102,7 +102,10 @@ A directory mirroring the docs-root layout:
 A version-1 importer refuses a version-2 bundle, so a guide can never reach an older
 receiver in force; `--no-guides` writes version 1 for receivers not yet updated. A
 bundle that carries a feature document is version 3: a receiver that cannot set one
-aside refuses it and is told to update.
+aside refuses it and is told to update. A sealed module (`export … --module <name>
+--module-version <v> --sealed`) is version 4 and says `sealed: true` in its manifest: a
+receiver that knows no seal refuses it, so a seal is never dropped on the way; `--sealed`
+with `--no-guides` is refused.
 
 The layout is mirrored **on purpose**. Claim `source` cells are docs-root-relative, so
 nothing is rewritten on import — and because `kb_claim_id` hashes
@@ -206,8 +209,42 @@ and it refuses to let the bundle settle them either: a ruling arrives foreign (�
     out.
   - *Whose row it is.* `imported origin <id>` (or `--topic <slug>`) answers `<module>
     <version> from <project>, sealed | free` or `this project's own`.
-- **Never deletes.** The doctrine is tombstones over deletion; an additive import has no
-  business removing anything.
+  - *A sealed module.* `import` refuses a sealed bundle unless given `--sealed-ok`, and
+    says what a seal means: the person answers, never the agent. From then on `graph`,
+    and so `check`, fails — naming the row and its module — when a row the module added
+    is missing, when its claim, validity, quantity or provenance differs from the
+    register, or when a source the module gave is gone; and when the module's guide or
+    a feature document it set aside is not as it landed. Free to the receiver: the
+    row's state (contest it, supersede it by a ruling of theirs), its `about`, the
+    topic it sits in, a source appended beside the module's. Never sealed: a topic's
+    header, a row this project already held, a guide the person put in force. No
+    command unseals a row or a module.
+  - *A newer version.* Importing a bundle of the same module with a higher version
+    (numbers compared one by one: `2.10` is after `2.9`) updates it; a lower one is
+    refused; while a topic of the module waits the update is refused. Row by row, by
+    id: a row the module added and nobody changed takes the new text, and the new
+    state unless this project wrote one (kept, named); a row changed here refuses the
+    whole update of a sealed module and is left and named for a free one; a new row
+    goes to the end of the topic its module topic went to; a row held here before is
+    not touched; a row the new version no longer carries is kept and named. A contest
+    the new version carries with a row that is this project's is left out and the pair
+    named. A row of this project pointing at a row whose text changed is named. The
+    result is written, checked as `graph` checks it and, when not clean, every file put
+    back. The output says `<module>: <old> -> <new>` and counts each case.
+  - *Removing a module.* `imported remove <module> [--plan]`, on the person's yes,
+    removes the rows the module added, its set-aside files, its register and waiting
+    copies, the artifacts it brought that nothing staying cites, and a carried guide
+    still set aside as this module wrote it. A set-aside file or guide another module
+    here brought too stays, named. It names each row and artifact that goes. It never removes a row this project
+    held before or a guide put in force (named). It refuses, naming each pointer, while
+    a row that stays points at one of the module's rows. A topic the module created
+    goes when no row that stays is in it and no topic that stays names it; otherwise it
+    stays, named, without the module's rows. Checked as `graph` checks the ledger, put
+    back when not clean. `--plan` prints the same and writes nothing. A removed module
+    can be imported again; a topic the removal kept then makes the module's topic wait.
+- **Never deletes — except what a module itself added.** The doctrine is tombstones over
+  deletion; an import removes nothing. An update rewrites, and `imported remove`
+  deletes, only rows a module added and the register says so.
 - **All or nothing.** The whole plan is computed before a byte is written. An import that
   half-applies leaves a tree whose checks fail and whose owner cannot tell what landed.
 - **Knowledge only.** It writes topics (`topics/<slug>.md`) and corpus files
@@ -257,7 +294,9 @@ resolve to no row, or — from a bundle with no module name — to a row of this
 that does not name it back (an import never edits an existing topic); a row settled by a ruling the import does not write, or
 by a row this project holds as `IMPORTED`; a ruling it cannot carry foreign (§4); a
 `DECLARED` row (an export never ships one, so the bundle was edited by hand); a module
-registered here in another version (updating a module is its own step); a module's
+registered here in a later version, or one with a topic that still waits to be placed;
+a sealed bundle without `--sealed-ok`; an update over a sealed row changed here, or over
+a ledger that does not pass `graph` already; a module's
 topic whose name is no topic name, or two topics of one name in a module. Each
 refusal names the row and writes nothing.
 

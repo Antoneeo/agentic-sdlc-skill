@@ -871,8 +871,8 @@ Three increments, each releasable.
 3. [x] Increment 2, the guide and the blind check: FS14–FS19, FS26 (2026-12-03; FS17's
    sealed-or-free and waiting topics, and FS26's identity of a module, come with the
    register of increment 3; the replays AC21 and AC22 still to run).
-4. [ ] Increment 3, landing, seal, update: FS27–FS38. Landing done (FS27–FS33,
-   2026-12-03); the seal, update and removal (FS34–FS38) follow.
+4. [x] Increment 3, landing, seal, update: FS27–FS38 (2026-12-03, in two parts: landing
+   FS27–FS33; seal, update and removal FS34–FS38; the replays AC36 and AC41 still to run).
 5. [ ] Doctrine; copies ×3; manifests ×4; replays green.
 6. [ ] r68–r79; ADR; Component Map; derived documents; READMEs; CHANGELOG; batteries;
    probe `after` green; E2E and merge-review documents; closure review per increment.
@@ -899,6 +899,44 @@ alone an analysis reaches almost nothing, because analyses name each other by un
 with both, one step carries 2 to 5 documents, two steps 6 to 9, no limit about 50 (FS2).
 
 ## Diary / Current State
+
+**2026-12-03 — increment 3, second part: seal, update, removal (R20).** TDD: 43 tests
+written first in `test_claim_ledger.py` (`TL_F109_Seal`, `TL_F109_Update`,
+`TL_F109_Remove`, `TL_F109_SealDoctrine`), all red, then the code. `export --sealed`
+writes bundle version 4 with `sealed: true`; `import` refuses a sealed bundle without
+`--sealed-ok` and says what a seal means; `kb_seal_errors` joins what `graph` fails on
+(`kb_ledger_errors`), so a placement, an update and a removal are judged with the seals.
+The register's fingerprint of a row now covers claim, validity, quantity and provenance,
+its sources held apart as a set the row must still contain (FS34: a source may be
+appended). `kb_update_plan` is the update of FS37; `kb_cmd_remove` the removal of FS38.
+The blind check's step for an earlier version is back in the fixed block, with the
+`--sealed-ok` a scratch project needs. Choices made in the code, for the review to
+weigh: an update writes, checks and puts back, as the placement does (same residual
+as `kb_cmd_place` in `audit/known_defects.md`); a bundle marked version 4 with no
+`sealed:` line is imported as free; a new version's module guide replaces the set-aside
+one only when that copy is still as it landed; a withdrawn row stays under the seal of
+the version that brought it; removal deletes an artifact the module wrote only when no
+row that stays cites it, no corpus note that stays names it and its bytes are as they
+landed; a carried guide still set aside goes with the module unless another module
+brought it too. The two warnings the first part's review left (a line separator inside
+a header line; a tombstone that cannot follow its target) are fixed here and taken out
+of `audit/known_defects.md`. Two older tests took bundle version 4 as "newer than this
+skill": they now use 5.
+After the closure review's first round (FAIL): `export --no-guides --sealed` refuses, as
+FS11 says; the removal leaves a set-aside file another module here brought too, and a
+carried guide that is not the copy this module wrote; a tombstone the module created
+goes by the rule of any topic it created; the removal says `removed` only after the
+check, and its plan names each row and artifact; an update refuses up front over a
+ledger that already fails, says when a row held here reads differently, and replaces a
+feature document the earlier version set aside when it is as it landed and no other
+module holds it; a register whose topic entries are of another shape is not a register.
+Kept, declared in `audit/known_defects.md`: the removal trusts the register (T16's
+residual reaches deletion: the plan is what the person sees first), and an unnamed
+bundle's header line broken by a line separator, written as it is.
+Closure review, round 2: PASS WITH WARNINGS (`audit/reviews/REVIEW_LOG.md`, row of
+2026-12-03 for the second part). Left open and declared: four criteria legs without a
+test (AC10, AC37, AC40, AC45 — the log row names each), and a feature document two
+modules share, not replaced on update (`audit/known_defects.md`).
 
 **2026-12-03 — increment 3, first part: landing (R20).** TDD: 30 tests written first in
 kb `test_claim_ledger.py` (all red), then the code in the four copies — `kb_land_plan`,

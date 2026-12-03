@@ -1972,7 +1972,7 @@ def kb_export_closure(docs, slugs):
 
 
 def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
-                    features=None, needed=None, module=None, guide=None):
+                    features=None, needed=None, module=None, guide=None, sealed=False):
     """Write the bundle. Mirrors the docs-root layout; no path is rewritten.
     Returns whether a not-yet-honored mark was dropped (F-080) -- a yes/no,
     never a count: a count of dropped marks is a count of claims by the mark.
@@ -2008,6 +2008,8 @@ def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
         dst.write_bytes(data)
         digests[rel] = hashlib.sha256(data).hexdigest()
     version = KB_BUNDLE_FEATURES if features else (KB_BUNDLE_GUIDES if guides else 1)
+    if sealed:                    # an importer that knows no seal must refuse it (FS35)
+        version = KB_BUNDLE_SEALED
     lines = ["---", "kb_bundle: %d" % version,
              "source_project: %s" % project,
              "topics: [%s]" % ", ".join(sorted(selected)),
@@ -2020,6 +2022,8 @@ def kb_bundle_write(docs, out, selected, artifacts, project, guides=None,
         lines.append("features: [%s]" % ", ".join(features))
     if module:
         lines += ["module: %s" % module[0], "module_version: %s" % module[1]]
+    if sealed:
+        lines.append("sealed: true")
     lines += ["---",
              "# KB bundle", "",
              "Import with `sdlc_check.py import <this directory>`. Additive: it "
@@ -2449,7 +2453,7 @@ def kb_bundle_refusal(rel, version=1):
     return _KB_NOT_FLAT if top in ("topics", "corpus") else _KB_NOT_KNOWLEDGE
 
 
-def kb_import_plan(bundle, docs, report=None):
+def kb_import_plan(bundle, docs, report=None, sealed_ok=False):
     """(writes, skipped_topics, dedup, errors) -- computed BEFORE anything is
     written, because an import that half-applies leaves a tree whose checks fail
     and whose owner cannot tell what landed. Each write is (rel, bytes, dst):
@@ -2462,15 +2466,16 @@ def kb_import_plan(bundle, docs, report=None):
         return [], [], [], ["not a kb bundle: no %s in %s" % (BUNDLE_MANIFEST, bundle)]
     meta = sdlc_core.load_frontmatter(sdlc_core.read_text(man).splitlines()) or {}
     version = str(meta.get("kb_bundle", "")).strip()
-    if re.fullmatch(r"[0-9]+", version) and int(version) > KB_BUNDLE_FEATURES:
+    if re.fullmatch(r"[0-9]+", version) and int(version) > KB_BUNDLE_SEALED:
         return [], [], [], ["%s declares 'kb_bundle: %s': written by a newer version "
                             "of the skill -- update the skill, then import again"
                             % (BUNDLE_MANIFEST, version)]
-    if version not in ("1", str(KB_BUNDLE_GUIDES), str(KB_BUNDLE_FEATURES)):
+    if version not in ("1", str(KB_BUNDLE_GUIDES), str(KB_BUNDLE_FEATURES),
+                       str(KB_BUNDLE_SEALED)):
         return [], [], [], ["%s carries no 'kb_bundle: 1'" % BUNDLE_MANIFEST]
     ver = int(version)
     project = str(meta.get("source_project", "")).strip()
-    module = kb_manifest_module(meta)
+    module, update = kb_manifest_module(meta), None
     if module:
         # F-109 FS27: a module registered here is not imported over itself
         module = module + (kb_safe_folder(project),)
@@ -2492,9 +2497,30 @@ def kb_import_plan(bundle, docs, report=None):
                 if report is not None:
                     report["module_same"] = module
                 return [], [], [], []
-            return [], [], [], ["module %s %s from %s is registered here and this bundle is "
-                                "version %s: a module is not imported over another version "
-                                "of itself" % (module[0], reg["version"], module[2], module[1])]
+            if kb_version_key(module[1]) < kb_version_key(reg["version"]):
+                return [], [], [], ["module %s %s from %s is here and this bundle is version "
+                                    "%s, an earlier one: a module is not taken back"
+                                    % (module[0], reg["version"], module[2], module[1])]
+            still = sorted(_kb_show_slug(s) for s, e in reg["topics"].items()
+                           if not (isinstance(e, dict) and e.get("here")))
+            if still:
+                return [], [], [], ["module %s %s from %s has topics that still wait to be "
+                                    "placed (%s): place them (`imported place`), then import "
+                                    "version %s" % (module[0], reg["version"], module[2],
+                                                    ", ".join(still), module[1])]
+            update = reg
+    sealed = kb_unquote(meta.get("sealed")).strip().lower() == "true"
+    if sealed and not module:
+        return [], [], [], ["%s says the bundle is sealed and names no module: a seal is a "
+                            "module's" % BUNDLE_MANIFEST]
+    if sealed and not sealed_ok:
+        # F-109 FS35: another project's choice binds this one only on the person's yes
+        return [], [], [], [
+            "module %s %s from %s is sealed: for each row it adds, the claim, validity, "
+            "quantity and provenance cannot change here and the sources it gives must stay "
+            "-- `check` fails when one does. You may still contest such a row, add a source "
+            "of your own, move it. No command unseals a module; removing it (`imported "
+            "remove`) is the way out. Ask the person, then import with --sealed-ok" % module]
 
     known_ids = set()
     target = kb_collect_topics(docs)
@@ -2600,10 +2626,21 @@ def kb_import_plan(bundle, docs, report=None):
     aside, guide_report = kb_set_aside_plan(docs, guide_files, snapshot_files, project,
                                             needed=needed)
     g_aside = list(aside)
-    f_aside, f_report = kb_feature_aside_plan(docs, feature_files, project)
+    # FS37: an update may replace what the earlier version set aside, when it is
+    # as it landed and no other module here holds the same file
+    replace = None
+    if update and isinstance(update.get("files"), dict):
+        shared = set()
+        for _pl, other in kb_registers(docs):
+            if (other["module"], other["project"]) != (update["module"], update["project"]) \
+                    and isinstance(other.get("files"), dict):
+                shared |= set(other["files"])
+        replace = dict((rel, d) for rel, d in update["files"].items() if rel not in shared)
+    f_aside, f_report = kb_feature_aside_plan(docs, feature_files, project, replace=replace)
     aside += f_aside
     guide_report.update(f_report)
-    m_aside, m_report = kb_module_aside_plan(docs, sdlc_core.read_text(man), meta, project)
+    m_aside, m_report = kb_module_aside_plan(docs, sdlc_core.read_text(man), meta, project,
+                                             replace=replace)
     aside += m_aside
     guide_report.update(m_report)
     # F-109 FS27-FS31: what the topics become here -- links resolved, a module's
@@ -2624,8 +2661,15 @@ def kb_import_plan(bundle, docs, report=None):
                             for n in sorted(guide_files)),
              "snapshots": dict((rel, d) for rel, d in sorted(g_written.items())
                                if "/.sources/" in rel)}
-    landed, l_aside, landing, errors = kb_land_plan(
-        docs, [w for w in writes if w[0].startswith("topics/")], module, files, extra)
+    topic_w = [w for w in writes if w[0].startswith("topics/")]
+    if update:
+        landed, l_aside, landing, errors = kb_update_plan(docs, topic_w, module, update,
+                                                          sealed, files, extra)
+        guide_report["update"] = True
+    else:
+        landed, l_aside, landing, errors = kb_land_plan(docs, topic_w, module, files, extra,
+                                                        sealed=sealed)
+    guide_report["module_sealed"] = sealed or bool(update and update.get("sealed") is True)
     if errors:
         return [], skipped, [], errors
     writes = [w for w in writes if not w[0].startswith("topics/")] + landed
@@ -2643,8 +2687,8 @@ def kb_import_plan(bundle, docs, report=None):
         report.update(guide_report)
 
     for rel, data, _dst in writes:
-        if not rel.startswith("topics/"):
-            continue
+        if not rel.startswith("topics/") or module:
+            continue                # a module reports its own rows (FS27)
         rows, _ = kb_parse_claims(data.decode("utf-8"))
         for r in rows:
             if r["id"] and r["id"] in known_ids:
@@ -2661,6 +2705,7 @@ def kb_import_plan(bundle, docs, report=None):
 # and the agent runs `imported promote`.
 KB_BUNDLE_GUIDES = 2                       # the bundle version that carries guides
 KB_BUNDLE_FEATURES = 3                     # ...and the one that carries feature documents
+KB_BUNDLE_SEALED = 4                       # ...and the one a seal makes (F-109 FS34)
 KB_SET_ASIDE = "/".join(sdlc_core.SET_ASIDE_PARTS)
 KB_DISCARDED = "DISCARDED.md"
 _KB_DISCARDED_RE = re.compile(r"^- `(GUIDE_[A-Za-z0-9_-]+\.md)` from (.+?)\s*$")
@@ -2924,7 +2969,7 @@ def kb_manifest_guide(manifest_text):
     return _kb_manifest_split(manifest_text)[1]
 
 
-def kb_module_aside_plan(docs, manifest_text, meta, project):
+def kb_module_aside_plan(docs, manifest_text, meta, project, replace=None):
     """(writes, report) for a module's name and guide (F-109 FS16, FS26). The
     guide is judged again by the export's rule and lands in
     reference/.imported/modules/<project>/<module>/GUIDE.md; one that fails is
@@ -2960,6 +3005,10 @@ def kb_module_aside_plan(docs, manifest_text, meta, project):
     if dst.exists():
         if dst.is_file() and kb_sha256_bytes(dst) == hashlib.sha256(data).hexdigest():
             report["module_guide_state"] = "already"
+        elif replace is not None and dst.is_file() and replace.get(rel) == kb_sha256_bytes(dst):
+            # FS37: the copy the earlier version set aside, untouched since
+            report["module_guide_state"] = "set aside"
+            return [(rel, data, dst)], report
         else:
             report["module_guide_state"] = "skipped"
             report["module_guide_why"] = ("a set-aside guide of this module differs -- "
@@ -3000,7 +3049,7 @@ def kb_safe_folder(name):
     return "unknown" if not s or s.lower() in _KB_RESERVED_NAMES else s
 
 
-def kb_feature_aside_plan(docs, feature_files, project):
+def kb_feature_aside_plan(docs, feature_files, project, replace=None):
     """(writes, report) for the feature documents of a version-3 bundle (F-109
     FS4): each lands in reference/.imported/features/<project>/ with
     `imported_from:`, where no reader of this project's documents looks, and is
@@ -3023,6 +3072,13 @@ def kb_feature_aside_plan(docs, feature_files, project):
             if dst.is_file() and kb_sha256_bytes(dst) == hashlib.sha256(data).hexdigest():
                 report["features_files"]["%s/%s/%s" % (KB_FEATURES_ASIDE, folder, name)] = \
                     hashlib.sha256(data).hexdigest()
+            frel = "%s/%s/%s" % (KB_FEATURES_ASIDE, folder, name)
+            if replace and dst.is_file() and replace.get(frel) == kb_sha256_bytes(dst) \
+                    and kb_sha256_bytes(dst) != hashlib.sha256(data).hexdigest():
+                # FS37: the copy the earlier version set aside, untouched since
+                writes.append((frel, data, dst))
+                report["features"].append(name)
+                continue
             if not dst.is_file() or kb_sha256_bytes(dst) != hashlib.sha256(data).hexdigest():
                 report["features_skipped"].append(
                     (name, "a set-aside copy of that name differs -- delete it and import "
@@ -3423,7 +3479,11 @@ def kb_register_load(docs, path):
             and reg.get("project") == path.parent.parent.name
             and kb_version_key(reg.get("version")) is not None
             and isinstance(reg.get("rows"), dict) and isinstance(reg.get("topics"), dict)
-            and isinstance(reg.get("held"), list) and isinstance(reg.get("pending"), list)):
+            and isinstance(reg.get("held"), list) and isinstance(reg.get("pending"), list)
+            and all(isinstance(s, str) and isinstance(e, dict)
+                    and (e.get("here") is None or isinstance(e.get("here"), str))
+                    for s, e in reg["topics"].items())
+            and all(isinstance(i, str) for i in reg["rows"])):
         return None
     return reg
 
@@ -3448,10 +3508,18 @@ def kb_registers(docs):
 def _kb_register_row(row, state, slug):
     """What the register keeps of a row a module added (FS27): where it went,
     its state as it landed, and the fingerprint of what the module said."""
-    sources = sorted(s.strip() for s in row["source"].split(";") if s.strip())
-    fp = hashlib.sha256("\x1f".join(
-        [row["claim"], row["valid"], row["qty"], row["prov"]] + sources).encode("utf-8"))
-    return {"topic": slug, "state": state, "fp": fp.hexdigest(), "sources": sources}
+    return {"topic": slug, "state": state, "fp": _kb_row_fp(row),
+            "sources": sorted(_kb_row_sources(row))}
+
+
+def _kb_row_fp(row):
+    """The cells a seal fixes (FS34): claim, validity, quantity, provenance."""
+    return hashlib.sha256("\x1f".join(
+        [row["claim"], row["valid"], row["qty"], row["prov"]]).encode("utf-8")).hexdigest()
+
+
+def _kb_row_sources(row):
+    return [s.strip() for s in row["source"].split(";") if s.strip()]
 
 
 def _kb_held_rows(docs):
@@ -3603,10 +3671,12 @@ def _kb_header_keys(data, keys):
     bom, text = sdlc_core.bom_text(data)
     lines = text.split("\n")
     if not lines or lines[0].strip() != "---":
-        raise ValueError("no header")
+        raise ValueError("opens a header it never closes")
     end = next((i for i in range(1, min(len(lines), 60)) if lines[i].strip() == "---"), None)
     if end is None:
-        raise ValueError("a header never closed")
+        raise ValueError("opens a header it never closes")
+    if any(len(ln.rstrip("\r").splitlines()) > 1 for ln in lines[:end]):
+        raise ValueError("holds a line separator inside a header line")
     cr = "\r" if lines[0].endswith("\r") else ""
     for key, value in keys.items():
         pat = re.compile(r"^" + re.escape(key) + r"\s*:", re.I)
@@ -3625,11 +3695,11 @@ def _kb_header_keys(data, keys):
 
 
 def kb_ledger_errors(docs):
-    """Everything `graph` fails on: the topic graph and the claim ledger."""
-    return kb_graph_check(docs)[0] + kb_check_claims(docs)[0]
+    """Everything `graph` fails on: the topic graph, the claim ledger, the seals."""
+    return kb_graph_check(docs)[0] + kb_check_claims(docs)[0] + kb_seal_errors(docs)
 
 
-def kb_land_plan(docs, topic_w, module=None, files=None, extra=None):
+def kb_land_plan(docs, topic_w, module=None, files=None, extra=None, sealed=False):
     """What the topics of an import become here (FS27-FS31).
     `topic_w`: [(rel, bytes, dst)] of the bundle's topics, rulings already
     foreign. `module`: (name, version, project folder) when the bundle names
@@ -3697,7 +3767,7 @@ def kb_land_plan(docs, topic_w, module=None, files=None, extra=None):
     reg, taken = None, set()
     if module:
         name, version, folder = module
-        reg = {"module": name, "version": version, "project": folder, "sealed": False,
+        reg = {"module": name, "version": version, "project": folder, "sealed": bool(sealed),
                "date": time.strftime("%Y-%m-%d"), "rows": {}, "held": [], "topics": {},
                "pending": [], "files": dict(files or {}), "waiting": {}}
         reg.update(extra or {})
@@ -3723,12 +3793,12 @@ def kb_land_plan(docs, topic_w, module=None, files=None, extra=None):
         try:
             out, lines, pending = kb_resolve_links(data, slug, meta, exists, moved, waiting,
                                                    owned)
-        except ValueError:
+        except ValueError as exc:
             if module:
-                errors.append("%s opens a header it never closes" % rel)
+                errors.append("%s %s" % (rel, exc))
                 continue
-            out, lines, pending = data, ["[note] %s opens a header it never closes: written "
-                                         "as it is, its links not resolved" % rel], []
+            out, lines, pending = data, ["[note] %s %s: written as it is, its links not "
+                                         "resolved" % (rel, exc)], []
         said += lines
         if module:
             reg["pending"] += pending
@@ -3868,10 +3938,15 @@ def kb_cmd_place(root, docs, steps):
                     and s not in here and s not in created and not path.exists():
                 created[s], moved[s], tombs[s] = path, s, meta
                 grew = True
+    stuck = [s for s in sorted(reg["topics"]) if s not in moved and s in wfiles
+             and _kb_topic_gone(_kb_topic_slug(wfiles[s][2], s + ".md")[1])
+             and (_kb_topic_slug(wfiles[s][2], s + ".md")[1].get("redirect_to") or "").strip()
+             in moved]
     still = dict((s, [r["id"] for r in kb_parse_claims(wfiles[s][2])[0]])
                  for s in reg["topics"] if s not in moved and s in wfiles)
     waiting = set(s for s in reg["topics"] if s not in moved)
-    landed, taken = {}, set()
+    already = set(reg["rows"])
+    landed, taken = {}, set(already)
     for slug, _how, _to in plan:      # an id two waiting topics carry is added once
         landed[slug] = kb_land_rows(wfiles[slug][2], held, taken)
         taken |= set(r["id"] for r, _s, _l in landed[slug][1] if r["id"])
@@ -3996,9 +4071,18 @@ def kb_cmd_place(root, docs, steps):
         print("[ok] %s/%s placed %s %s: %d already here by id, %d added: reconcile them"
               % (module, _kb_show_slug(slug), "into" if how == "into" else "as", to,
                  len(here_ids), len(added)))
-        for line in _kb_row_notes(here_ids, differs, pairs, twice):
+        for line in _kb_row_notes(here_ids, differs, pairs,
+                                  [i for i in twice if i not in already]):
             print(line)
+        for i in twice:
+            if i in already:
+                print("[note] row %s: this module added it already -- not added again"
+                      % _kb_show_id(i))
     reg["waiting"] = gone_waiting
+    for s in stuck:
+        print("[note] topic %s: a tombstone that waited for the topic placed now; its own "
+              "name is taken here -- it still waits (imported place %s/%s --as <name>)"
+              % (_kb_show_slug(s), module, _kb_show_slug(s)))
     reg["pending"] = kept
     rpath.write_bytes(kb_register_bytes(reg))
     try:
@@ -4085,6 +4169,509 @@ def _kb_place_main(rest):
         print("[ERROR] %s" % e)
         return 1
     return kb_cmd_place(root, docs, steps)
+
+
+# ---------------------------------- seal, update, removal (F-109 FS34-FS38)
+def kb_seal_errors(docs):
+    """What a sealed module fixes here (FS34): for each row it added, the
+    claim, validity, quantity and provenance are the module's and the sources
+    it gave are still among the row's; its set-aside files are as they landed.
+    The state, the `about`, the topic a row sits in and a source appended here
+    are the receiver's. A row this project held before is never among them."""
+    errors = []
+    base = docs / KB_MODULES_ASIDE
+    if not base.is_dir() or not _memory_safe(docs, base):
+        return errors
+    rows = None
+    for path in sorted(base.glob("*/*/" + KB_REGISTER)):
+        reg = kb_register_load(docs, path)
+        if reg is None:
+            strict = all(sdlc_core.MODULE_NAME_RE.fullmatch(x)
+                         for x in (path.parent.name, path.parent.parent.name))
+            errors.append("%s is not a register this validator wrote: restore it from "
+                          "version control -- a module's seal and origin are read from it"
+                          % ("%s/%s/%s/%s" % (KB_MODULES_ASIDE, path.parent.parent.name,
+                                              path.parent.name, KB_REGISTER)
+                             if strict else "a module register"))
+            continue
+        if reg.get("sealed") is not True:
+            continue
+        who = "module %s %s from %s" % (reg["module"], reg["version"], reg["project"])
+        if rows is None:
+            rows = _kb_held_rows(docs)
+        for rid in sorted(reg["rows"]):
+            entry = reg["rows"][rid]
+            if not isinstance(entry, dict):
+                continue
+            cur = rows.get(rid)
+            if cur is None:
+                errors.append("sealed row %s of %s is missing: the rows of a sealed module "
+                              "stay -- put it back, or remove the module"
+                              % (_kb_show_id(rid), who))
+            elif _kb_row_fp(cur) != entry.get("fp"):
+                errors.append("sealed row %s of %s: its claim, validity, quantity or "
+                              "provenance is not what the module said -- put it back; to "
+                              "disagree, contest the row, its state is yours"
+                              % (_kb_show_id(rid), who))
+            elif not set(entry.get("sources") or []) <= set(_kb_row_sources(cur)):
+                errors.append("sealed row %s of %s lost a source the module gave: add your "
+                              "own beside it, never in its place" % (_kb_show_id(rid), who))
+        files = reg.get("files") if isinstance(reg.get("files"), dict) else {}
+        for rel in sorted(files):
+            if not (isinstance(rel, str) and rel.startswith(KB_SET_ASIDE + "/")
+                    and re.fullmatch(r"[A-Za-z0-9_./-]+", rel)):
+                continue
+            target = sdlc_core.confine_under(docs, rel)
+            if target is None:
+                continue
+            if not target.is_file():
+                errors.append("sealed file %s of %s is missing" % (rel, who))
+            elif kb_sha256_bytes(target) != files[rel]:
+                errors.append("sealed file %s of %s is not as it landed" % (rel, who))
+    return errors
+
+
+def kb_update_plan(docs, topic_w, module, old, sealed, files, extra):
+    """A newer version of a module registered here (FS37).
+    -> (topic writes, set-aside writes, lines to print, errors).
+
+    Per row, by id as landed. A row this module added, as the module left it:
+    it takes the new cells, and the new state unless the receiver wrote one.
+    Changed here: a sealed module refuses the whole update, a free one leaves
+    the row and names it. A row held here before: not touched. A new row: at
+    the end of the topic its module topic went to. A row the new version no
+    longer carries: kept and named."""
+    name, version, folder = module
+    seal = sealed or old.get("sealed") is True
+    here = kb_load_topics(docs)
+    exists, owned = set(here), _kb_owned(here)
+    mine = dict((i, e) for i, e in old["rows"].items() if isinstance(e, dict))
+    files_here, where = {}, {}
+    for slug, n in here.items():
+        path = docs / n["file"]
+        bom, text = sdlc_core.bom_text(path.read_bytes())
+        rows = dict((r["id"], r) for r in kb_parse_claims(text)[0] if r["id"])
+        files_here[slug] = [path, bom, text.split("\n"), rows, False]
+        for i in rows:
+            where.setdefault(i, slug)
+
+    def current(rid):
+        slug = where.get(rid)
+        return (slug, files_here[slug][3][rid]) if slug else (None, None)
+
+    def alive(slug):
+        seen = set()
+        while slug in here and slug not in seen and _kb_topic_gone(here[slug]["meta"]):
+            seen.add(slug)
+            slug = (here[slug]["meta"].get("redirect_to") or "").strip()
+        return slug if slug in here and not _kb_topic_gone(here[slug]["meta"]) else None
+
+    def landed_state(r):
+        """The state a module row takes here: a contest with a row that is the
+        receiver's, or whose state the receiver wrote, is left out unless that
+        row names it back (FS37, as FS30)."""
+        kind, targets = _kb_states(r["state"])
+        if kind != "CONTESTED":
+            return r["state"], []
+        keep, pairs = [], []
+        for t in targets:
+            cur = current(t)[1]
+            theirs = t in mine and cur is not None and cur["state"] == mine[t].get("state")
+            back = cur is not None and _kb_states(cur["state"])[0] == "CONTESTED" \
+                and r["id"] in _kb_states(cur["state"])[1]
+            if cur is not None and not theirs and not back:
+                pairs.append((r["id"], t))
+            else:
+                keep.append(t)
+        if keep == targets:
+            return r["state"], []
+        return ("CONTESTED " + ", ".join(keep)) if keep else "OK", pairs
+
+    errors, said, pairs_all, topics, differs = [], [], [], [], []
+    for rel, data, dst in sorted(topic_w):
+        bom, text = sdlc_core.bom_text(data)
+        slug, meta = _kb_topic_slug(text, rel)
+        if slug in [t[0] for t in topics]:
+            errors.append("%s: the bundle holds two topics of one name" % rel)
+            continue
+        topics.append((slug, meta, rel, bom, text, dst, kb_parse_claims(text)[0]))
+    if errors:
+        return [], [], [], errors
+    reg = json.loads(json.dumps(old))
+    reg.update({"version": version, "sealed": seal, "date": time.strftime("%Y-%m-%d")})
+    for key in ("files", "artifacts"):
+        reg[key] = dict(reg.get(key) if isinstance(reg.get(key), dict) else {})
+    reg["files"].update(files)
+    reg["artifacts"].update(extra.get("artifacts") or {})
+    for key in ("guides", "snapshots", "waiting"):
+        reg[key] = dict(reg.get(key) if isinstance(reg.get(key), dict) else {})
+        reg[key].update((n, d) for n, d in (extra.get(key) or {}).items()
+                        if d is not None or n not in reg[key])
+    reg["origin"] = extra.get("origin")
+    counts = dict.fromkeys(("updated", "added", "unchanged", "withdrawn", "left", "kept"), 0)
+    moved, waiting, fresh = {}, {}, set()
+    for slug, entry in old["topics"].items():
+        to = alive(entry.get("here")) if isinstance(entry, dict) and entry.get("here") else None
+        if to:
+            moved[slug] = to
+    for slug, _meta, _rel, _bom, _text, dst, _rows in topics:
+        if slug in old["topics"]:
+            if slug not in moved:
+                waiting[slug] = "gone"
+        elif slug in exists or dst.exists():
+            waiting[slug] = "namesake"
+        else:
+            fresh.add(slug)
+            moved[slug] = slug
+    carried = set(r["id"] for t in topics for r in t[6] if r["id"])
+    writes, aside = [], []
+    base = "%s/%s/%s" % (KB_MODULES_ASIDE, folder, name)
+    state_col = CLAIM_COLUMNS.index("state")
+    for slug, meta, rel, bom, text, dst, rows in topics:
+        adds = []
+        for r in rows:
+            rid = r["id"]
+            if not rid:
+                continue
+            slug_here, cur = current(rid)
+            if rid in mine:
+                entry = mine[rid]
+                if cur is None or _kb_row_fp(cur) != entry.get("fp") \
+                        or not set(entry.get("sources") or []) <= set(_kb_row_sources(cur)):
+                    if seal:
+                        errors.append("%s %s of module %s %s from %s was %s here%s: the "
+                                      "update is refused -- put the row back as the module "
+                                      "said it, or remove the module"
+                                      % ("sealed row" if old.get("sealed") is True else "row",
+                                         _kb_show_id(rid), name, old["version"], folder,
+                                         "deleted" if cur is None else "changed",
+                                         "" if old.get("sealed") is True
+                                         else " and this version is sealed"))
+                    else:
+                        counts["left"] += 1
+                        said.append("row %s: %s here -- left as it is"
+                                    % (_kb_show_id(rid),
+                                       "deleted" if cur is None else "changed"))
+                    continue
+                state, pairs = landed_state(r)
+                own = [s for s in _kb_row_sources(cur) if s not in (entry.get("sources") or [])]
+                up = dict((col, r[col]) for col in ("claim", "valid", "qty", "prov")
+                          if r[col] != cur[col])
+                if _kb_row_sources(r) + own != _kb_row_sources(cur):
+                    up["source"] = "; ".join(_kb_row_sources(r) + own)
+                if cur["state"] == entry.get("state"):
+                    if state != cur["state"]:
+                        up["state"] = state
+                    pairs_all += pairs
+                elif state != cur["state"]:
+                    counts["kept"] += 1
+                    said.append("row %s: its state was written here -- kept" % _kb_show_id(rid))
+                if r["about"] != cur["about"]:
+                    said.append("row %s: the module's `about` differs from the one here -- "
+                                "the one here stands" % _kb_show_id(rid))
+                if up:
+                    f = files_here[slug_here]
+                    i = cur["_line"] - 1
+                    f[2][i] = _kb_replace_cells(
+                        f[2][i], dict((CLAIM_COLUMNS.index(c), v) for c, v in up.items()))
+                    f[4] = True
+                    counts["updated"] += 1
+                else:
+                    counts["unchanged"] += 1
+                if "claim" in up:
+                    for other in files_here.values():
+                        for i2, r2 in sorted(other[3].items()):
+                            if i2 not in mine and rid in _kb_states(r2["state"])[1]:
+                                said.append("row %s of this project points at %s, whose text "
+                                            "changed" % (_kb_show_id(i2), _kb_show_id(rid)))
+                reg["rows"][rid] = _kb_register_row(r, state, slug_here)
+            elif cur is not None:
+                if rid not in reg["held"]:
+                    reg["held"].append(rid)
+                if r["claim"] != cur["claim"] and rid not in differs:
+                    differs.append(rid)
+            else:
+                adds.append(r)
+        lines = text.split("\n")
+        if slug in waiting:
+            reg["topics"][slug] = {"here": None, "created": False}
+            wrel = "%s/%s/%s" % (base, KB_WAITING, posixpath.basename(rel))
+            aside.append((wrel, bom + text.encode("utf-8"), docs.joinpath(*wrel.split("/"))))
+            reg["waiting"][posixpath.basename(rel)] = hashlib.sha256(
+                bom + text.encode("utf-8")).hexdigest()
+            said.append("topic %s: %s -- waiting (imported place %s/%s --into <topic> | "
+                        "--as <name>)"
+                        % (_kb_show_slug(slug),
+                           "the topic it went to is gone here" if waiting[slug] == "gone"
+                           else "a topic of that name exists here", name, _kb_show_slug(slug)))
+            continue
+        target = moved[slug]
+        new_lines = []
+        for r in adds:
+            state, pairs = landed_state(r)
+            pairs_all += pairs
+            line = lines[r["_line"] - 1]
+            if state != r["state"]:
+                line = _kb_replace_cells(line, {state_col: state})
+                lines[r["_line"] - 1] = line
+            new_lines.append(line.rstrip("\r"))
+            reg["rows"][r["id"]] = _kb_register_row(r, state, target)
+            counts["added"] += 1
+            said.append("row %s: added to %s" % (_kb_show_id(r["id"]), _kb_show_slug(target)))
+        if slug in fresh:
+            keep = set(r["_line"] - 1 for r in adds)
+            body = "\n".join(ln for i, ln in enumerate(lines)
+                             if i in keep or i not in set(x["_line"] - 1 for x in rows))
+            try:
+                out, more, pending = kb_resolve_links(bom + body.encode("utf-8"), slug, meta,
+                                                      exists, moved, waiting, owned)
+            except ValueError as exc:
+                errors.append("%s %s" % (rel, exc))
+                continue
+            if out is None:
+                said += more
+                continue
+            said.append("topic %s: landed" % _kb_show_slug(slug))
+            said += more
+            reg["pending"] += pending
+            reg["topics"][slug] = {"here": slug, "created": True}
+            writes.append((rel, out, dst))
+        elif new_lines:
+            f = files_here[target]
+            end = _kb_table_end(f[2])
+            if end is None:
+                errors.append("topic %s has no claims table for the rows this version adds: "
+                              "give it one, then import again" % _kb_show_slug(target))
+                continue
+            cr = "\r" if any(ln.endswith("\r") for ln in f[2][:end]) else ""
+            f[2][end:end] = [ln + cr for ln in new_lines]
+            f[4] = True
+    for rid in sorted(mine):
+        if rid not in carried and current(rid)[1] is not None \
+                and not mine[rid].get("withdrawn"):
+            counts["withdrawn"] += 1
+            reg["rows"][rid]["withdrawn"] = version
+            said.append("row %s: no longer in the module -- kept here, as version %s left it"
+                        % (_kb_show_id(rid), old["version"]))
+    if errors:
+        return [], [], [], errors
+    for slug, (path, bom, lines, _rows, dirty) in sorted(files_here.items()):
+        if dirty:
+            writes.append((here[slug]["file"], bom + "\n".join(lines).encode("utf-8"), path))
+    rrel = "%s/%s" % (base, KB_REGISTER)
+    aside.append((rrel, kb_register_bytes(reg), docs.joinpath(*rrel.split("/"))))
+    head = ("%s: %s -> %s -- %d updated, %d added, %d unchanged, %d withdrawn and kept, "
+            "%d left as changed here, %d state(s) kept as written here"
+            % (name, old["version"], version, counts["updated"], counts["added"],
+               counts["unchanged"], counts["withdrawn"], counts["left"], counts["kept"]))
+    return writes, aside, [head] + said + _kb_row_notes([], differs, pairs_all), []
+
+
+def kb_cmd_remove(root, docs, name, plan=False):
+    """`imported remove <module> [--plan]` (F-109 FS38), run by the agent on
+    the person's yes: the rows the module added, its set-aside files, its
+    register and the artifacts it brought that no row here cites -- never a row
+    this project held before. Refuses while a row that stays points at one of
+    its rows. A topic it created goes when nothing of this project is in it or
+    names it. Checked as `graph` checks the ledger; when not clean, every file
+    is put back."""
+    def refuse(msg):
+        print("[ERROR] imported remove: %s -- nothing was written." % msg)
+        return 2
+    parts = (name or "").split("/")
+    if not name or len(parts) > 2 or not all(parts):
+        return refuse("name the module: imported remove <module> (or <project>/<module>) "
+                      "[--plan]")
+    regs = kb_registers(docs)
+    hits = [(pl, rg) for pl, rg in regs
+            if rg["module"] == parts[-1] and (len(parts) == 1 or rg["project"] == parts[0])]
+    if not hits:
+        return refuse("no imported module %r is registered here" % name)
+    if len(hits) > 1:
+        return refuse("module %r came from more than one project (%s): write "
+                      "<project>/<module>" % (name, ", ".join(rg["project"] for _p, rg in hits)))
+    place, reg = hits[0]
+    who = "%s %s from %s" % (reg["module"], reg["version"], reg["project"])
+    mine = set(reg["rows"])
+    here = kb_load_topics(docs)
+    files = {}
+    for slug, n in sorted(here.items()):
+        path = docs / n["file"]
+        if not sdlc_core.confined_no_links(docs, path):
+            return refuse("%s reaches outside the docs root" % n["file"])
+        bom, text = sdlc_core.bom_text(path.read_bytes())
+        files[slug] = (path, bom, text.split("\n"), kb_parse_claims(text)[0])
+    present = set(r["id"] for f in files.values() for r in f[3] if r["id"] in mine)
+    blockers = []
+    for slug, f in sorted(files.items()):
+        for r in f[3]:
+            if r["id"] in mine:
+                continue
+            for t in _kb_states(r["state"])[1]:
+                if t in present:
+                    blockers.append("row %s in topic %s points at %s, a row of module %s: "
+                                    "undo that pointer first -- a row it had superseded must "
+                                    "be judged again" % (_kb_show_id(r["id"]), _kb_show_slug(slug),
+                                                         _kb_show_id(t), who))
+    if blockers:
+        for b in blockers:
+            print("[ERROR] %s" % b)
+        return refuse("%d pointer(s) from rows that stay" % len(blockers))
+    new, gone, said, left = {}, [], [], {}
+    for slug, (path, bom, lines, rows) in files.items():
+        drop = set(r["_line"] - 1 for r in rows if r["id"] in mine)
+        left[slug] = len(rows) - len(drop)
+        if drop:
+            new[path] = bom + "\n".join(
+                ln for i, ln in enumerate(lines) if i not in drop).encode("utf-8")
+    created = set(e["here"] for e in reg["topics"].values()
+                  if isinstance(e, dict) and e.get("created") and e.get("here") in here)
+
+    def names(meta):
+        return set(_as_list(meta.get("parents"))) | set(
+            [(meta.get("related") or "").strip(), (meta.get("redirect_to") or "").strip()])
+    removable = set(t for t in created if left[t] == 0)
+    while True:
+        named = set(t for t in removable
+                    if any(t in names(n["meta"]) for s, n in here.items() if s not in removable))
+        if not named:
+            break
+        removable -= named
+    for t in sorted(created):
+        if t in removable:
+            gone.append(files[t][0])
+            new.pop(files[t][0], None)
+            said.append("topic %s: removed" % _kb_show_slug(t))
+        else:
+            said.append("topic %s: stays, without the module's rows -- %s"
+                        % (_kb_show_slug(t), "rows of this project are in it" if left[t]
+                           else "another topic here names it"))
+    others = [rg for pl, rg in regs if pl != place]
+    for rel in sorted(reg.get("files") if isinstance(reg.get("files"), dict) else {}):
+        target = sdlc_core.confine_under(docs, rel) if isinstance(rel, str) else None
+        if target is not None and rel.startswith(KB_SET_ASIDE + "/") and target.is_file() \
+                and sdlc_core.confined_no_links(docs, target):
+            if any(rel in (o.get("files") if isinstance(o.get("files"), dict) else {})
+                   for o in others):
+                said.append("file %s: another module here brought it too -- stays"
+                            % (rel if re.fullmatch(r"[A-Za-z0-9_./-]+", rel)
+                               else "(a name of another form)"))
+                continue
+            gone.append(target)
+    aside = docs / KB_SET_ASIDE
+    for g in sorted(reg.get("guides") if isinstance(reg.get("guides"), dict) else {}):
+        if not (isinstance(g, str) and sdlc_core.SET_ASIDE_NAME_RE.fullmatch(g)):
+            continue
+        if (docs / "reference" / g).is_file():
+            said.append("guide %s: in force here -- stays" % g)
+            continue
+        target = aside / g
+        if any(g in (o.get("guides") if isinstance(o.get("guides"), dict) else {})
+               for o in others) or not target.is_file() \
+                or target.is_symlink() or not sdlc_core.confined_no_links(docs, target):
+            continue
+        meta = sdlc_core.load_frontmatter(sdlc_core.read_text(target).splitlines()) or {}
+        if kb_unquote(meta.get("imported_from")) != reg.get("origin"):
+            continue
+        if reg["guides"][g] != kb_sha256_bytes(target):
+            said.append("guide %s: the set-aside copy is not the one this module wrote -- "
+                        "stays" % g)
+            continue
+        gone.append(target)
+        said.append("guide %s: set aside by this module -- removed" % g)
+        snap = _kb_snapshot_of(meta)
+        snap_path = aside / ".sources" / snap if snap else None
+        if snap_path is not None and snap_path.is_file() and not snap_path.is_symlink() \
+                and sdlc_core.confined_no_links(docs, snap_path):
+            gone.append(snap_path)
+    # the artifacts this module brought: one a row that stays cites is kept
+    arts = dict((rel, d) for rel, d in (reg.get("artifacts") or {}).items()
+                if isinstance(rel, str) and kb_corpus_file(rel)) \
+        if isinstance(reg.get("artifacts"), dict) else {}
+    cited = set()
+    for slug, (path, _bom, _lines, rows) in files.items():
+        if path in gone:
+            continue
+        for r in rows:
+            if r["id"] not in mine:
+                cited.update(posixpath.normpath(s.replace("\\", "/"))
+                             for s in kb_claim_sources(r))
+    primary = set(rel for rel in arts
+                  if not (rel.endswith(".meta.md") and rel[:-len(".meta.md")] in arts))
+    kept = set(rel for rel in primary
+               if rel in cited or not (docs / rel).is_file()
+               or kb_sha256_bytes(docs / rel) != arts[rel])
+    while True:
+        going = primary - kept
+        going_all = going | set(rel + ".meta.md" for rel in going)
+        texts = []
+        for folder in ("corpus/given", "corpus/notes"):
+            d = docs / folder
+            for p in (sorted(d.glob("*.md")) if d.is_dir() else []):
+                if "%s/%s" % (folder, p.name) not in going_all:
+                    texts.append(p.read_bytes().decode("utf-8", errors="replace"))
+        more = set(rel for rel in going
+                   if any(posixpath.basename(rel) in t for t in texts))
+        if not more:
+            break
+        kept |= more
+    for rel in sorted(primary - kept):
+        gone.append(docs / rel)
+        if rel + ".meta.md" in arts and (docs / (rel + ".meta.md")).is_file():
+            gone.append(docs / (rel + ".meta.md"))
+    said.append("artifacts the module brought: %d removed%s, %d kept (cited or named by "
+                "what stays, or changed here)"
+                % (len(primary - kept),
+                   " (%s)" % ", ".join(rel if re.fullmatch(r"[A-Za-z0-9_./-]+", rel)
+                                        else "(a name of another form)"
+                                        for rel in sorted(primary - kept))
+                   if primary - kept else "", len(kept)))
+    said.insert(0, "rows: %s" % (", ".join(_kb_show_id(i) for i in sorted(present))
+                                 or "none"))
+    for p in [place / KB_REGISTER] + (sorted((place / KB_WAITING).glob("*"))
+                                      if (place / KB_WAITING).is_dir() else []):
+        if p.is_file() and sdlc_core.confined_no_links(docs, p) and p not in gone:
+            gone.append(p)
+    if plan:
+        print("[plan] module %s: %d row(s) it added would be removed; what follows is what "
+              "the removal would do" % (who, len(present)))
+        for line in said:
+            print("     " + line)
+        print("[plan] nothing was written; the ledger is checked when the removal is "
+              "carried out.")
+        return 0
+    backup = dict((p, p.read_bytes()) for p in list(new) + gone if p.is_file())
+
+    def put_back():
+        for p, data in backup.items():
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+    try:
+        for p, data in new.items():
+            p.write_bytes(data)
+        for p in gone:
+            if p.is_file():
+                p.unlink()
+        errors = kb_ledger_errors(docs)
+    except BaseException:
+        put_back()
+        raise
+    if errors:
+        put_back()
+        for e in errors:
+            print("[ERROR] %s" % e)
+        return refuse("without the module the ledger would not pass `graph` (the errors "
+                      "above); every file is as it was")
+    for d in (place / KB_WAITING, place, place.parent):
+        try:
+            d.rmdir()
+        except OSError:
+            pass
+    print("[ok] module %s: %d row(s) it added removed" % (who, len(present)))
+    for line in said:
+        print("     " + line)
+    print("[note] run 'sdlc_check.py index', then 'check'.")
+    return 0
 
 
 # ------------------------------------------------------------------ commands
@@ -4232,6 +4819,7 @@ def kb_cmd_graph(docs, cycle=None):
         print("[warn]  %s" % w)
     for n in cn:
         print("[note]  %s" % n)
+    ce = ce + kb_seal_errors(docs)       # F-109 FS34
     for e in errors + ce:
         print("[ERROR] %s" % e)
     total_e = len(errors) + len(ce)
@@ -4873,6 +5461,10 @@ def kb_cmd_export(args):
     guide_path, module = getattr(args, "guide", None), None
     m_name, m_version = getattr(args, "module", None), getattr(args, "module_version", None)
     guide_text = None
+    if getattr(args, "sealed", False) and not (m_name and m_version):
+        print("[ERROR] a seal is a module's: give --module <name> and --module-version <v> "
+              "with --sealed -- nothing was written")
+        return 2
     if guide_path and not (m_name and m_version):
         print("[ERROR] a module guide needs the module's name and version "
               "(--module <name> --module-version <v>) -- nothing was written")
@@ -4914,6 +5506,10 @@ def kb_cmd_export(args):
     if no_guides and (feature_names or with_names):
         print("[ERROR] --no-guides writes the oldest bundle version, for receivers not "
               "yet updated; feature documents need the newest -- nothing was written")
+        return 2
+    if no_guides and getattr(args, "sealed", False):
+        print("[ERROR] --no-guides writes the oldest bundle version, for receivers not "
+              "yet updated; a seal needs the newest -- nothing was written")
         return 2
     slugs = (split(args.topics) if args.topics else
              [] if feature_names else sorted(kb_collect_topics(docs)))
@@ -4972,11 +5568,13 @@ def kb_cmd_export(args):
     else:
         dropped = kb_bundle_write(docs, out, selected, artifacts, root.name, guides=carried,
                                   features=sorted(features), needed=needed,
-                                  module=module, guide=guide_text)
+                                  module=module, guide=guide_text,
+                                  sealed=bool(getattr(args, "sealed", False)))
         print("[ok] bundle written: %s" % out)
     print("     topics: %d, artifacts: %d" % (len(selected), len(artifacts)))
     if module:
-        print("     module %s %s: free" % module)
+        print("     module %s %s: %s"
+              % (module + ("sealed" if getattr(args, "sealed", False) else "free",)))
     if guide_text:
         print("     module guide: carried")
     # F-109 FS3: every feature document that leaves, and every cited one that stays.
@@ -5007,7 +5605,8 @@ def kb_cmd_export(args):
         else:
             print("     guide %s: not carried -- %s" % (name, why))
     if carried or not_carried or stay:
-        version = (KB_BUNDLE_FEATURES if features else KB_BUNDLE_GUIDES if carried else 1)
+        version = (KB_BUNDLE_SEALED if getattr(args, "sealed", False) else
+                   KB_BUNDLE_FEATURES if features else KB_BUNDLE_GUIDES if carried else 1)
         print("     guides: %d (bundle version %d)%s"
               % (len(carried), version,
                  "; the receiver's agent sets them aside and asks before any is in force"
@@ -5069,7 +5668,8 @@ def kb_cmd_import(args):
         print("[ERROR] no such bundle directory: %s" % bundle)
         return 2
     report = {}
-    writes, skipped, dedup, errors = kb_import_plan(bundle, docs, report)
+    writes, skipped, dedup, errors = kb_import_plan(
+        bundle, docs, report, sealed_ok=bool(getattr(args, "sealed_ok", False)))
     for e in errors:
         print("[ERROR] %s" % e)
     if errors:
@@ -5085,6 +5685,41 @@ def kb_cmd_import(args):
               % (len(report["clutter"]), ", ".join(report["clutter"])))
     if args.dry_run:
         print("[ok] dry run: %d file(s) would be written" % len(writes))
+    elif report.get("update"):
+        # F-109 FS37: an update is judged whole, in place, and put back when not clean
+        before = kb_ledger_errors(docs)
+        if before:
+            for e in before:
+                print("[ERROR] %s" % e)
+            print("[ERROR] nothing was written: the ledger does not pass `graph` as it is "
+                  "(the errors above are not this version's): fix them, then import.")
+            return 1
+        backup = dict((dst, dst.read_bytes() if dst.exists() else None)
+                      for _rel, _data, dst in writes)
+
+        def put_back():
+            for dst, data in backup.items():
+                if data is None:
+                    if dst.exists():
+                        dst.unlink()
+                else:
+                    dst.write_bytes(data)
+        try:
+            for _rel, data, dst in writes:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(data)
+            errors = kb_ledger_errors(docs)
+        except BaseException:
+            put_back()
+            raise
+        if errors:
+            put_back()
+            for e in errors:
+                print("[ERROR] %s" % e)
+            print("[ERROR] nothing was written: with this version the ledger would not pass "
+                  "`graph` (the errors above); every file is as it was.")
+            return 1
+        print("[ok] imported %d file(s) into %s" % (len(writes), docs))
     else:
         for _rel, data, dst in writes:
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -5100,7 +5735,8 @@ def kb_cmd_import(args):
         print("[note] feature document %s skipped: %s -- nothing overwritten" % (name, why))
     # F-109 FS16, FS26: the module by name, and where its guide waits -- never its text
     if report.get("module"):
-        print("     module %s %s from %s: free" % report["module"])
+        print("     module %s %s from %s: %s"
+              % (report["module"] + ("sealed" if report.get("module_sealed") else "free",)))
     state = report.get("module_guide_state")
     if state == "set aside" and args.dry_run:
         print("     module guide: would be set aside at %s" % report["module_guide"])
@@ -5399,6 +6035,10 @@ shared project memory -- also available:
   imported origin <id> | --topic <slug>
                               whose row it is: the module that added it, or
                               this project's own
+  imported remove <module> [--plan]
+                              on the person's yes: the rows a module added, its
+                              set-aside files and its register go -- never a row
+                              held before; --plan prints it and writes nothing
   adopt                       dry run: document guides resting on .sources/
                               snapshots, and what moving them into corpus/given/
                               involves (writes nothing; portability.md par.6)
@@ -5475,12 +6115,14 @@ def main(argv=None):
     p.add_argument("--guide")
     p.add_argument("--module")
     p.add_argument("--module-version", dest="module_version")
+    p.add_argument("--sealed", action="store_true")
     p.add_argument("--no-guides", dest="no_guides", action="store_true")
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     p = sub.add_parser("import")
     p.add_argument("bundle")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--sealed-ok", dest="sealed_ok", action="store_true")
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     p = sub.add_parser("adopt")
@@ -5491,9 +6133,10 @@ def main(argv=None):
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     p = sub.add_parser("imported")
-    p.add_argument("action", choices=("promote", "discard", "undiscard", "origin"))
+    p.add_argument("action", choices=("promote", "discard", "undiscard", "origin", "remove"))
     p.add_argument("name", nargs="?")
     p.add_argument("--topic")
+    p.add_argument("--plan", action="store_true")
     p.add_argument("--root")
     p.add_argument("--docs-dir")
     args = ap.parse_args(argv)
@@ -5528,6 +6171,8 @@ def main(argv=None):
     if args.cmd == "imported":
         if args.action == "origin":
             return kb_cmd_origin(docs, args.name, args.topic)
+        if args.action == "remove":
+            return kb_cmd_remove(root, docs, args.name, plan=args.plan)
         if not args.name:
             print("[ERROR] imported %s: name the guide (GUIDE_x.md) -- nothing changed."
                   % args.action)

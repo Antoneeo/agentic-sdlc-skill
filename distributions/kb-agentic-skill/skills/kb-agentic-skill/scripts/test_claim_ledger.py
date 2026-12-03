@@ -2388,11 +2388,11 @@ class TL_F102_ImportAllowlist(unittest.TestCase):
             _A, bundle = _knowledge_bundle(tmp)
             man = bundle / "MANIFEST.md"
             man.write_text(man.read_text(encoding="utf-8").replace(
-                "kb_bundle: 1", "kb_bundle: 4"), encoding="utf-8")  # F-101: 2 carries guides; F-109: 3, feature documents
+                "kb_bundle: 1", "kb_bundle: 5"), encoding="utf-8")  # F-101: 2 carries guides; F-109: 3, feature documents; 4, a sealed module
             _w, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp))
             self.assertTrue(any("newer version" in e for e in errors), errors)
             man.write_text(man.read_text(encoding="utf-8").replace(
-                "kb_bundle: 4", "kb_bundle: x"), encoding="utf-8")
+                "kb_bundle: 5", "kb_bundle: x"), encoding="utf-8")
             _w, _s, _d, errors = kc.kb_import_plan(bundle, _empty(tmp, "C"))
         self.assertTrue(any("carries no 'kb_bundle: 1'" in e for e in errors), errors)
 
@@ -2738,11 +2738,11 @@ class TL_F101_ModuleImport(unittest.TestCase):
 
     def test_p5_a_newer_bundle_and_a_v1_bundle_with_a_guide_are_refused(self):
         man = self.bundle / "MANIFEST.md"
-        man.write_text(man.read_text(encoding="utf-8").replace("kb_bundle: 2", "kb_bundle: 4"),
+        man.write_text(man.read_text(encoding="utf-8").replace("kb_bundle: 2", "kb_bundle: 5"),
                        encoding="utf-8")
         _w, _s, _d, errors = kc.kb_import_plan(self.bundle, self.docs)
         self.assertTrue(any("newer version" in e for e in errors), errors)
-        man.write_text(man.read_text(encoding="utf-8").replace("kb_bundle: 4", "kb_bundle: 1"),
+        man.write_text(man.read_text(encoding="utf-8").replace("kb_bundle: 5", "kb_bundle: 1"),
                        encoding="utf-8")
         writes, _s, _d, errors = kc.kb_import_plan(self.bundle, self.docs)
         self.assertEqual(writes, [])
@@ -4235,7 +4235,8 @@ def _limport(docs, bundle, *extra):
 
 
 def _lexport(docs, out, *extra):
-    return _cli(["export", "--root", str(docs.parent), "--out", str(out), "--no-guides", *extra])
+    old = () if "--sealed" in extra else ("--no-guides",)    # a seal needs the newest version
+    return _cli(["export", "--root", str(docs.parent), "--out", str(out), *old, *extra])
 
 
 SPEC = {"spec.txt": "IPerCom supports 200 devices per riser.\nIPerCom needs firmware 4.\n"
@@ -4942,6 +4943,780 @@ class TL_F109_LandingReviewed(_ModuleCase):
         rc, text = _imported(self.b, "origin", "--topic", "odd")
 
         self.assertNotIn("run this now", text)
+
+
+SPEC2 = {"spec.txt": SPEC["spec.txt"], "local.txt": "Rule one does not apply here.\n"}
+
+
+class _SealCase(_ModuleCase):
+
+    def setUp(self):
+        super().setUp()
+        for name, text in SPEC2.items():
+            (self.b / "corpus" / "given" / name).write_text(text, encoding="utf-8")
+            (self.b / "corpus" / "given" / (name + ".meta.md")).write_text(
+                "---\ndescription: %s.\nprovenance: GIVEN\ndate: 2026-11-01\n---\n" % name,
+                encoding="utf-8")
+        self.one, self.two = _lid("spec.txt", 1), _lid("spec.txt", 2)
+
+    def land(self, *extra, sealed=True, version="1", rows=None, bundle=None):
+        _ltopic(self.a, "ipercom", rows or [_lrow("200 devices", "spec.txt", 1),
+                                             _lrow("firmware 4", "spec.txt", 2)])
+        bundle = bundle or Path(self.tmp) / ("bun" + version.replace(".", "_"))
+        rc, text = self.send("ipercom", *(), version=version, bundle=bundle) if not sealed \
+            else _lexport(self.a, bundle, "--topics", "ipercom", "--module", "ipercom",
+                          "--module-version", version, "--sealed")
+        assert rc == 0, text
+        return _limport(self.b, bundle, *(("--sealed-ok",) if sealed else ()), *extra)
+
+    def edit(self, slug, old, new):
+        p = self.b / "topics" / (slug + ".md")
+        text = p.read_text(encoding="utf-8")
+        assert old in text, (old, text)
+        p.write_text(text.replace(old, new), encoding="utf-8")
+
+
+class TL_F109_Seal(_SealCase):
+    """FS34-FS36: what a sealed module fixes here, and what it leaves free."""
+
+    def test_export_sealed_says_so_and_raises_the_bundle_version(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+
+        rc, text = _lexport(self.a, self.bundle, "--topics", "ipercom", "--module", "ipercom",
+                            "--module-version", "1", "--sealed")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("module ipercom 1: sealed", text)
+        manifest = (self.bundle / "MANIFEST.md").read_text(encoding="utf-8")
+        self.assertIn("\nsealed: true\n", manifest)
+        self.assertIn("\nkb_bundle: 4\n", manifest)
+
+    def test_a_free_export_keeps_the_bundle_version_and_says_free(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+
+        rc, text = self.send("ipercom")
+
+        self.assertIn("module ipercom 1: free", text)
+        self.assertNotIn("sealed", (self.bundle / "MANIFEST.md").read_text(encoding="utf-8"))
+
+    def test_a_seal_needs_a_module_name_and_version(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+
+        rc, text = _lexport(self.a, self.bundle, "--topics", "ipercom", "--sealed")
+
+        self.assertEqual(rc, 2, text)
+        self.assertIn("nothing was written", text)
+        self.assertFalse((self.bundle / "MANIFEST.md").exists())
+
+    def test_a_sealed_bundle_refuses_without_the_persons_yes_and_says_what_a_seal_means(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _lexport(self.a, self.bundle, "--topics", "ipercom", "--module", "ipercom",
+                 "--module-version", "1", "--sealed")
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("is sealed", text)
+        self.assertIn("--sealed-ok", text)
+        self.assertIn("`check` fails", text)
+        self.assertIn("nothing was written", text)
+        self.assertFalse((self.b / "topics" / "ipercom.md").exists())
+        self.assertFalse((self.b / "reference").exists())
+
+    def test_with_the_yes_it_lands_sealed_and_orient_says_so(self):
+        rc, text = self.land()
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("module ipercom 1 from A: sealed", text)
+        self.assertIs(self.register()["sealed"], True)
+        self.assertIn("[imported module] ipercom 1 from A, sealed",
+                      _cli(["orient", "--root", str(self.b.parent)])[1])
+        self.assertIn("%s: ipercom 1 from A, sealed" % self.one,
+                      _imported(self.b, "origin", self.one)[1])
+
+    def test_an_untouched_sealed_module_passes(self):
+        self.land()
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 0, text)
+        self.assertNotIn("sealed row", text)
+
+    def test_a_sealed_rows_text_cannot_change(self):
+        self.land()
+        self.edit("ipercom", "| 200 devices |", "| 300 devices |")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("sealed row %s of module ipercom 1 from A" % self.one, text)
+        self.assertNotIn("300 devices", text)
+
+    def test_a_sealed_row_cannot_be_deleted(self):
+        self.land()
+        row = [ln for ln in self.topic_b("ipercom").splitlines() if "firmware 4" in ln][0]
+        self.edit("ipercom", row + "\n", "")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("sealed row %s of module ipercom 1 from A" % self.two, text)
+        self.assertIn("missing", text)
+
+    def test_a_source_the_module_gave_must_stay(self):
+        self.land()
+        self.edit("ipercom", "corpus/given/spec.txt#L2-2", "corpus/given/local.txt#L1-1")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("sealed row %s" % self.two, text)
+
+    def test_the_receiver_may_append_a_source_of_their_own(self):
+        self.land()
+        self.edit("ipercom", "corpus/given/spec.txt#L2-2",
+                  "corpus/given/spec.txt#L2-2; corpus/given/local.txt#L1-1")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 0, text)
+
+    def test_the_receiver_may_contest_a_sealed_row_and_move_it(self):
+        self.land()
+        local = _lid("local.txt", 1)
+        row = [ln for ln in self.topic_b("ipercom").splitlines() if "200 devices" in ln][0]
+        self.edit("ipercom", row + "\n", "")
+        _ltopic(self.b, "caches",
+                [_lrow("not here", "local.txt", 1, "CONTESTED " + self.one),
+                 row.replace("| OK |", "| CONTESTED %s |" % local) + "\n"])
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 0, text)
+        self.assertNotIn("sealed row", text)
+
+    def test_a_free_modules_row_may_change(self):
+        self.land(sealed=False)
+        self.edit("ipercom", "| 200 devices |", "| 300 devices |")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 0, text)
+
+    def test_a_row_the_receiver_held_is_not_sealed_by_a_module_that_carries_it(self):
+        _ltopic(self.b, "devices", [_lrow("two hundred", "spec.txt", 1)])
+        before = self.topic_b("devices")
+        self.land()
+        self.assertEqual(self.topic_b("devices"), before)
+        self.edit("devices", "| two hundred |", "| about two hundred |")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(self.register()["held"], [self.one])
+
+    def test_a_sealed_modules_guide_cannot_change(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        guide = _write_guide(self.tmp, _module_guide_text("ipercom", "1"))
+        _lexport(self.a, self.bundle, "--topics", "ipercom", "--sealed",
+                 *_named(guide, "ipercom", "1"))
+        _limport(self.b, self.bundle, "--sealed-ok")
+        self.assertEqual(_graph(self.b)[0], 0)
+        with open(self.place / "GUIDE.md", "a", encoding="utf-8") as f:
+            f.write("an added line\n")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("sealed file", text)
+        self.assertIn("module ipercom 1 from A", text)
+
+    def test_no_command_unseals(self):
+        self.land()
+        for action in ("unseal", "free"):
+            with self.subTest(action):
+                with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                    _imported(self.b, action, "ipercom")
+        self.assertIs(self.register()["sealed"], True)
+
+
+class TL_F109_Update(_SealCase):
+    """FS37: a newer version is taken by importing it."""
+
+    def v2(self, rows, *extra, sealed=True, version="2"):
+        return self.land(*extra, sealed=sealed, version=version, rows=rows)
+
+    def test_a_higher_version_replaces_the_rows_the_module_added_and_adds_the_new(self):
+        self.land(rows=[_lrow("200 devices", "spec.txt", 1)])
+
+        rc, text = self.v2([_lrow("250 devices", "spec.txt", 1),
+                            _lrow("firmware 4", "spec.txt", 2)])
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("ipercom: 1 -> 2", text)
+        self.assertIn("1 updated", text)
+        self.assertIn("1 added", text)
+        body = self.topic_b("ipercom")
+        self.assertIn("| 250 devices |", body)
+        self.assertNotIn("| 200 devices |", body)
+        self.assertIn("firmware 4", body)
+        reg = self.register()
+        self.assertEqual(reg["version"], "2")
+        self.assertEqual(sorted(reg["rows"]), sorted([self.one, self.two]))
+        rc, text = _graph(self.b)
+        self.assertEqual(rc, 0, text)
+        self.assertNotIn("sealed row", text)
+
+    def test_an_equal_version_changes_nothing_and_exits_zero(self):
+        self.land()
+        tree = sorted((p.as_posix(), p.read_bytes()) for p in self.b.rglob("*") if p.is_file())
+
+        rc, text = _limport(self.b, Path(self.tmp) / "bun1", "--sealed-ok")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("already here: nothing changed", text)
+        self.assertEqual(tree, sorted((p.as_posix(), p.read_bytes())
+                                      for p in self.b.rglob("*") if p.is_file()))
+
+    def test_a_lower_version_refuses(self):
+        self.land(version="2")
+        before = self.topic_b("ipercom")
+
+        rc, text = self.land(version="1")
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("nothing was written", text)
+        self.assertIn("2", text)
+        self.assertEqual(self.topic_b("ipercom"), before)
+
+    def test_versions_compare_number_by_number(self):
+        self.land(version="2.9")
+
+        rc, text = self.land(version="2.10")
+        rc_back, text_back = self.land(version="2.9", bundle=Path(self.tmp) / "again")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("ipercom: 2.9 -> 2.10", text)
+        self.assertEqual(rc_back, 1, text_back)
+
+    def test_an_update_refuses_while_a_topic_of_the_module_waits(self):
+        _ltopic(self.b, "ipercom", [])
+        self.land()
+
+        rc, text = self.land(version="2")
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("wait", text)
+        self.assertIn("nothing was written", text)
+        self.assertEqual(self.register()["version"], "1")
+
+    def test_an_update_over_a_changed_sealed_row_refuses_and_writes_nothing(self):
+        self.land()
+        self.edit("ipercom", "| 200 devices |", "| 300 devices |")
+        before = self.topic_b("ipercom")
+
+        rc, text = self.v2([_lrow("250 devices", "spec.txt", 1),
+                            _lrow("firmware 5", "spec.txt", 2)])
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("sealed row %s" % self.one, text)
+        self.assertIn("nothing was written", text)
+        self.assertEqual(self.topic_b("ipercom"), before)
+        self.assertEqual(self.register()["version"], "1")
+
+    def test_for_a_free_module_a_changed_row_is_left_and_named(self):
+        self.land(sealed=False)
+        self.edit("ipercom", "| 200 devices |", "| 300 devices |")
+
+        rc, text = self.v2([_lrow("250 devices", "spec.txt", 1),
+                            _lrow("firmware 5", "spec.txt", 2)], sealed=False)
+
+        self.assertEqual(rc, 0, text)
+        body = self.topic_b("ipercom")
+        self.assertIn("| 300 devices |", body)
+        self.assertIn("| firmware 5 |", body)
+        self.assertIn("row %s: changed here -- left as it is" % self.one, text)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_state_the_receiver_wrote_survives_and_is_named(self):
+        self.land(rows=[_lrow("200 devices", "spec.txt", 1)])
+        local = _lid("local.txt", 1)
+        self.edit("ipercom", "| GIVEN | OK |", "| GIVEN | CONTESTED %s |" % local)
+        _ltopic(self.b, "caches", [_lrow("not here", "local.txt", 1, "CONTESTED " + self.one)],
+                "[ipercom]")
+
+        rc, text = self.v2([_lrow("250 devices", "spec.txt", 1)])
+
+        self.assertEqual(rc, 0, text)
+        row = [ln for ln in self.topic_b("ipercom").splitlines() if "250 devices" in ln][0]
+        self.assertIn("CONTESTED " + local, row)
+        self.assertIn("row %s: its state was written here -- kept" % self.one, text)
+        self.assertIn("row %s of this project points at %s, whose text changed"
+                      % (local, self.one), text)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_row_the_new_version_no_longer_carries_is_kept_and_named(self):
+        self.land()
+
+        rc, text = self.v2([_lrow("200 devices", "spec.txt", 1)])
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("firmware 4", self.topic_b("ipercom"))
+        self.assertIn("row %s: no longer in the module -- kept here" % self.two, text)
+        self.assertIn(self.two, self.register()["rows"])
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_new_row_lands_in_the_topic_its_module_topic_went_to(self):
+        _ltopic(self.b, "ipercom", [])
+        self.land(rows=[_lrow("200 devices", "spec.txt", 1)])
+        _imported(self.b, "place", "ipercom/ipercom", "--as", "ipercom-theirs")
+
+        rc, text = self.v2([_lrow("200 devices", "spec.txt", 1),
+                            _lrow("firmware 4", "spec.txt", 2)])
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("firmware 4", self.topic_b("ipercom-theirs"))
+        self.assertNotIn("firmware 4", self.topic_b("ipercom"))
+        self.assertIn("row %s: added to ipercom-theirs" % self.two, text)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_row_the_receiver_held_is_not_touched_by_an_update(self):
+        _ltopic(self.b, "devices", [_lrow("two hundred", "spec.txt", 1)])
+        self.land()
+        before = self.topic_b("devices")
+
+        rc, text = self.v2([_lrow("250 devices", "spec.txt", 1),
+                            _lrow("firmware 5", "spec.txt", 2)])
+
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(self.topic_b("devices"), before)
+        self.assertIn("| firmware 5 |", self.topic_b("ipercom"))
+        self.assertNotIn("250 devices", self.topic_b("ipercom"))
+
+    def test_a_new_topic_of_the_new_version_lands(self):
+        self.land()
+        _ltopic(self.a, "risers", [_lrow("ring", "spec.txt", 3)], "[ipercom]")
+        bundle = Path(self.tmp) / "b2"
+        _lexport(self.a, bundle, "--topics", "ipercom,risers", "--module", "ipercom",
+                 "--module-version", "2", "--sealed")
+
+        rc, text = _limport(self.b, bundle, "--sealed-ok")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("parents: [ipercom]", self.topic_b("risers"))
+        self.assertEqual(self.register()["topics"]["risers"], {"here": "risers", "created": True})
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_the_new_versions_guide_replaces_the_one_set_aside(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        for version in ("1", "2"):
+            guide = _write_guide(self.tmp, _module_guide_text("ipercom", version),
+                                 "g%s.md" % version)
+            bundle = Path(self.tmp) / ("g" + version)
+            _lexport(self.a, bundle, "--topics", "ipercom", "--sealed",
+                     *_named(guide, "ipercom", version))
+            rc, text = _limport(self.b, bundle, "--sealed-ok")
+            self.assertEqual(rc, 0, text)
+
+        self.assertIn("version: 2", (self.place / "GUIDE.md").read_text(encoding="utf-8"))
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_dry_run_of_an_update_writes_nothing(self):
+        self.land(rows=[_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.a, "ipercom", [_lrow("250 devices", "spec.txt", 1)])
+        bundle = Path(self.tmp) / "dry"
+        _lexport(self.a, bundle, "--topics", "ipercom", "--module", "ipercom",
+                 "--module-version", "2", "--sealed")
+        before = self.topic_b("ipercom")
+
+        rc, text = _limport(self.b, bundle, "--sealed-ok", "--dry-run")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("ipercom: 1 -> 2", text)
+        self.assertEqual(self.topic_b("ipercom"), before)
+        self.assertEqual(self.register()["version"], "1")
+
+
+class TL_F109_Remove(_SealCase):
+    """FS38: a module is removed on the person's yes -- never a row held before."""
+
+    def test_removal_takes_the_rows_the_register_and_the_empty_topic(self):
+        self.land()
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertFalse((self.b / "topics" / "ipercom.md").exists())
+        self.assertFalse(self.place.exists())
+        self.assertIn("topic ipercom: removed", text)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_row_held_before_stays(self):
+        _ltopic(self.b, "devices", [_lrow("two hundred", "spec.txt", 1)])
+        before = self.topic_b("devices")
+        self.land()
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(self.topic_b("devices"), before)
+
+    def test_it_refuses_while_a_row_that_stays_points_at_one_of_its_rows(self):
+        self.land()
+        local = _lid("local.txt", 1)
+        self.edit("ipercom", "| 200 devices | - | - | - | corpus/given/spec.txt#L1-1 | GIVEN | OK |",
+                  "| 200 devices | - | - | - | corpus/given/spec.txt#L1-1 | GIVEN | CONTESTED %s |"
+                  % local)
+        _ltopic(self.b, "caches", [_lrow("not here", "local.txt", 1, "CONTESTED " + self.one)])
+        before = self.topic_b("ipercom")
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 2, text)
+        self.assertIn("row %s in topic caches points at %s" % (local, self.one), text)
+        self.assertIn("nothing was written", text)
+        self.assertEqual(self.topic_b("ipercom"), before)
+        self.assertTrue((self.place / "REGISTER.json").is_file())
+
+    def test_a_topic_the_receiver_added_a_row_to_stays_without_the_modules_rows(self):
+        self.land()
+        p = self.b / "topics" / "ipercom.md"
+        p.write_text(p.read_text(encoding="utf-8") + _lrow("ours", "local.txt", 1),
+                     encoding="utf-8")
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        body = self.topic_b("ipercom")
+        self.assertIn("| ours |", body)
+        self.assertNotIn("200 devices", body)
+        self.assertIn("topic ipercom: stays", text)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_topic_with_a_child_of_the_receiver_stays(self):
+        self.land()
+        _ltopic(self.b, "caches", [_lrow("ours", "local.txt", 1)], "[ipercom]")
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertTrue((self.b / "topics" / "ipercom.md").is_file())
+        self.assertIn("topic ipercom: stays", text)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_plan_prints_the_same_and_writes_nothing(self):
+        self.land()
+        tree = sorted((p.as_posix(), p.read_bytes()) for p in self.b.rglob("*") if p.is_file())
+
+        rc, text = _imported(self.b, "remove", "ipercom", "--plan")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic ipercom: removed", text)
+        self.assertIn("nothing was written", text)
+        self.assertEqual(tree, sorted((p.as_posix(), p.read_bytes())
+                                      for p in self.b.rglob("*") if p.is_file()))
+
+    def test_an_artifact_the_module_brought_goes_when_no_row_that_stays_cites_it(self):
+        self.b = _lproject(self.tmp, "C", {"local.txt": SPEC2["local.txt"]})
+        self.place = self.b / "reference" / ".imported" / "modules" / "A" / "ipercom"
+        self.land()
+        self.assertTrue((self.b / "corpus" / "given" / "spec.txt").is_file())
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertFalse((self.b / "corpus" / "given" / "spec.txt").exists())
+        self.assertFalse((self.b / "corpus" / "given" / "spec.txt.meta.md").exists())
+        self.assertTrue((self.b / "corpus" / "given" / "local.txt").is_file())
+
+    def test_an_artifact_here_before_stays(self):
+        self.land()
+
+        _imported(self.b, "remove", "ipercom")
+
+        self.assertTrue((self.b / "corpus" / "given" / "spec.txt").is_file())
+
+    def test_a_removed_module_can_be_imported_again(self):
+        self.land()
+        _imported(self.b, "remove", "ipercom")
+
+        rc, text = _limport(self.b, Path(self.tmp) / "bun1", "--sealed-ok")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic ipercom: landed", text)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_where_the_removal_kept_a_topic_the_module_waits_on_the_next_import(self):
+        self.land()
+        _ltopic(self.b, "caches", [_lrow("ours", "local.txt", 1)], "[ipercom]")
+        _imported(self.b, "remove", "ipercom")
+
+        rc, text = _limport(self.b, Path(self.tmp) / "bun1", "--sealed-ok")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic ipercom: a topic of that name exists here -- waiting", text)
+
+    def test_a_module_with_a_waiting_topic_is_removed_with_its_waiting_copy(self):
+        _ltopic(self.b, "ipercom", [])
+        self.land()
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertFalse(self.place.exists())
+        self.assertTrue((self.b / "topics" / "ipercom.md").is_file())
+
+    def test_a_guide_put_in_force_stays_and_is_named(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _guide(self.a, "GUIDE_wiring.md")
+        _guide(self.a, "GUIDE_bench.md")
+        bundle = Path(self.tmp) / "withguides"
+        rc, text = _cli(["export", "--root", str(self.a.parent), "--out", str(bundle),
+                         "--topics", "ipercom", "--module", "ipercom", "--module-version", "1"])
+        self.assertEqual(rc, 0, text)
+        _limport(self.b, bundle)
+        _imported(self.b, "promote", "GUIDE_wiring.md")
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertTrue((self.b / "reference" / "GUIDE_wiring.md").is_file())
+        self.assertIn("guide GUIDE_wiring.md: in force here -- stays", text)
+        self.assertFalse((self.b / "reference" / ".imported" / "GUIDE_bench.md").exists())
+
+    def test_what_remove_refuses(self):
+        self.land()
+        for argv in (("nomodule",), ("Z/ipercom",), ()):
+            with self.subTest(argv):
+                rc, text = _imported(self.b, "remove", *argv)
+                self.assertEqual(rc, 2, text)
+        self.assertTrue((self.place / "REGISTER.json").is_file())
+
+
+class TL_F109_SealDoctrine(unittest.TestCase):
+    """FS34, FS35, FS38: what the agent asks, in the four lenses' shared text."""
+
+    def test_memory_md_says_what_the_agent_asks(self):
+        text = " ".join((Path(kc.__file__).resolve().parent.parent / "memory.md")
+                        .read_text(encoding="utf-8").split())
+        for phrase in ("sealed or free", "--sealed-ok", "imported remove", "--plan"):
+            self.assertIn(phrase, text)
+
+
+class TL_F109_SealReviewed(_SealCase):
+    """Closure review of the seal, update and removal, round 1: kept by a test."""
+
+    def test_a_seal_does_not_travel_in_the_oldest_bundle_version(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+
+        rc, text = _cli(["export", "--root", str(self.a.parent), "--out", str(self.bundle),
+                         "--topics", "ipercom", "--module", "ipercom", "--module-version", "1",
+                         "--sealed", "--no-guides"])
+
+        self.assertEqual(rc, 2, text)
+        self.assertIn("nothing was written", text)
+        self.assertFalse((self.bundle / "MANIFEST.md").exists())
+
+    def test_check_fails_on_a_broken_seal_as_graph_does(self):
+        self.land()
+        self.edit("ipercom", "| 200 devices |", "| 300 devices |")
+
+        rc, text = _cli(["check", "--root", str(self.b.parent)])
+
+        self.assertNotEqual(rc, 0, text)
+        self.assertIn("sealed row %s of module ipercom 1 from A" % self.one, text)
+
+    def feature_modules(self, sealed=True):
+        (self.a / "solutions").mkdir()
+        (self.a / "solutions" / "ANALYSIS_billing.md").write_text(
+            "---\nid: F-001\nfeature: ANALYSIS_billing\nstatus: COMPLETED\nlevel: L3\n---\n"
+            "# Analysis\n\nper line\n", encoding="utf-8")
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _ltopic(self.a, "risers", [_lrow("ring", "spec.txt", 3)])
+        for name in ("ipercom", "risers"):
+            bundle = Path(self.tmp) / ("f-" + name)
+            rc, text = _cli(["export", "--root", str(self.a.parent), "--out", str(bundle),
+                             "--topics", name, "--features", "billing", "--module", name,
+                             "--module-version", "1", *(("--sealed",) if sealed else ())])
+            self.assertEqual(rc, 0, text)
+            rc, text = _limport(self.b, bundle, *(("--sealed-ok",) if sealed else ()))
+            self.assertEqual(rc, 0, text)
+        return self.b / "reference" / ".imported" / "features" / "A" / "ANALYSIS_billing.md"
+
+    def test_a_feature_document_two_modules_brought_stays_until_the_last_goes(self):
+        for sealed in (True, False):
+            with self.subTest(sealed=sealed):
+                self.setUp()
+                doc = self.feature_modules(sealed)
+                self.assertTrue(doc.is_file())
+
+                rc, text = _imported(self.b, "remove", "ipercom")
+
+                self.assertEqual(rc, 0, text)
+                self.assertTrue(doc.is_file())
+                self.assertIn("another module here brought it too -- stays", text)
+                self.assertEqual(_graph(self.b)[0], 0)
+
+                rc, text = _imported(self.b, "remove", "risers")
+
+                self.assertEqual(rc, 0, text)
+                self.assertFalse(doc.exists())
+
+    def test_a_changed_feature_document_of_a_sealed_module_fails(self):
+        doc = self.feature_modules()
+        with open(doc, "a", encoding="utf-8") as f:
+            f.write("a line added here\n")
+
+        rc, text = _graph(self.b)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("sealed file", text)
+
+    def test_a_set_aside_guide_this_module_did_not_write_stays(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        _guide(self.a, "GUIDE_wiring.md")
+        first = Path(self.tmp) / "first"
+        rc, text = _cli(["export", "--root", str(self.a.parent), "--out", str(first)])
+        self.assertEqual(rc, 0, text)
+        _limport(self.b, first)
+        aside = self.b / "reference" / ".imported" / "GUIDE_wiring.md"
+        before = aside.read_bytes()
+        _guide(self.a, "GUIDE_wiring.md", "changed since\n")
+        _ltopic(self.a, "risers", [_lrow("ring", "spec.txt", 3)])
+        second = Path(self.tmp) / "second"
+        rc, text = _cli(["export", "--root", str(self.a.parent), "--out", str(second),
+                         "--topics", "risers", "--module", "risers", "--module-version", "1"])
+        self.assertEqual(rc, 0, text)
+        rc, text = _limport(self.b, second)
+        self.assertEqual(rc, 0, text)
+
+        rc, text = _imported(self.b, "remove", "risers")
+
+        self.assertEqual(rc, 0, text)
+        self.assertEqual(aside.read_bytes(), before)
+        self.assertIn("guide GUIDE_wiring.md: the set-aside copy is not the one this module "
+                      "wrote -- stays", text)
+
+    def test_a_refused_removal_never_says_removed(self):
+        self.land()
+        local = _lid("local.txt", 1)
+        self.edit("ipercom", "| GIVEN | OK |\n", "| GIVEN | CONTESTED %s |\n" % local)
+        _ltopic(self.b, "caches", [_lrow("not here", "local.txt", 1, "CONTESTED " + self.one)])
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 2, text)
+        self.assertNotIn("[ok]", text)
+
+    def test_the_plan_names_the_rows_and_artifacts_that_would_go(self):
+        self.b = _lproject(self.tmp, "C", {"local.txt": SPEC2["local.txt"]})
+        self.place = self.b / "reference" / ".imported" / "modules" / "A" / "ipercom"
+        self.land()
+
+        rc, text = _imported(self.b, "remove", "ipercom", "--plan")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn(self.one, text)
+        self.assertIn(self.two, text)
+        self.assertIn("corpus/given/spec.txt", text)
+        self.assertNotIn("[ok]", text)
+
+    def test_a_tombstone_the_module_created_goes_with_its_target(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        (self.a / "topics" / "old-ipercom.md").write_text(TOMB % "ipercom", encoding="utf-8")
+        self.send("ipercom", "old-ipercom")
+        rc, text = _limport(self.b, self.bundle)
+        self.assertEqual(rc, 0, text)
+        self.assertTrue((self.b / "topics" / "old-ipercom.md").is_file())
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertFalse((self.b / "topics" / "old-ipercom.md").exists())
+        self.assertFalse((self.b / "topics" / "ipercom.md").exists())
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_an_update_is_not_blamed_for_a_ledger_that_already_fails(self):
+        self.land(sealed=False)
+        _ltopic(self.b, "broken", parents="[nowhere]")
+        before = self.topic_b("ipercom")
+
+        rc, text = self.land(sealed=False, version="2",
+                             rows=[_lrow("250 devices", "spec.txt", 1)])
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("are not this version's", text)
+        self.assertEqual(self.topic_b("ipercom"), before)
+        self.assertEqual(self.register()["version"], "1")
+
+    def test_an_update_says_when_a_row_held_here_reads_differently(self):
+        _ltopic(self.b, "devices", [_lrow("two hundred", "spec.txt", 1)])
+        self.land(sealed=False)
+
+        rc, text = self.land(sealed=False, version="2",
+                             rows=[_lrow("250 devices", "spec.txt", 1),
+                                   _lrow("firmware 4", "spec.txt", 2)])
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("row %s is already here and its text differs" % self.one, text)
+
+    def test_a_contest_an_update_brings_with_a_row_held_here_is_left_out(self):
+        three = _lid("spec.txt", 4)
+        _ltopic(self.b, "devices", [_lrow("64 devices", "spec.txt", 4)])
+        held = self.topic_b("devices")
+        self.land(rows=[_lrow("200 devices", "spec.txt", 1)])
+
+        rc, text = self.land(version="2", rows=[
+            _lrow("200 devices", "spec.txt", 1, "CONTESTED " + three),
+            _lrow("64 devices", "spec.txt", 4, "CONTESTED " + self.one)])
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("pair %s / %s" % (self.one, three), text)
+        self.assertEqual(self.topic_b("devices"), held)
+        self.assertEqual(_graph(self.b)[0], 0)
+
+    def test_a_register_with_a_topic_entry_of_another_shape_is_not_one(self):
+        import json
+        self.land()
+        reg = self.register()
+        reg["topics"]["ipercom"]["here"] = ["ipercom"]
+        (self.place / "REGISTER.json").write_text(json.dumps(reg), encoding="utf-8")
+
+        rc, text = _imported(self.b, "remove", "ipercom")
+        rc_graph, text_graph = _graph(self.b)
+
+        self.assertEqual(rc, 2, text)
+        self.assertEqual(rc_graph, 1, text_graph)
+        self.assertIn("is not a register this validator wrote", text_graph)
+
+    def test_a_tombstone_whose_name_was_taken_is_named_when_its_target_is_placed(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        (self.a / "topics" / "old-ipercom.md").write_text(TOMB % "ipercom", encoding="utf-8")
+        _ltopic(self.b, "ipercom", [])
+        self.send("ipercom", "old-ipercom")
+        _limport(self.b, self.bundle)
+        _ltopic(self.b, "old-ipercom")
+
+        rc, text = _imported(self.b, "place", "ipercom/ipercom", "--into", "ipercom")
+
+        self.assertEqual(rc, 0, text)
+        self.assertIn("topic old-ipercom: a tombstone that waited", text)
+        self.assertIn("it still waits", text)
+        self.assertEqual(self.register()["topics"]["old-ipercom"],
+                         {"here": None, "created": False})
+
+    def test_a_line_separator_inside_a_header_line_refuses_a_module(self):
+        _ltopic(self.a, "ipercom", [_lrow("200 devices", "spec.txt", 1)])
+        self.send("ipercom")
+        p = self.bundle / "topics" / "ipercom.md"
+        p.write_bytes(p.read_bytes().replace(
+            b"description: ipercom.", "description: x related: nowhere".encode("utf-8")))
+
+        rc, text = _limport(self.b, self.bundle)
+
+        self.assertEqual(rc, 1, text)
+        self.assertIn("holds a line separator inside a header line", text)
+        self.assertFalse((self.b / "topics" / "ipercom.md").exists())
 
 
 if __name__ == "__main__":
