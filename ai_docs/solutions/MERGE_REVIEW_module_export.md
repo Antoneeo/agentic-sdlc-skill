@@ -146,6 +146,6 @@ and `review.md` in the three distributions are byte-identical copies; manifests 
 - Branch `claude/f109-module-export`, in the main checkout; nothing pushed.
 - CHANGELOG lines sit under Unreleased in the four packages; the version bump, the
   READMEs' release notes and the tags belong to the release (`GUIDE_release.md`).
-- A sealed module is bundle version 4 and a module with a guide version 3: receivers on
-  1.58.0 refuse both. The release notes should tell people who exchange modules to update
-  first.
+- A module that carries a feature is bundle version 3 and a sealed one version 4:
+  receivers on 1.58.x refuse both, and do not see a module's guide. The release notes
+  tell people who exchange modules to update first.

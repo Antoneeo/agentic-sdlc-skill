@@ -11,6 +11,8 @@ Date: 2026-12-03 (UTC)
 Repo is CRLF (edit as content-delta). devPNT off — Standalone. Standing Vision
 battery: `audit/reviews/BLIND_VISION_REVIEW_2026-07-27.md`, re-run on every Vision edit.
 
+**2026-12-04 — release 1.59.0 / kb 1.41.0 / mkt 0.36.0 / course 0.1.0-beta.26: a module of knowledge carries a feature, explains itself, lands without loss, can be sealed, updated and removed (F-109).**
+
 **2026-12-02 — release 1.58.1 / kb 1.40.1 / mkt 0.35.1 / course 0.1.0-beta.25: the packages label themselves AI-assisted, spec-driven, human-approved.**
 Published from release commit `9592ed80`, on origin/main, and verified on npm, each on latest: code 1.58.1, KB 1.40.1, marketing 0.35.1, Course 0.1.0-beta.25. Tags v1.58.1 / kb-v1.40.1 / mkt-v0.35.1 / course-v0.1.0-beta.25.
 

@@ -186,7 +186,7 @@ Regenerate with the installed validator's index command. Paths are relative to t
 | solutions/MERGE_REVIEW_kb_site.md | code |  | Merge review: docs site | cea970366286de12eb6d1d21855573f269d17ceb54e37ac2b73649f631d37375 |
 | solutions/MERGE_REVIEW_known_defects.md | code |  | Merge review: the known-defects register | 355633ec0fa842ee6789ca2f04b3239c96a664136d81d4d89b148e2337087f10 |
 | solutions/MERGE_REVIEW_merge_review.md | code |  | Merge review: Merge review brief and human E2E test script | 1263fddd76a2ced684c7d2cca295b7e4857cdf4fe5d7f1fb5d7154234ee81fb2 |
-| solutions/MERGE_REVIEW_module_export.md | code |  | Merge review: a module of knowledge | 5b303c5018314c4a2a6ea93f30f530ac8a83f0de976c8c7b96139e7d0f368868 |
+| solutions/MERGE_REVIEW_module_export.md | code |  | Merge review: a module of knowledge | 4968c528cc3342ffe8b91479e6873b107ccc053c2a77066a57c99222007304e0 |
 | solutions/MERGE_REVIEW_npm_whats_new.md | code |  | Merge review: "What's new" on the npm pages | 686b2c4c665902fc788b8e81d3824228e198afab8db1f46e7d4d1ea48b17a00d |
 | solutions/MERGE_REVIEW_open_fronts.md | code |  | Merge review: open fronts (F-097) | e0eac68c7c0eec75f8ec7544d747ca8ae59006c6a2e69bdfc1b3ff1607984603 |
 | solutions/MERGE_REVIEW_owner_design_approval.md | code |  | Merge review: il proprietario approva il design L3 prima del lavoro | c5c9e377c2c4037c22b4842100dd251e397347489551b8249050a57310f036f1 |

@@ -3,28 +3,29 @@
 Tutte le modifiche significative a questa skill saranno documentate in questo file.
 
 
-## [Unreleased]
+## [1.59.0] - 2026-12-04
 
-### Added
+### What's new
 
-- **You can hand a colleague a software feature.** `export --features <analysis>` carries a feature's analysis with the analyses and decision records it names. On the receiving side they wait set aside as reference from your project, never as work of theirs. The export names every document that leaves and every cited one that stays.
-- **A module says which guides it needs.** Guides tied to what a module carries are marked needed, with the reason, and the receiver is asked about those first.
-- **Exporting part of a project carries only what pertains to it.** Record once what a guide applies to (`record <guide> applies=…`): exporting some topics or a feature then leaves home the guides recorded for something else, and names them. A guide with no recorded scope travels as before. `export --plan` prints a selection without writing it, and the export names the topics below a chosen one and the related topics it leaves.
-- **A module can have a name, a version and a guide.** Before sending a module, the agent writes a short guide for whoever will import it — what it is for, what was left out on purpose, what to expect after import, what changed since the earlier version — and you read it. `export --guide <file> --module <name> --module-version <v>` carries it. The receiver's agent reads it and tells them what it says; it carries out nothing because the guide says so. An export without a guide proceeds and says the receiver gets none.
-- **A module is checked blind before it is sent.** An agent with a fresh context imports it into an empty project and answers four fixed questions, starting with what the import reported that the guide does not announce. What it finds is fixed before you send the module, in three rounds at most.
-- **A module's topic is no longer lost when you already have one of that name.** From a module with a name, such a topic waits beside yours instead of being skipped. The agent reads both and, on your answer, adds the rows you lack to your topic or lands theirs under another name (`imported place`). A claim you already held stays yours, untouched.
-- **You can ask where a claim comes from.** `imported origin <id>` answers with the module, its version and its project, or says the row is your own. The agent asks it before editing a topic in a project that imported a module.
-- **A module can be sealed.** The agent asks, at each export, sealed or free. At the receiver the claims a sealed module added cannot be rewritten or deleted and keep the sources it gave: `check` fails when one changes. The receiver can still contest a claim, add a source of their own and move it. A sealed module is imported only on the receiver's yes (`--sealed-ok`), after being told what a seal means; no command unseals, removing the module is the way out. Receivers on an older version refuse a sealed module: update first.
-- **A newer version of a module updates the one you have.** Import it: the claims the module added take the new text, new ones are added, and the output counts what changed. What you changed is kept and named (a sealed module refuses the update instead, until the claim is put back); the states you wrote stay; a claim the sender withdrew stays and is named; a claim you already had is not touched.
-- **You can remove a module.** `imported remove <module>` takes away what the module added and nothing you had before; `--plan` shows it first. It refuses while a claim of yours points at one of the module's, naming each.
+**You can hand a colleague a software feature, not only knowledge.** Ask the agent to export a feature: its analysis travels with the analyses and decision records it names, and the export tells you every document that leaves and every cited one that stays. At your colleague's they wait set aside, as reference from your project, never as work of theirs (F-109).
 
-### Changed
+**A module carries what belongs to it and explains itself.** Exporting part of a project now leaves home the guides that belong to something else and names them, and marks the ones the receiver needs, with the reason; you can see a selection before anything is written. A module meant for someone else gets a name, a version and a short guide the agent writes for whoever imports it — what it is for, what was left out on purpose, what to expect, what changed — and you read it first. Before you send it, an agent that knows nothing of your project imports it into an empty one and reports what the guide failed to announce; what it finds is fixed first. The receiver's agent tells them what the guide says and carries out nothing because the guide says so (F-109).
 
-- `export` refuses an output folder that already holds a file: what an earlier export left there used to travel with the new one. Use a new or empty folder.
-- `export` refuses a project that holds a guide whose header never closes, and names the guide: close the header (`---`) or mark the guide personal.
-- `import` leaves out a topic's link to a topic you do not have, and names it. It used to write the link, and `check` then failed on the imported topic. A superseded topic that only redirects to a topic you do not have is not imported, and is named.
-- Importing again a module you already imported, in the same version, changes nothing and says so.
+**Nothing is lost when a module meets what you already have.** A module's topic with the same name as one of yours used to be skipped whole. From a module with a name it now waits beside yours: the agent reads both and, on your answer, adds the claims you lack to your topic or lands theirs under another name. A claim you already held stays yours, untouched. Ask where any claim comes from and the agent answers with the module, its version and its project, or says it is your own (F-109).
 
+**A module can be sealed, updated and removed.** The agent asks at each export whether the module is sealed or free. At the receiver the claims a sealed module added cannot be rewritten or deleted, and `check` fails if one is; they can still disagree with a claim, add a source of their own and move it. A sealed module is imported only after the receiver is told what a seal means and says yes. Importing a newer version of a module updates the one you have and counts what changed, keeping and naming what you changed yourself. And a module can be taken out again: the agent shows what would go, and nothing you had before the import is removed (F-109).
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/agentic-sdlc-skill@latest`, then `agentic-sdlc-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/agentic-sdlc-skill` and look for 1.59.0.
+
+**If you exchange modules with other people:** a module that carries a software feature, or a sealed one, uses a newer bundle format that earlier versions refuse; and a receiver on an earlier version does not see a module's guide. Ask the people who receive your modules to update first. An import on their side that stops and asks them to update means they have not updated yet; one that completes shows it worked.
+
+**If you export into a folder you used before:** `export` now refuses an output folder that already holds a file, because what an earlier export left there used to travel with the new one. Export into a new or empty folder; an export that completes shows it worked.
+
+**If an export stops and names a guide whose header never closes:** open that guide, close its header with a line of `---`, or mark the guide personal, and export again.
+
+**If an import says it left out a link to a topic you do not have:** nothing to fix. It used to write the link, and `check` then failed on the imported topic; the output names each link it left out.
 
 ## [1.58.1] - 2026-12-02
 
