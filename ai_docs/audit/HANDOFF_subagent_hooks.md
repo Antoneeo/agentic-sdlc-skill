@@ -4,22 +4,16 @@ level: L3
 branch: feat/subagent-hooks (worktree .claude/worktrees/f111-subagent-hooks)
 status: PROGRESS
 since: 2026-12-05
-next: Design review of ANALYSIS_subagent_hooks.md (Opus, fresh), then the owner's design approval.
+next: Merge into main waits on the owner; then the post-install E2E (E2E_TEST_subagent_hooks.md).
 details: audit/requests/REQUEST_subagent_hooks.md
 updated: 2026-12-05
 ---
 # HANDOFF: subagent_hooks (ephemeral — deleted at closure)
 
 ## Resume state
-Spike done: solutions/SPIKE_subagent_hook_payload.md. No analysis yet. Router:
-`GUIDE_hooks.md` (read whole in F-110's session; read it again whole when resuming).
-Binding: its P4 (`transcript_facts` keeps Claude's behaviour; user and tool output
-never become assistant declarations) and P6 (shared Python copies identical).
+Implemented and closure-reviewed (PASS). Merge brief: solutions/MERGE_REVIEW_subagent_hooks.md.
+Router: `GUIDE_hooks.md`. After merge: install from main and run E2E S1-S6, R1-R4; S5
+settles the Codex leg (if Codex's own context is not recognized, the Codex leg ships silent).
 
 ## Next command
-Draft the ANALYSIS: verdict_reason and constraints_hook_context for subagents, brief guide extraction, transcript resolution.
-
-## Watch out
-Repo is CRLF: edit through content-delta scripts. `sdlc_core.py` is shared across the
-four trees: `shared_files.py --update` in each tree's `scripts/`. F-110 increment 2
-(the read note, FS11) depends on the same answer: share the spike, do not run it twice.
+Owner: merge feat/subagent-hooks into main.

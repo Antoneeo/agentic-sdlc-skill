@@ -3522,7 +3522,7 @@ def _read_whole(spans, lines):
 _AGENT_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,128}")
 # Context Codex adds to a rollout itself, as user-role messages (observed in Codex
 # 0.159-0.162 rollouts): project instructions and the environment block.
-_CODEX_OWN_RE = re.compile(r"\s*(?:# AGENTS\.md instructions|<[a-z_]+>)")
+_CODEX_OWN_RE = re.compile(r"\s*(?:# AGENTS\.md instructions|<environment_context>)")
 _SYSTEM_NOTE_RE = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
 SUBAGENT_REFUSAL_MAX = 250
 
@@ -3541,7 +3541,7 @@ def subagent_transcript(payload):
     transcript = payload.get("transcript_path")
     if not isinstance(transcript, str) or not transcript:
         return None
-    agent = payload.get("agent_id")
+    agent = payload.get("agent_id") or None  # an empty id is no id (P1)
     path = Path(transcript)
     if agent is not None and not (isinstance(agent, str) and _AGENT_ID_RE.fullmatch(agent)):
         return {"own": None, "session": None}

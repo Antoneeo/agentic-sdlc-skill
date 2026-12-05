@@ -560,6 +560,17 @@ class SubagentVerdict(unittest.TestCase):
         for bad in ("../a1", "a/b", "x" * 129, 7):
             self.assertIsNone(self.reason([self.brief(), say("x")], agent_id=bad), bad)
 
+    def test_an_empty_id_is_no_id(self):
+        # P1: a falsy agent_id keeps the session rule, as before F-111
+        for empty in ("", 0, False):
+            reason = self.reason([self.brief(), say("x")], transcript=self.session,
+                                 agent_id=empty)
+            self.assertIn("No guide-router verdict", reason or "", repr(empty))
+
+    def test_oversized_subagent_transcript_is_silent(self):
+        with mock.patch.object(sdlc_core, "VERDICT_MAX_BYTES", 10):
+            self.assertIsNone(self.reason([self.brief(), say("x")]))
+
     def test_missing_subagent_transcript_is_silent(self):
         self.assertIsNone(self.reason([self.brief()], agent_id="zz"))
 
@@ -658,6 +669,32 @@ class SubagentVerdict(unittest.TestCase):
         # stated cost: a fork copies the parent's user messages, not its reads
         self.assertIsNotNone(self.codex(("user", "parent prompt: follow %s" % GUIDE),
                                         ("user", "Fix src/b.py.")))
+
+    def test_codex_brief_opening_with_a_tag_is_still_the_orchestrators(self):
+        self.assertIsNotNone(self.codex(("user", "<task>Read %s whole.</task>" % GUIDE)))
+
+    def test_codex_inter_agent_message_counts(self):
+        path, lines = self.rollout(("user", "Fix src/b.py."))
+        lines.append(json.dumps({"timestamp": "t", "type": "inter_agent_communication_metadata",
+                                 "payload": {"trigger_turn": True}}))
+        lines.append(json.dumps({"timestamp": "t", "type": "response_item", "payload": {
+            "type": "message", "role": "assistant",
+            "content": [{"type": "output_text", "text": "new task: read %s" % GUIDE}]}}))
+        patch = "*** Begin Patch\n*** Add File: src/b.py\n+x\n*** End Patch"
+        self.assertIsNotNone(self.reason(lines, transcript=path, tool="apply_patch",
+                                         tool_input={"command": patch},
+                                         transcript_path=str(path), agent_id="019a-child"))
+
+    def test_codex_marker_survives_the_patch_recursion(self):
+        # a Codex transcript not named rollout-*: without the marker an id would build
+        # the Claude subagents/ path; with it the transcript is used as is
+        path = self.root / "codex-thread.jsonl"
+        _, lines = self.rollout(("user", "Read %s whole." % GUIDE))
+        patch = "*** Begin Patch\n*** Add File: src/b.py\n+x\n*** End Patch"
+        reason = self.reason(lines, transcript=path, tool="apply_patch",
+                             tool_input={"command": patch}, transcript_path=str(path),
+                             agent_id="019a-child")
+        self.assertIn("brief", reason or "")
 
     def test_codex_without_an_id_is_not_a_subagent(self):
         reason = self.codex(("user", "Read %s whole." % GUIDE), agent_id=None)

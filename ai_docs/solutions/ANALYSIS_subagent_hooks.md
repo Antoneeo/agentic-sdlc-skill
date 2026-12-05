@@ -1,7 +1,7 @@
 ---
 id: F-111
 feature: The edit hook checks subagents too
-status: PLANNED
+status: IN_PROGRESS
 level: L3
 start_date: 2026-12-05
 end_date:
@@ -204,6 +204,7 @@ The owner is asked to accept the cost at the design presentation.
 - [x] Scoped re-review (round 2 PASS), then the owner's design approval (R5).
 - [x] FS1-FS4 in `sdlc_core.py` with tests (red first), four trees; the probe green.
 - [x] FS5 documents; r81.
+- [x] Closure review (Opus, fresh): PASS, 4 WARN fixed, 2 CANNOT_VERIFY (one settled on real transcripts, one to the Codex E2E).
 - [ ] Live check: one real subagent edit refused, then accepted after the read (E2E),
   on Claude Code and on Codex; settles whether a subagent's reads are in its transcript
   when the hook fires (CV1) and which user-role messages Codex adds itself (CV2). If
@@ -282,3 +283,14 @@ correction is recorded as a meta user record with `origin.kind: "coordinator"`, 
 `brief_guides` was skipping (UC6 missed): fixed, with a test red without the fix; peer
 and task-notification records stay excluded. The live hook itself still runs the
 installed validator: the post-install check is the E2E script.
+
+**2026-12-05 — closure review (Opus, fresh): PASS, 4 WARN, 2 CANNOT_VERIFY.** Fixed:
+an empty or falsy `agent_id` is no id again (P1, tested); `_CODEX_OWN_RE` narrowed to the
+two observed openers, so a brief opening with a tag is still read (tested); a test
+that fails when the `_codex` marker is dropped (checked by removing it); tests for the
+inter-agent message and an oversized subagent transcript. CV on the Claude exclusions
+settled on real transcripts: all 13 task-notification and 2 peer records are meta.
+CV on the Codex v2 inter-agent shape goes to the Codex E2E (S5). The reviewer also
+found `harness_codex_hooks/probe_events.py` red on main as well (pre-existing, not
+this unit): recorded in the known-defects register. Next: the owner's merge, then the
+post-install E2E.
