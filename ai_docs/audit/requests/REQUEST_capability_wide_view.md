@@ -164,3 +164,7 @@ Context (agent): design presentation of increment 1 (FS1-FS6, FS12, FS13, FS15) 
 ### R34 — 2026-12-05 — contain the SKILL.md growth (owner)
 Context (agent): at the merge question the agent reported W9 of the closure review: `SKILL.md`, loaded every session, grows by 714 bytes against about 400 accepted in R33, the FS1 and FS4 restatements not counted; it offered to accept and merge, or to trim first.
 > Prova a contenere l'aumento  di bytes
+
+### R35 — 2026-12-05 — merge increment 1 (owner)
+Context (agent): `SKILL.md` trimmed to +352 bytes (W9 closed), code suite 823 passed, `check` CLEAN at 660e08f7; the agent asked whether to merge F-110 increment 1 into main.
+> Si
