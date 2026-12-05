@@ -179,3 +179,7 @@ Context (agent): after the deep design review (round 1 FAIL, round 2 PASS, re-ch
 > Approvi il design? — Approvo
 > FS10 … Li includo? — Sì, includili
 > FS11 … In quale forma? — Nell'hook delle modifiche
+
+### R38 — 2026-12-05 — merge increment 2 (owner)
+Context (agent): design review PASS, closure review round 2 PASS, suites green, `check` CLEAN at b0ed0993; the agent asked whether to merge increment 2 into main.
+> Yes, merge
