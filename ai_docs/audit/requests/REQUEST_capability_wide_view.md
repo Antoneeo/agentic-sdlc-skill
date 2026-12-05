@@ -89,3 +89,7 @@ Context (agent): while the v2 replay ran, after round 1 had shown that U4's coor
 ### R16 — 2026-12-05 — structure of the method summary (owner)
 Context (agent): the agent showed `solutions/DRAFT_method_summary.md` (two levels, path of a unit, owner decisions, checks) and asked whether it was the summary meant.
 > lavoriamo assieme su questo riassunto. Dobbiamo descrivere i ruoli, quali strumenti ha, dove sono stcritte le regole, come si controlla che siano applicate
+
+### R17 — 2026-12-05 — one place for analysis and design, kept apart (owner)
+Context (agent): the agent confirmed that in Hybrid there is no single ANALYSIS: the content is split across M-VISION, D-UC, D-IC, P-TM, E-ISP, E-TDD and the plans in devPNT's database, with SHADOW copies on disk.
+> questa cosa non va bene, per l'agente e la sua efficacia. Perché non ha un solo posto con tutto. Dobbiamo cambiarlo! Ma lo faccio in una sessione di lavoro con devpnt.. teniamolo separato.
