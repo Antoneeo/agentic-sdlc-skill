@@ -336,3 +336,5 @@ global model rule is named as a probable cause and left to the owner. Next: roun
 the same reviewer; old-text replay.
 
 **2026-12-05 — design review round 2 PASS; old-text replay v1 green 3/3.** The fixture (owning session, five files) does not reproduce the field case: every run found the existing producer and read the file guide whole (`harness_capability_wide_view/RESULTS.md`). The failure depends on delegated authoring and guide selection by brief (mechanism 1-2). Next: owner's decision on a v2 fixture with U4's brief and delegation, and on the method summary (R12).
+
+**2026-12-05 — replay v2 (post-hoc, R13) old arm red 1/3.** One run reached the right verdict without opening the file guide (C2); two read it unasked. The field failure does not reproduce at fixture scale (`harness_capability_wide_view/RESULTS.md`). Owner rulings R14 (method summary inside F-110) and R15 (coordinator and sessions apart from subagents) to be written into the FS. Next: owner's decision on the evidence.
