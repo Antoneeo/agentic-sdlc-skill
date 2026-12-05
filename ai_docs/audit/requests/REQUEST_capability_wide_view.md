@@ -134,3 +134,6 @@ Context (agent): the round-3 design review left B1 open at the cap: FS13/FS14 op
 Context (agent): the agent proposed the v11 amendment: a paragraph "What a Non-Goal does" in the Non-Goals preamble (a step a Goal can reach only through a Non-Goal's territory is admitted when disclosed, no larger than the Goal needs, and ruled by the owner as a rulings row), the "One default" paragraph extended to that ruling, and a rulings row admitting the coordinator directing the parts of a unit the owner opened; r3 stays for choosing among units. The blind check (about 200k tokens) runs after this approval.
 > sì, approvo il testo. Questo è un cambio di dottrina che travisava proprio il senso del NON GOAL.
 
+### R28 — 2026-12-05 — calling Non-Goals "prohibitions" misleads every agent (owner)
+Context (agent): asked whether Non-Goals sit under "Prohibitions", the agent confirmed: `vision.md` §3 «Only prohibitions can reject» (rejection power «only in the Non-Goals (and the Invariants)»), the template's Non-Goals label «[gate — the REJECT side, with the Invariants]», and the §4 row "Prohibitions" that does not tell Non-Goals from behaviour bans.
+> se chiamiamo la sezione pe ri non goals come "proibizioni" allora stiamo cercando di trarre in inganno tutti gli agenti e farli cadere nell'errore!
