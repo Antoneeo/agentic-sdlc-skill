@@ -105,3 +105,7 @@ Context (agent): the agent explained the case of owner words settling the shared
 ### R20 — 2026-12-05 — add the "needs the owner" field (owner)
 Context (agent): the agent proposed `sdlc_check.py status` (each worktree's self-declared state, read-only, grouped by status), usage instructions for the coordinator, and a HANDOFF field "needs the owner", and asked whether the owner wanted that field.
 > sì, aggiungi il campo serve al proprietario
+
+### R21 — 2026-12-05 — stay within the Vision: no owner field (owner)
+Context (agent): the agent reported that a "needs the owner" field shown by `status` is an owner field the Vision's state-view rule forbids (v9, «no assignee or owner field»), and offered: (1) the unit goes BLOCKED and its next step names what it waits on, blocked units listed first, verbatim; (2) a Vision amendment, ruled apart.
+> va bene la strada 1
