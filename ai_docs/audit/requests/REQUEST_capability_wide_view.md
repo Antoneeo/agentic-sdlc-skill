@@ -137,3 +137,18 @@ Context (agent): the agent proposed the v11 amendment: a paragraph "What a Non-G
 ### R28 — 2026-12-05 — calling Non-Goals "prohibitions" misleads every agent (owner)
 Context (agent): asked whether Non-Goals sit under "Prohibitions", the agent confirmed: `vision.md` §3 «Only prohibitions can reject» (rejection power «only in the Non-Goals (and the Invariants)»), the template's Non-Goals label «[gate — the REJECT side, with the Invariants]», and the §4 row "Prohibitions" that does not tell Non-Goals from behaviour bans.
 > se chiamiamo la sezione pe ri non goals come "proibizioni" allora stiamo cercando di trarre in inganno tutti gli agenti e farli cadere nell'errore!
+
+### R29 — 2026-12-05 — the v11 text is not clear enough (owner)
+Context (agent): after the confirming blind round (PASS), the agent asked approval of the final v11 paragraph, one dense block.
+> mi sembra non abbastanza chiaro..
+
+### R30 — 2026-12-05 — "the best way", not "the only way" (owner)
+Context (agent): the agent restructured the paragraph (four conditions: necessary — reachable only through the step —, minimal, disclosed, ruled by the owner first; then what a passage does not change) and explained its last block.
+> ma non basta dire che va giustificato come "il miglior modo per raggiungere un obiettivo della vision"?
+
+### R31 — 2026-12-05 — a Non-Goal found wrong is amended, not crossed (owner)
+Context (agent): the agent proposed condition 1 as "the best way, with the alternatives weighed and why they are worse", the owner's ruling as the real guard, and the last block shortened to "a passage changes no Non-Goal's text; the guarantee admits no passage". The owner asked:
+> questo copre il caso in cui inizialmente era stato messo un NON GOAL che poi ci si rende conto invece essere importante per raggiungere il beneficio ricercato?
+
+Context (agent): the agent answered no — that is a wrong Non-Goal, amended at the Vision by the owner — and proposed the sentence: «When a passage keeps being needed through the same Non-Goal, or what it names turns out to be part of the benefit sought, the Non-Goal is wrong, not crossed: the owner amends the Vision instead of ruling another passage.»
+> si
