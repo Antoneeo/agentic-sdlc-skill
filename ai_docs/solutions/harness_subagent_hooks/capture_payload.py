@@ -1,55 +1,76 @@
 """F-111 probe: record WHICH fields a Codex apply_patch hook receives, never content.
-Read-only for the session: prints nothing, always exits 0, so it never blocks or
-changes a tool call. Install with matcher ^apply_patch$ only.
+Prints nothing and always exits 0, so it never blocks or changes a tool call.
+Install with matcher ^apply_patch$ only. Appends one JSON line per call to
+%USERPROFILE%/codex_hook_capture/payloads.jsonl.
 
-What is kept (allowlist), per call:
-- every top-level payload key name, and its value type;
-- the value only for a key ending in "id"/"ids" (session_id, agent_id...) or one of
-  transcript_path, cwd, hook_event_name, tool_name, source, kind, role, depth;
-- from tool_input: only the file paths in the patch headers, never the patch body;
-- CODEX* environment variable NAMES; a value only when the name ends in "_ID".
-Appends one JSON line to %USERPROFILE%/codex_hook_capture/payloads.jsonl."""
+Exact rule, applied to the whole payload at every depth (dicts and every list item,
+up to 12 levels; deeper levels are recorded as "<deep>"):
+1. Every key name is recorded.
+2. A value is recorded only when it is a scalar and its key is an id key or one of
+   NAMED. An id key ends in "id"/"ids" after "_" or at the start ("session_id",
+   "id", "parent_ids") or is camelCase ("threadId", "agentIds"). Any other value
+   is recorded as its type, e.g. "<str>".
+3. A key containing key/token/secret/password/auth/cookie/credential never has its
+   value recorded.
+4. tool_input is replaced by: its type, its key names, and the file names in its
+   patch headers ("*** Add/Update/Delete File:" and "*** Move to:"). Never the
+   patch text.
+5. CODEX* environment variables: names always; the value only when the name ends
+   in "_ID" and rule 3 does not exclude it."""
 import json, os, re, sys, time
 from pathlib import Path
 
-# Exact rule: a value is kept only for a key that ends in "id"/"ids" or is one of
-# NAMED; for an env var only when its name ends in "_ID". Nothing else is kept.
 NAMED = {"transcript_path", "cwd", "hook_event_name", "tool_name",
          "source", "kind", "role", "depth"}
-ID_KEY = re.compile(r"(^|_)ids?$", re.I)
+ID_KEY = re.compile(r"(^|_)ids?$|[a-z0-9]Ids?$")
 SECRET = re.compile(r"key|token|secret|password|auth|cookie|credential", re.I)
-PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$", re.M)
+PATCH_FILE = re.compile(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$", re.M)
+MAX_DEPTH = 12
 
 
 def keep(key):
-    return (key in NAMED or bool(ID_KEY.search(key))) and not SECRET.search(key)
+    k = str(key)
+    return (k in NAMED or bool(ID_KEY.search(k))) and not SECRET.search(k)
 
 
 def keep_env(name):
     return name.upper().endswith("_ID") and not SECRET.search(name)
 
 
-def shape(obj, depth=0):
-    """Key names and types everywhere; scalar values only under identifier-like keys."""
+def patch_files(v):
+    texts = []
+    def walk(x):
+        if isinstance(x, str):
+            texts.append(x)
+        elif isinstance(x, dict):
+            for y in x.values():
+                walk(y)
+        elif isinstance(x, list):
+            for y in x:
+                walk(y)
+    walk(v)
+    return [f.strip() for t in texts for f in PATCH_FILE.findall(t)]
+
+
+def shape(obj, key=None, depth=0):
+    if depth > MAX_DEPTH:
+        return "<deep>"
     if isinstance(obj, dict):
         out = {}
         for k, v in obj.items():
             if k == "tool_input":
-                text = json.dumps(v, ensure_ascii=False)
                 out[k] = {"_type": type(v).__name__,
                           "_keys": sorted(v) if isinstance(v, dict) else None,
-                          "_patch_files": PATCH_FILE.findall(
-                              text.encode().decode("unicode_escape", errors="ignore"))}
-            elif isinstance(v, (dict, list)) and depth < 3:
-                out[k] = shape(v, depth + 1)
-            elif v is None or keep(k) and isinstance(v, (str, int, float, bool)):
-                out[k] = v
+                          "_patch_files": patch_files(v)}
             else:
-                out[k] = "<" + type(v).__name__ + ">"
+                out[k] = shape(v, k, depth + 1)
         return out
     if isinstance(obj, list):
-        return {"_list_len": len(obj),
-                "_first": shape(obj[0], depth + 1) if obj and depth < 3 else None}
+        return [shape(x, key, depth + 1) for x in obj]
+    if obj is None:
+        return None
+    if key is not None and keep(key):
+        return obj
     return "<" + type(obj).__name__ + ">"
 
 
