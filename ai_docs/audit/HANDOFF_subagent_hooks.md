@@ -4,7 +4,7 @@ level: L3
 branch: feat/subagent-hooks (worktree .claude/worktrees/f111-subagent-hooks)
 status: PROGRESS
 since: 2026-12-05
-next: Write ANALYSIS_subagent_hooks.md from SPIKE_subagent_hook_payload.md (Claude Code check from the subagent's own transcript; Codex fail-open).
+next: Design review of ANALYSIS_subagent_hooks.md (Opus, fresh), then the owner's design approval.
 details: audit/requests/REQUEST_subagent_hooks.md
 updated: 2026-12-05
 ---
