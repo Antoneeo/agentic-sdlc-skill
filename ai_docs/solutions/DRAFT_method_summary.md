@@ -90,6 +90,20 @@ message costs both sessions a turn, so only these travel:
 5. Open a worktree only for a part that stopped without a stop message. Never ask a
    part for its state by message.
 
+**No unit stays stopped without an owner's choice [F-110] (R22).** The only valid
+reason for a unit to wait is a choice or a clarification only the owner can give:
+the Vision and what it includes, the product's direction, an approval reserved to the
+owner (an L3 design, ceremony cost, merge, publication). Once the Vision is approved
+and closed, those are the doubts that remain. Anything else is not a reason to stop:
+- a stop message whose `Needs the owner:` is empty, on a unit not done, gets one reply:
+  continue to the end;
+- a BLOCKED unit whose next step names no owner choice is resumed the same way;
+- a held lease, a conflict between units, a broken environment are the coordinator's
+  to settle, not reasons for a part to wait;
+- a part that stopped without a stop message is resumed, and the owner is told in one
+  line (this replaces "whether to resume the part is the owner's call",
+  `coordination.md` §5).
+
 **Tools.** The shared files; `sdlc_check.py status` **[F-110]**; the commands in
 `coordination.md` §2; messages between sessions within the rules above.
 **Rules.** `coordination.md`.

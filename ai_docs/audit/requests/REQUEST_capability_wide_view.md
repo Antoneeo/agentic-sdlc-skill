@@ -109,3 +109,7 @@ Context (agent): the agent proposed `sdlc_check.py status` (each worktree's self
 ### R21 — 2026-12-05 — stay within the Vision: no owner field (owner)
 Context (agent): the agent reported that a "needs the owner" field shown by `status` is an owner field the Vision's state-view rule forbids (v9, «no assignee or owner field»), and offered: (1) the unit goes BLOCKED and its next step names what it waits on, blocked units listed first, verbatim; (2) a Vision amendment, ruled apart.
 > va bene la strada 1
+
+### R22 — 2026-12-05 — no stop without an owner choice (owner)
+Context (agent): the agent wrote the coordinator section (rules of engagement, `status`, a blocked unit's next step naming the step it waits on) and asked whether to move to the session that owns a unit.
+> Un compito della coordinatrice è verificare che un'attività non sia ferma senza un motivo valido. Un motivo valido riguarda sempre una scelta dell'owner. Se l'owner non deve scegliere o chiarire nulla.. il lavoro deve proseguire fino alla fine. Normalmente una volta definita bene la VISION e chiusa, i dubbi principali rilevanti possono riguardare la VISION e quello che include e la visione di prodotto.
