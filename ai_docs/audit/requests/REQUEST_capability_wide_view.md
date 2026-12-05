@@ -85,3 +85,7 @@ Context (agent): the agent asked whether the method summary (R12) should be its 
 ### R15 — 2026-12-05 — coordinator and sessions apart from subagents (owner)
 Context (agent): while the v2 replay ran, after round 1 had shown that U4's coordinator gave the E-ISP to a subagent.
 > c'è una questione importante. La skill dovrebbe gestire il concetto di capogruppo e di sessioni in modo diverso rispetto alla delega ad un subagente che invece è dentro ogni singola sessione
+
+### R16 — 2026-12-05 — structure of the method summary (owner)
+Context (agent): the agent showed `solutions/DRAFT_method_summary.md` (two levels, path of a unit, owner decisions, checks) and asked whether it was the summary meant.
+> lavoriamo assieme su questo riassunto. Dobbiamo descrivere i ruoli, quali strumenti ha, dove sono stcritte le regole, come si controlla che siano applicate
