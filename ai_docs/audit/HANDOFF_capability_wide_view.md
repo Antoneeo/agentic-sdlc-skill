@@ -4,7 +4,7 @@ level: L3
 branch: feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view)
 status: PROGRESS
 since: 2026-12-05
-next: Merge of increment 1 waits on the owner (and the SKILL.md cost, 714 bytes against about 400 accepted); then increment 2.
+next: Merge of increment 1 waits on the owner; then increment 2.
 details: ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md
 updated: 2026-12-05
 ---

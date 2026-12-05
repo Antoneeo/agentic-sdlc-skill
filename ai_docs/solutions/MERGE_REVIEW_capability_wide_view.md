@@ -137,9 +137,9 @@ Totals: REVIEW 36 files (+948/-128); DESIGN 7 files (+795/-7); EVIDENCE 63 files
 - Suites at c1854e6f: code 823, KB 1342, marketing 806, course 784 passed, 0 failed; invariants 145/118/118/115; 37 shared files identical; `check` CLEAN after re-mark.
 
 ## Your judgement
-- W9 open: `SKILL.md`, loaded every session, grows by 714 bytes against about 400 accepted in R33 (the FS1 and FS4 restatements were not counted).
+- W9 closed (R34): `SKILL.md`, loaded every session, trimmed from +714 to +352 bytes, under the about 400 accepted in R33; the FS1 evidence list now points to `architect.md` §2, the FS4 measurement stays in the ANALYSIS. Code suite 823 passed after the trim.
 - Weak evidence: the field failure reproduced in 1 of 3 old runs only; FS15's replay shows no harm, not need (kept on R28).
-- Deviation: none from the approved design besides W9.
+- Deviation: none from the approved design.
 - Owed: merge into main; release (later, with increment 2 or alone).
 
 ## Merge notes

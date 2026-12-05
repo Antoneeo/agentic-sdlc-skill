@@ -160,3 +160,7 @@ Context (agent): after blind round 3 (PASS) and its two notes applied (necessary
 ### R33 — 2026-12-05 — design approved, increment 1 (owner)
 Context (agent): design presentation of increment 1 (FS1-FS6, FS12, FS13, FS15) with its cost: nothing at L1; about 400 bytes more in `SKILL.md` at every session; `method.md` about 15 KB only under coordination; L3 reads of the capability's guides, one text search per symbol, a few reviewer searches per row; about 3-4 KB of doctrine across `architect.md`, `dispatch.md`, `guides.md`, `review.md` and about 1 KB in `vision.md`, read on demand; nothing removed. FS15's old-text replay green 3/3 (does not reproduce), kept on R28 and for the necessary passage.
 > Design approved
+
+### R34 — 2026-12-05 — contain the SKILL.md growth (owner)
+Context (agent): at the merge question the agent reported W9 of the closure review: `SKILL.md`, loaded every session, grows by 714 bytes against about 400 accepted in R33, the FS1 and FS4 restatements not counted; it offered to accept and merge, or to trim first.
+> Prova a contenere l'aumento  di bytes
