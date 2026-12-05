@@ -311,6 +311,7 @@ design is opened.
 | `skills/agentic-sdlc-skill/SKILL.md` | support-file line for `method.md`; one pointer line for the no-stop rule (FS12, FS13) |
 | `vision.md` ×4 (shared) | §3 title and bullets, the necessary passage, §4 rows, §6 battery (FS15) |
 | `skills/agentic-sdlc-skill/templates.md`, `distributions/kb-agentic-skill/.../templates.md` | Non-Goals label and admission-test comment (FS15) |
+| `package.json`, `skills/agentic-sdlc-skill/scripts/sdlc_check.py` | `method.md` in the shipped files and the declared support files (FS12) |
 
 The shared copies count once (`GUIDE_skill_family_changes.md`).
 

@@ -266,9 +266,10 @@ coordinator enforces the rule, each time on that unit's own stop message or HAND
 - a stop message whose `Needs the owner:` is empty, on a unit not done, gets one
   reply: continue to the end;
 - a BLOCKED unit whose next step names no owner choice is resumed the same way;
-- a conflict between units or a broken environment is the coordinator's to settle,
-  not a reason for a part to wait; a lease never released stays the owner's to close
-  (§2).
+- a conflict over a shared file or a lease (§1, §2) or a broken environment is the
+  coordinator's to settle, not a reason for a part to wait; which unit goes first is
+  never settled here: it goes to the owner (r3); a lease never released stays the
+  owner's to close (§2).
 
 A part can stop without being able to send (a crash, a closed client). A part with
 no closure message is not done: before relying on its state — accepting its work,
@@ -276,7 +277,7 @@ mapping a commit, telling the owner it finished — the coordinator reads its HA
 `next:` and its working tree, and tells the owner which closure steps (`SKILL.md`
 Phase 5) the tree shows done and which it cannot tell. It resumes the part from that
 `next:` and tells the owner in one line; a `next:` that names an owner choice waits
-for it.
+for it. Integrating its work stays the owner's decision (§Trigger and roles).
 
 ## 6. One commit, several units
 

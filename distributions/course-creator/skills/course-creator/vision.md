@@ -193,7 +193,9 @@ This is the most common structural failure and it is invisible from the inside.
 
 - **A Goal cannot reject anything.** If the admission test says "advances a Goal
   and violates no Non-Goal", then rejection power lives *only* in the Non-Goals
-  (and the Invariants, where the Vision has them).
+  (and the Invariants, where the Vision has them). A Goal that says "scale cost to
+  risk in both directions" cannot stop cost inflation — you need a Non-Goal or an
+  Invariant for that.
 - **A Non-Goal rejects scope, not behaviour.** It names what the product does not
   pursue and turns away a proposal whose aim is what it names; it is not a ban for
   every reason, it never forbids a behaviour the product already has, and it never
@@ -210,11 +212,10 @@ This is the most common structural failure and it is invisible from the inside.
   their own words, where the project keeps its rulings — approving the Vision or a
   design in bulk is not that ruling. A passage changes no Non-Goal's text; an
   Invariant admits none. A Non-Goal that keeps needing passages, or names part of
-  the benefit sought, is wrong, not crossed: the owner amends the Vision instead, and
-  a proposal whose step produces what the Non-Goal names puts that question first.
-  A Goal that says "scale cost to risk in both directions" cannot stop cost
-  inflation — you need a prohibition for that.
-- **A prohibition scoped to one rung of your own scale protects only that rung.**
+  the benefit sought, is wrong, not crossed: the owner amends the Vision instead. A
+  proposal whose step produces what the Non-Goal names, or that would cross a
+  Non-Goal a ruled passage already crosses, puts that question first.
+- **A Non-Goal or Invariant scoped to one rung of your own scale protects only that rung.**
   Banning ceremony on trivial edits invites the same ceremony one level up.
 - **A criterion phrased as an already-true state cannot be advanced.** "The check
   is CLEAN at every closure" is a state, so "advances this signal" is meaningless

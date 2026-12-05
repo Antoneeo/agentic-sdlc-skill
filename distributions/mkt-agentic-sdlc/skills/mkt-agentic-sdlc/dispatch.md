@@ -46,7 +46,8 @@ consult trigger (`guides.md` §0) applied at plan-authoring time: the orchestrat
 runs the router lookup (project router `ai_docs/reference/INDEX.md` + the agent-KB
 router) when populating `guides`. A dispatched context-free subagent does **NOT**
 run its own router consult — it reads each guide handed to it in the brief
-whole, every line, and applies it whole (`guides.md` §0). The router verdict (Rule Zero) is therefore declared ONCE, by the
+whole, every line, and applies it whole (`guides.md` §0), plus a guide the brief
+missed (§Guides a subagent must read). The router verdict (Rule Zero) is therefore declared ONCE, by the
 orchestrator, when it authors the plan; a dispatched subagent does not declare
 one. (Proactive guide-creation stays at closure — the same broad final pass
 below — so it needs no separate dispatch hook.)
@@ -116,9 +117,10 @@ never the reading: a subagent that applied half a guide can pass both (field cas
 - **Dispatch executes; it does not author.** A brief carries the tasks of an approved
   design. The analysis, the E-ISP and the capability ledger are written by the
   session that owns the unit — under coordination, a part, which runs its own triage
-  and router verdict (`coordination.md`) — never by a dispatched subagent: the
-  never-list above, which a brief cannot waive. That author runs the owner search of
-  `architect.md` §2 for each capability it rules.
+  and router verdict (`coordination.md`, code lens) — never by a dispatched subagent: the
+  never-list above, which a brief cannot waive. That author runs its lens's
+  capability pass for each capability it rules (in the code lens, the owner search
+  of `architect.md` §2).
 - **A guide the brief missed is still read.** A subagent runs no triage and declares
   no level; it reads every guide in its brief whole. When its task rules or changes a
   capability that a router line in `reference/INDEX.md` names and no guide in the brief

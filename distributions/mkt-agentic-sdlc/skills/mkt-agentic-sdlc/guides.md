@@ -90,7 +90,7 @@ already cover how to do this well?*
   distinct concerns — typically an operative guide plus the comprehension map of
   the component being touched; three is a smell, not a thorough lookup. This limit
   governs the triage verdict only: the architect pass reads every guide that treats a
-  capability it rules, however many that makes (`architect.md` §2).
+  capability it rules, however many that makes (in the code lens, `architect.md` §2).
 - **Check a `code` guide against the code before you trust it.** No check can do
   this for you (§6): the reader is the only one who sees that the map and the
   component have parted. A divergence you observe is yours to close in the same

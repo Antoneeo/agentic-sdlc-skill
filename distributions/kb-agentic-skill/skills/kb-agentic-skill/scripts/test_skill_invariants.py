@@ -2439,6 +2439,14 @@ class F110_CapabilityWideView(unittest.TestCase):
                        "reject-side** proposals aimed at each Non-Goal and each Invariant"):
             self.assertIn(anchor, v)
 
+    def test_template_non_goals_label(self):
+        if not (SKILL_DIR / "architect.md").exists() and "Invariants" not in read("templates.md"):
+            self.skipTest("this lens's Vision template has no Invariants section")
+        t = self._flat(read("templates.md"))
+        self.assertNotIn("[gate — the REJECT side, with the Invariants]", t)
+        self.assertIn("[gate — what this does NOT pursue; bans go in the Invariants]", t)
+        self.assertIn("EXACTLY which reject: the Non-Goals (scope) and the Invariants (bans)", t)
+
     def test_dispatch_and_guides_keep_design_with_the_owner_session(self):
         d = self._flat(read("dispatch.md"))
         self.assertIn("**Dispatch executes; it does not author.**", d)

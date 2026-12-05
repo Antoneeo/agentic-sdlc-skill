@@ -5,12 +5,12 @@
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "NOTICE": "8414f424f7c1db19d89d74286fd2d6b1acdd9eedde910fa57a16d6835602e4bd",
     "WHAT_I_CAN_BECOME.md": "729eb145830b1995b7d6dcd9c9a695d5f9b3585827d8aa9dfa2bea4fe90317cd",
-    "dispatch.md": "31d5f93c6f494161383f3125edfbad0064cfcb3548812d9124f2eb157c7e4240",
+    "dispatch.md": "a9a10fda93782a57c82551f7cee824bf9639ec32e8fe1a75656dc5cae57a7931",
     "docs_site/app.js": "ce9ed4341f7d24b648dee7531700d09f4af07f7e9ffc4be90aff29ecc276f27f",
     "docs_site/index.html": "2b64167470f754e46fa4bb4e73a3d2c34ee632d91fe2f17705a58d18b5018af5",
     "docs_site/strings.js": "440c11830f87602152422766b6d5b84da904150c37b0b6347e2ad53a7fec62b8",
     "docs_site/style.css": "1cbd71eb2e62bb9251ecb62796fe4cecf6a78eecf2f9a7493703290ae55d1244",
-    "guides.md": "aa1032c3538331eec5505605b253c58d2145bc8f2459dc0806a30f9981998fa9",
+    "guides.md": "fa4367879d3c069cd1bf6b8f5dfbf7ca10c7c6b09ca06838f1d72d4366387294",
     "memory.md": "fcf3645743112988c7e4131e55bcc6f4b523953b04e166d8f02c4d3e990ce7d6",
     "review.md": "ea45e07a44ef2a40f02aa86cf38a502d674f9e3aa8eec7b158da006bbb33e081",
     "routing.md": "5116e8dbd3b215919b897506f28917ac8f1c44cd91f8b64ec901048320e6c1f6",
@@ -34,9 +34,9 @@
     "scripts/test_plan.py": "ac1a65c6df15e5ccf8e42a3a588cb769a95d7f3b13a88d76a3d00c0dbf8ce5fa",
     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
-    "scripts/test_skill_invariants.py": "46e7f7d80823b4e253fd8ee27aade060543e09f9d3efaabb158905680d11bee9",
+    "scripts/test_skill_invariants.py": "72c7179509a8340acd0f3ccb931f8a90e6d0e423aa0870ec96b24fa1da7f0583",
     "scripts/test_verdict.py": "24e33e6cdfe3f40f0c2735687ff7933564bf8c7846ec339d4dc22148df5a4935",
     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
-    "vision.md": "92dc2b348c85aa1f81df27e7e851ba29975f403c3efb9c6acf9087e4b0c9702d"
+    "vision.md": "f0bb8546d492b3811ea6bc2c93b91630382ff284291832ed30b895f6561e473e"
   }
 }

@@ -97,23 +97,25 @@ session (§3); the coordinator enforces it:
 - a stop message whose `Needs the owner:` is empty, on a unit not done, gets one reply:
   continue to the end;
 - a BLOCKED unit whose next step names no owner choice is resumed the same way;
-- a conflict between units and a broken environment are the coordinator's to settle,
-  not reasons for a part to wait; a lease never released stays the owner's to close
-  (`coordination.md` §2);
+- a conflict over a shared file or a lease, and a broken environment, are the
+  coordinator's to settle, not reasons for a part to wait; which unit goes first goes
+  to the owner; a lease never released stays the owner's to close (`coordination.md`
+  §2);
 - a part that stopped without a stop message is resumed, and the owner is told in one
   line (`coordination.md` §5).
 
 Each case acts on that unit's own stop message or HANDOFF. Directing the parts of a
-unit the owner opened, to carry it to its end, is a step the owner ruled; choosing
+unit the owner opened, to carry it to its end, is the coordinator's role
+(`coordination.md` §5); choosing
 among units, ordering them or naming who takes one stays the owner's (`coordination.md`
 §Trigger and roles).
 
 **Tools.** The shared files; the parts' HANDOFF files; the commands in
 `coordination.md` §2; messages between sessions within the rules above.
 **Rules.** `coordination.md`.
-**Checked.** `index` validates each HANDOFF in the checkout it runs in. Not checked:
-that the coordinator does no unit's work, and that messages stay within the rules of
-engagement.
+**Checked.** Not checked: the parts' HANDOFFs in other worktrees (`check` sees only
+its own checkout), that the coordinator does no unit's work, and that messages stay
+within the rules of engagement.
 
 ## 3. Session that owns a unit (a part, under coordination)
 
