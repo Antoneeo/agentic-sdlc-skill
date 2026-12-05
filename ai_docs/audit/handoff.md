@@ -5,7 +5,7 @@ Date: 2026-12-05 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Increment 1 - write the replay fixture and criteria in harness_capability_wide_view/ before any run. | HANDOFF_capability_wide_view.md · ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md |
+| F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Add FS15 (Non-Goals are not prohibitions in vision.md and the templates) to the ANALYSIS, then present the design to the owner for approval (B1 closed by Vision v11 and r80). | HANDOFF_capability_wide_view.md · ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md |
 
 ## Project-wide notes
 

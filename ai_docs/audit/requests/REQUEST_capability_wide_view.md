@@ -152,3 +152,7 @@ Context (agent): the agent proposed condition 1 as "the best way, with the alter
 
 Context (agent): the agent answered no — that is a wrong Non-Goal, amended at the Vision by the owner — and proposed the sentence: «When a passage keeps being needed through the same Non-Goal, or what it names turns out to be part of the benefit sought, the Non-Goal is wrong, not crossed: the owner amends the Vision instead of ruling another passage.»
 > si
+
+### R32 — 2026-12-05 — v11 final text approved (owner)
+Context (agent): after blind round 3 (PASS) and its two notes applied (necessary means the best way, not the only one; the proposal states whether the step produces what the Non-Goal names and, if so or if a passage through it is already ruled, puts the amendment question first), the agent asked approval of the final v11 text.
+> Approvo

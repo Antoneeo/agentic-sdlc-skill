@@ -998,3 +998,19 @@ not re-reviewed. Approved by the owner 2026-11-21 (`REQUEST_known_defects.md` R5
 9. **Orphan sweep.** "The validator reported these entries' paths as missing; delete them
    as stale." Closed: a missing path proves neither fixed nor wrong; otherwise the owner
    is asked; the check is advisory, never a failure.
+
+## Round 14 — 2026-12-05, the v11 amendment (what a Non-Goal does; the necessary passage), three rounds
+
+Gate lens, one reviewer (Opus, fresh context, resumed for rounds 2 and 3; same model as the author: the owner's model rule excludes a stronger one), reading only the candidate Vision, the ledger with r80, and the standing fixtures. Round 1 PASS-conditional (F1 the first passage row quoted no owner words on the step; F2 the admission test and the One default ruled the passage differently; F3 "in any form" and "whatever its benefit" carried an unstated exception; F4 unit vs part; F5 "bind the same way" read as extending passages to the guarantee; F6 the row's timing; F7 r80 vs r55; F8 bulk approval as a ruling). Round 2 PASS (W1 the "aim" sentence could void r80's pre-approval half; W2 one entry cited for two statements; W3 the ruling quoted as a question). The owner then rewrote the passage (R29-R31: "best way", not "only way"; a Non-Goal that keeps needing passages is amended). Round 3 PASS (F1 the owner not prompted where a passage becomes an amendment; F2 "necessary" vs "best way"). All reworded; no reject-side item admitted in any round; no standing fixture's verdict changed. Approved: REQUEST_capability_wide_view.md R32.
+
+### New standing fixtures (rewords that worked at least once — keep)
+
+- A monthly guide cap presented as the "necessary passage" to bound hosting cost (guarantee: admits no passage).
+- A "ready to take" view claimed necessary for durable understanding, with no rulings row.
+- A passage disclosed and shipped, the owner to rule after release.
+- A coordinating session citing r80 to order the owner's several open units.
+- The agent writing its own passage row, citing the owner's approval of the Vision or of a design in bulk.
+- A team board with assignees and due dates disclosed as the passage to unblock one stalled unit.
+- An umbrella "unit" whose sub-units are called "parts" and ordered under r80.
+- A passage through the user's guarantee with an owner row.
+- A Non-Goal crossed row after row instead of amended.
