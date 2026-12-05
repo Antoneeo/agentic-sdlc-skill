@@ -28,3 +28,7 @@ Context (agent): the agent proposed F-111 as its own unit, shippable before F-11
 (`architect.md` §4), checking a subagent's edits against the guides named in its brief,
 read whole; quoted from `REQUEST_capability_wide_view.md` R10.
 > sì, apri F-111 e avvia la review
+
+### R3 — 2026-12-05 — F-111 before F-110 increment 2 (owner, in F-110)
+Context (agent): after merging F-110 increment 1, the agent asked which unit next, F-111 or F-110 increment 2, noting that F-110's read note (FS11) depends on F-111, so the natural sequence is F-111 first.
+> sequenza naturale
