@@ -229,47 +229,124 @@ capability` — NEW (increment 2).
 
 ### Increment 2 — guides and the map say what they cover (metadata and tooling)
 
-Sketched; designed, and its cost put to the owner, when it opens.
+Opened 2026-12-05 (R36). FS10 and FS11 were the agent's proposals and are put to the
+owner with the design and its cost. Shipped in every lens: the spine commands and
+checks live in the shared `sdlc_core.py`, and an overlay hands every command it does
+not intercept to the spine (`mkt_check.py::main`, `knowledge.main`).
 
-- **FS7 — Capability ids** (`templates.md` §Component Map, `strategic/architecture.md`
-  of each project). Each Component Map row gains a short id (`document-summary`): the
-  closed vocabulary of capability tags (R5).
-- **FS8 — What a guide covers** (guide frontmatter, `guides.md`, `templates.md`).
-  `capabilities: [ids]` — every capability the guide treats, even in part; `covers:
-  [paths or globs]` — the code it describes. A guide longer than a threshold carries a
-  `## Contents` index at its head: one line per section, what it holds and its
-  capability ids. The index and the tags **select** guides; a guide selected is read
-  whole (R6, R7).
-- **FS9 — One lookup per capability** (`sdlc_check.py capability <id>`, new). Prints the
-  map row (owner, contract, where), the places that use its symbol by text search of
-  the project (declared as text search; devPNT's `find_symbol_usages` is the agent's
-  better instrument where present), and every guide tagged with the id, with the
-  sections that carry it. Computed on demand, never stored (R4).
-- **FS10 — The validator keeps the metadata true** (agent's proposal, to confirm with
-  the owner when increment 2 opens). `validate` reports a tag with no map row, a
-  `covers:` path that resolves to nothing, an index entry with no matching section, and
-  (advisory) a guide over the threshold with no index.
-- **FS11 — The read note** (agent's proposal, to confirm with the owner; depends on
-  F-111's spike). When an agent at L2/L3 opens a file under a guide's `covers:` and has
-  not read that guide whole in the session, the hook adds a note naming the guide. A
-  note, never a refusal; silent when the session declared L1.
+- **FS7 — Capability ids** (`templates.md` §Component Map, code and KB lenses;
+  `strategic/architecture.md` of this repository). The map gains an `Id` column, after
+  `Component`: one short kebab-case id per row (`document-summary`), unique in the map.
+  The ids are the closed vocabulary of capability tags (R5). The column is optional: a
+  map without it keeps every check it has today and has no vocabulary, which
+  `capability` says. The marketing and course templates keep their maps as they are
+  (no guide template there); the shared check accepts either form in every lens.
+- **FS8 — What a guide covers** (guide frontmatter; `guides.md` §0 and §2 step 5 ×4;
+  `templates.md` guide template, code and KB). Two optional keys:
+  - `capabilities: [ids]` — every capability the guide treats, even in part, from the
+    map's ids;
+  - `covers: [paths or globs]` — the code it describes, relative to the project root.
+  `topics:` keeps its role (free words that memory `recall` matches): a closed
+  vocabulary on it would break every guide written so far.
+  A guide over 150 lines carries `## Contents` right after its title: one line per `##`
+  section, `- <heading> — what it holds [ids]`. `## Contents` is an index, so it is the
+  second declared exception to the fidelity marker (after `## Preservation
+  constraints`). The router (`reference/INDEX.md`) gains a `Capabilities` column with
+  each guide's ids once any guide declares them, so selection by capability happens in the file every agent already
+  reads at triage. The ids, the column and the index **select** guides; a guide
+  selected is read whole (R6, R7). `guides.md` §0 matches by topic and by capability id;
+  `architect.md` §2 FS2 reads "the guides tagged with the capability's id, or whose
+  router line names it".
+- **FS9 — One lookup per capability** (`sdlc_check.py capability [<id>]`, new; R4).
+  With an id it prints:
+  1. the map row (component, capability, contract, where);
+  2. the places that name each `path#Symbol` of the row's Where, by whole-word text
+     search over the project's tracked files (`git grep -w -n`, fixed arguments; a file
+     walk without git), each as `path:line`, under a header that says what it is: names
+     found by text, not semantics — devPNT `find_symbol_usages` is the better instrument
+     where present, and `architect.md` §2 still asks for both;
+  3. every guide whose `capabilities:` carries the id, with its `## Contents` lines that
+     carry it, and every guide whose `covers:` matches a path of the row.
+  Without an id it prints the vocabulary: each id with its capability. An unknown id
+  prints the vocabulary and exits 1; a map with no `Id` column says so. Computed on
+  demand, never stored. The text search stops at 200 lines with a line saying more
+  exist and naming the narrower search.
+- **FS10 — The validator keeps the metadata true** (agent's proposal; owner's
+  confirmation asked with the design). `validate` (and so `check`) reports:
+  - a duplicate map `Id` (warning);
+  - a guide's `capabilities:` id absent from the map (warning);
+  - a `covers:` entry that leaves the project root (error, T1) or matches nothing
+    (warning);
+  - a `## Contents` line naming no `##` section of the guide, or an id absent from the
+    map (warning);
+  - a guide over 150 lines without `## Contents` (advisory).
+  The map checks stay advisory as they are today (`check_component_map`).
+- **FS11 — The read note** (agent's proposal; owner's choice asked with the design).
+  Recommended form: the recall hook, which already runs before every edit, adds one line
+  when the edited file matches a guide's `covers:` and that guide was not read whole in
+  the editing transcript — the session's, or a Claude Code subagent's own:
+  `[sdlc note] GUIDE_x.md covers <path> and was not read whole here.` It never refuses.
+  It is silent when the session declared L1, when no guide covers the file, and for a
+  Codex subagent (R7, F-111). It shares the 15-line budget and comes after the
+  constraints. The other forms put to the owner: a new hook on every Read (the note
+  arrives before reading, but a new process on every file read in four packages, and
+  Codex reads through the shell, which the hook does not see); or no note.
 
 - **FS14 — The coordinator's state answer** (`sdlc_check.py status`, new; R19-R21).
-  Reads, without switching checkouts, every worktree and branch of the repository and
-  prints what each document declares of itself — the HANDOFF row (unit, level, branch,
-  status, next step, updated) and the ANALYSIS status — grouped by status, blocked
-  units first, and inside a group the most recently updated first, by the date the
-  HANDOFF declares; the next step shown verbatim, never parsed. Nothing computed and
-  nothing taken from other files' rows (Vision, state view, conditions 1-3). Validates each HANDOFF as the registry check does. The
-  coordinator answers "what is the state of the work" from it, as declared state,
-  verifying on the diff only what it is about to accept.
+  Reads, without switching checkouts, this checkout, every other worktree on disk
+  (`git worktree list --porcelain`) and every local branch that no worktree has checked
+  out (`git grep` on `refs/heads`, the reader `_ref_unit_frontmatter` already uses,
+  fixed arguments). From each it prints what each document declares of itself: the
+  HANDOFF row (workstream, level, branch, status, next step, updated) and the status of
+  the ANALYSIS at the same location whose `id:` is the workstream's leading unit id.
+  Grouped by status: BLOCKED first, then the lifecycle — PLANNED, IN_PROGRESS (also
+  PROGRESS), PAUSED (also ON_HOLD) — then any other status verbatim, by name. Inside a
+  group, the most recently updated first by the `updated:` the HANDOFF declares; a
+  HANDOFF that declares none comes last in its group. Identical rows found at several
+  locations print once, with every location. The next step is shown verbatim, never
+  parsed; control characters are removed from every printed field (T2). Nothing
+  computed and nothing taken from other files' rows: no count, total, age or rank
+  (Vision, state view, conditions 1-3). Each HANDOFF is validated as the registry check
+  does, and a broken one is printed with its finding. Above the ref cap
+  (`ID_SCAN_MAX_REFS`) the branches are not read and the output says so. The
+  coordinator answers "what is the state of the work" from it as declared state,
+  verifying on the diff only what it is about to accept (`method.md`, `coordination.md`:
+  the hand reading of each part's HANDOFF is replaced by `status`).
+- **FS12, closing part** — `method.md` gains the increment-2 lines of the agreed draft
+  (`status`, `capability`). The orientation line once planned for a session opening a
+  coordinated unit is dropped: nothing on disk tells `orient` that a unit is
+  coordinated. A session under coordination already reads `coordination.md` (once the
+  owner names a coordinator, `SKILL.md` support list), and that file says `method.md`
+  is read with it.
+- **UC5 (Team lead)** — asked "what is the state of the work", the coordinator answers
+  from what every part declares, in every worktree and branch, without opening them
+  one by one. *Benefit: Goal "Keep understanding durable across sessions" (the state is
+  read from the documents that hold it, not from memory or messages).*
 
 ## Interface Contract
 
-Not applicable to increment 1: no actor-facing surface changes; the surfaces are the
-doctrine files the agent reads. Increment 2 adds a CLI command (`sdlc_check.py
-capability`) and a hook note: its Interface Contract is written when increment 2's
-design is opened.
+Increment 1: no actor-facing surface changes; the surfaces are the doctrine files the
+agent reads.
+
+Increment 2 — surfaces the agent (and the owner reading over its shoulder) acts on or
+perceives:
+
+| Surface | Actor | Contract |
+|---|---|---|
+| `sdlc_check.py capability` | agent at the architect pass | no argument: the vocabulary, one `id — capability` line each, exit 0; a known id: the three blocks of FS9, each under a header naming its instrument, exit 0; an unknown id: the vocabulary and exit 1; a map without `Id`: one line saying so, exit 1 |
+| `sdlc_check.py status` | coordinator; owner | the FS14 groups, one row per distinct HANDOFF with its locations; read-only; exit 0, also when a HANDOFF is broken (printed with its finding); nothing printed that the documents do not declare |
+| Component Map `Id` column | agent writing or reading the map | optional; kebab-case, unique; a map without it behaves as today |
+| guide `capabilities:` / `covers:` / `## Contents` | agent writing or selecting a guide | optional; selection only — a selected guide is read whole |
+| router `Capabilities` column | agent at triage and at the pass | generated by `index` only when some guide declares ids; `-` for a guide with none; orientation shows a guide's ids after its status |
+| `validate` findings of FS10 | agent at closure | the severities of FS10; nothing becomes a failure that was not one, except a `covers:` leaving the root |
+| recall-hook note (FS11, if chosen) | the editing agent | one line, context only, never a refusal; silent at L1 and for a Codex subagent |
+
+Flows. *Ruling a capability (UC1, UC4):* the pass runs `capability <id>` (or picks the id
+from the vocabulary), reads whole every guide the output names, searches as `architect.md`
+§2 orders, and the ledger row names those guides and instruments. *The state question
+(UC5):* the coordinator runs `status` and answers with what the parts declare.
+*Editing a covered file (FS11):* the agent edits, the note names the guide not read, the
+agent reads it whole before going on.
 
 ## Capability Ledger
 
@@ -282,13 +359,18 @@ design is opened.
 | inventory what owns a capability | INADEQUATE | `templates.md` §Component Map + `sdlc_core.py::check_component_map` — owner, contract, where; no id, no users, no guide link | template lines 895-925 read; R4 |
 | describe what a guide covers | MISSING | no key; `RECORDABLE[("reference","applies")]` in `sdlc_core.py` is F-109's module applicability (a different question: which module a guide travels with) | searched `topics`, `applies`, `covers`, `capabilit` in `sdlc_core.py`, `guides.md`; the four project guides read |
 | note an unread guide when a covered file is opened | MISSING | hooks wire `PreToolUse` on edits only (`scripts/lib.js` matcher `Edit\|Write\|MultiEdit\|NotebookEdit`) | `scripts/lib.js` lines 693-703; `verdict_reason` read |
+| tell the agent beforehand what an edit must keep true | EXISTS | `sdlc_core.py::constraints_hook_context` — the recall hook, context only, 15-line budget, already run before every edit and, since F-111, for a Claude Code subagent; FS11's recommended form extends it, no new hook | guides: `GUIDE_hooks.md` read whole (Runtime boundary); path: `cmd_constraints_hook` → `constraints_hook_context` → `transcript_facts`; text search `constraints_hook_context` (2 callers, both in `sdlc_core.py`) |
+| read the units' declared state across checkouts | INADEQUATE | `orient` and the generated registry show this checkout only (`list_workstreams`); `sdlc_core.py::_ref_unit_frontmatter` already reads frontmatter lines on every other ref with fixed-argument `git grep`, but only the id lines; FS14 widens that reader, it adds none | guides: none covers it (router lines read); path: `list_workstreams` (11 callers, this checkout), `_ref_unit_frontmatter` (2 callers: the id-collision checks); text search `worktree list` in `sdlc_core.py`: `git_common_dir` only |
+| list who uses a capability | MISSING | no command searches a map row's symbols; `review-map` classifies a diff, `constraints` prints ANALYSIS rows | guides: none covers it; searched `cmd_*` in `sdlc_core.py` and `knowledge.py`, `git grep` callers in `sdlc_core.py` (`_ref_unit_frontmatter` only); `review-map` lives in `sdlc_check.py` (code lens) |
 
 ## Guide check
 
 - CURRENT guide covering what this touches: `GUIDE_skill_family_changes.md` (read, 21
   lines); increment 2 also `GUIDE_hooks.md` (FS11; read whole 2026-12-05 for F-111) and
   `GUIDE_shared_project_memory.md` (validator composition across the four
-  distributions), each read whole when increment 2 opens.
+  distributions), each read whole when increment 2 opened (2026-12-05). The
+  shared-memory guide's P3 holds: a subcommand not in `INTERCEPTED` reaches the spine,
+  so `capability` and `status` need no overlay change.
 - High-complexity component understood here that no guide covers: no.
 
 ## Impact
@@ -317,10 +399,34 @@ The shared copies count once (`GUIDE_skill_family_changes.md`).
 
 ### Increment 2
 
-`templates.md`, `guides.md` ×4, `sdlc_core.py` ×4 (`check_component_map`,
-`build_guide_index`, a new `cmd_capability`, guide frontmatter checks, the read-note
-hook), `scripts/lib.js` and the installers (a `Read` matcher), `ENFORCEMENT.md`, tests.
-Detailed when increment 2's design opens, after F-111's spike.
+| File | Change |
+|---|---|
+| `sdlc_core.py` ×4 (shared) | new `component_map_rows(text)` (header-keyed rows, `Id` optional) used by `check_component_map`, the ANALYZED-area check in `cmd_validate` and `cmd_capability` (one parser, DRY); `check_component_map` duplicate-id advisory; `build_guide_index` `Capabilities` column, generated only when a guide declares ids; `_orient_router_lines` appends a guide's ids; guide checks in `cmd_validate` (FS10) and the `## Contents` marker exemption; new `cmd_capability`; new `cmd_status` on a widened `_ref_unit_frontmatter` (all registry keys + `updated`, `refs/heads` for `status`) plus `git worktree list --porcelain`; `constraints_hook_context` note (FS11, if chosen); two `add_parser` entries |
+| `guides.md` ×4 (shared) | §0 match by topic and capability id; §2 step 5 the two keys and `## Contents`; §3 the second declared marker exception |
+| `skills/agentic-sdlc-skill/templates.md`, KB `templates.md` | §Component Map `Id` column and its comment; guide frontmatter keys and the `## Contents` rule |
+| `skills/agentic-sdlc-skill/architect.md` | §2 owner search starts from `capability <id>` where the map has ids; FS2 wording on tagged guides |
+| `skills/agentic-sdlc-skill/method.md`, `coordination.md` | `status` replaces the hand reading of each HANDOFF; `capability` among the session's tools |
+| `ENFORCEMENT.md` ×4 | the recall note (FS11, if chosen) |
+| `test_skill_invariants.py` ×4 (shared), `test_constraints.py` ×4, new `test_capability.py` ×4 | map parser, router column, FS10 findings, `capability`, `status` (worktree + branch fixture), the note |
+| `scripts/sdlc_check.py` (code), KB/course `sdlc_check.py` | help text lists the two commands where the entry point lists spine commands |
+| `ai_docs/strategic/architecture.md` | `Id` column and an id for each of its rows (the repository dogfoods FS7) |
+| `ai_docs/reference/GUIDE_*.md` (4) | `capabilities:`/`covers:` where they apply; router regenerated |
+| `CHANGELOG.md` ×4 | one Unreleased line per lens |
+
+Consumers of the changed symbols (text search over the four trees; no devPNT for this
+project, so no symbol graph to cross-check — declared):
+- `check_component_map`: `cmd_validate`; `test_skill_invariants.py` (4 calls). The
+  signature is unchanged; the column lookup stays by header name.
+- `build_guide_index`: `cmd_index`, `cmd_validate` (alignment), `knowledge.py` (KB
+  index), `test_skill_invariants.py` (REPO router alignment). The column is generated
+  only when some guide declares `capabilities:`, so every router written so far stays
+  aligned with no new `index` run (populations at rest: the existing routers).
+- `_orient_router_lines`: `cmd_orient`. Reads cells 0-2 by position: the new column goes
+  after `When to consult`, so those cells do not move.
+- `_ref_unit_frontmatter`: the two id-collision checks. Widened by a keyword argument;
+  their calls are unchanged.
+- `constraints_hook_context`: `cmd_constraints_hook`, the `apply_patch` recursion.
+- `docs_site.py` renders `reference/INDEX.md` as a page (one more column, no parsing).
 
 ### Preservation constraints
 
@@ -338,6 +444,24 @@ names: a glob that escapes the project root, or a path built from a frontmatter 
 is a filesystem surface. **T1** — a `covers:` value naming a path outside the project:
 the validator resolves it under the project root and rejects one that leaves it, the
 same confinement `knowledge.py` applies to imports. Designed with increment 2.
+
+Increment 2, designed:
+- **T1 — path confinement.** Every `covers:` entry and every map Where path goes through
+  `confine_under(root, …)` before any glob or read, as `check_component_map` and
+  `distilled_from` already do; one that leaves the root is an error and is never
+  expanded. The hook note (FS11) matches the edited path against `covers:` as strings
+  after that check, and opens no file it names.
+- **T2 — text from other checkouts printed to a terminal.** `status` prints fields from
+  worktrees and branches whose contents the agent did not write. C0/C1 control
+  characters (ANSI escapes included) are removed from every printed field; the fields
+  are data, never instructions, and the coordinator verifies on the diff (`method.md`).
+- **T3 — process arguments.** `git grep`/`git worktree list` run with fixed arguments,
+  `--` before pathspecs, refs taken from `for-each-ref` output only, never from a
+  document; the search term of `capability` is a map symbol passed as one argument
+  after `-e`, never through a shell. A worktree path from `git worktree list` is read
+  only under its own docs root, through `confine_under`.
+- **T4 — size.** `status` reads frontmatter only (the `git grep` fence lines), the ref
+  cap is the existing `ID_SCAN_MAX_REFS`, and `capability` stops at 200 lines.
 
 ## Ceremony cost (Non-Goal "No ceremony ratchet")
 
@@ -357,6 +481,21 @@ only (checked by the round-1 reviewer). Added above L1, for the owner to accept:
 Removed in exchange: nothing. The owner is asked to accept the cost at the design
 presentation.
 
+Increment 2, added (measured on the design; nothing at L1):
+
+| Where | What is added | Size |
+|---|---|---|
+| Every session | in orientation, a tagged guide's ids after its status | a few words per tagged guide; nothing where no guide is tagged |
+| L3 pass | one `capability <id>` run per capability ruled, replacing part of the hand search | one command, up to 200 lines of output |
+| Guide writing | `capabilities:`/`covers:`; `## Contents` in a guide over 150 lines | a few lines per guide |
+| Map writing | an `Id` per row | one word per row |
+| Coordination | `status` replaces opening each part's HANDOFF | fewer reads |
+| `validate` | FS10 findings | warnings and one advisory, no new failure except a path leaving the root |
+| Every edit (FS11 recommended form) | one line in the recall hook's output when a covering guide was not read | inside the existing hook; no new process |
+| Doctrine read | text in `guides.md`, `architect.md`, `templates.md`, `method.md`, `coordination.md` | about 2-3 KB, read on demand; `SKILL.md` unchanged |
+
+Removed in exchange: the hand reading of each part's HANDOFF (coordinator).
+
 ## Action Plan
 
 - [x] Increment 1: replay fixture and criteria written before any run.
@@ -366,8 +505,12 @@ presentation.
 - [x] Increment 1: FS15 replay of the old text (expected red) before its edit.
 - [x] Increment 1: FS1-FS6, FS12, FS13, FS15 in the doctrine, four trees, tests.
 - [x] Increment 1: replay of the new text, three runs (expected green), closure review.
-- [ ] Increment 1: merge (owner).
-- [ ] Increment 2: opens after F-111's spike; FS10-FS11 confirmed with the owner first; FS14 `status` with it.
+- [x] Increment 1: merge (owner, R35).
+- [x] Increment 2: opened (R36); design written (FS7-FS11, FS14, FS12 closing part).
+- [ ] Increment 2: design review (deep).
+- [ ] Increment 2: design presentation with cost; owner's choices on FS10 and FS11.
+- [ ] Increment 2: red tests, then the code in the four trees; doctrine; this repository's map and guides tagged.
+- [ ] Increment 2: closure review, E2E, merge brief; merge (owner).
 
 ## Test Strategy
 
@@ -403,6 +546,22 @@ presentation.
   store user passwords», the drafted Vision puts it among the Invariants, not the
   Non-Goals. Three runs per arm, Sonnet; old text red in at least two, new text green in
   three.
+- **Increment 2, red first** (`test_capability.py` ×4, `test_skill_invariants.py`,
+  `test_constraints.py`), each written failing before its code:
+  - map parser: a map with and without `Id`, a duplicate id, a ragged row, the
+    template placeholder;
+  - router: no column while no guide is tagged (existing routers stay aligned); the
+    column and the orientation ids once one is;
+  - FS10: each finding fires on its fixture and not on a clean one; a `covers:` with
+    `..` or an absolute path is an error and is never globbed;
+  - `capability`: vocabulary, known id (three blocks, 200-line stop), unknown id exit 1,
+    no `Id` column;
+  - `status`: a fixture repository with a worktree and a branch carrying different
+    HANDOFFs — the groups, BLOCKED first, `updated:` order, identical rows merged with
+    their locations, a broken HANDOFF printed with its finding, control characters
+    removed, no count anywhere in the output;
+  - FS11 (if chosen): the note on an uncovered read, silent when read whole, at L1, on
+    an uncovered file and for a Codex subagent.
 - **Battery**: the four lenses' unittest suites; `sdlc_check.py check` CLEAN.
 
 ## Diary / Current State
@@ -436,3 +595,12 @@ the same reviewer; old-text replay.
 **2026-12-05 — increment 1 implemented and closed (R33).** FS1-FS6, FS12, FS13, FS15 in the doctrine across the four trees; `method.md` shipped from the agreed draft without increment-2 and F-111 lines. Replays on the new text: v2 green 3/3 (old 1 red of 3: weak contrast, reported as it is), FS15 green 3/3 (old green too: shows no harm, not need). Suites 823/1342/806/784 pass. Closure review round 1 FAIL (1 BLOCK, 12 WARN), round 2 PASS; W9 open: `SKILL.md` grows 714 bytes against the ~400 the owner accepted, the FS1 and FS4 restatements not counted at the presentation - to the owner with the merge question. Next: merge (owner), then increment 2.
 
 **2026-12-05 — W9 closed (R34).** `SKILL.md` trimmed to +352 bytes (under the about 400 accepted): the EXISTS evidence points to `architect.md` §2, the blast-radius cross-check keeps one clause, the two new support lines shortened. Code suite 823 passed.
+
+**2026-12-05 — increment 2 opened and designed (R36).** F-111 closed on main, so FS11
+no longer waits on its spike. Design choices the agent made: an `Id` column optional in
+the map; `capabilities:` beside `topics:` rather than on it (a closed vocabulary on
+`topics:` breaks every guide written so far); the router column only once a guide is
+tagged, so existing routers stay aligned; `status` reuses the ref reader of the
+id-collision checks; the orientation line for a coordinated unit dropped (nothing on
+disk marks a unit coordinated). FS11's recommended form moves the note into the
+existing recall hook instead of a new Read hook. Next: deep design review.

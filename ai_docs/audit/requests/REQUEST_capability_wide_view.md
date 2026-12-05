@@ -168,3 +168,8 @@ Context (agent): at the merge question the agent reported W9 of the closure revi
 ### R35 — 2026-12-05 — merge increment 1 (owner)
 Context (agent): `SKILL.md` trimmed to +352 bytes (W9 closed), code suite 823 passed, `check` CLEAN at 660e08f7; the agent asked whether to merge F-110 increment 1 into main.
 > Si
+
+
+### R36 — 2026-12-05 — open increment 2 (owner)
+Context (agent): F-111 closed on main; the agent named F-110 increment 2 (FS7-FS11, FS14) as the next unit, FS10-FS11 to be confirmed by the owner.
+> procedi ora
