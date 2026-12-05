@@ -6,6 +6,8 @@ source: F-091 hook implementation on baseline 74c1833f, captured 2026-11-04
 distilled_from: ai_docs/reference/.sources/hooks-c44cdcbf.md
 source_hash: c44cdcbf3fd4830f52bbf8f6b0848c9233e7aadbfcec39813e94ef87815b6cc6
 topics: [hooks, installation, codex]
+capabilities: [hook-wiring]
+covers: [scripts/lib.js]
 ---
 # Guide: hook lifecycle and event interpretation
 

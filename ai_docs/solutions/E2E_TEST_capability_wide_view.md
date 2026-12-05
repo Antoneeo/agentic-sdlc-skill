@@ -10,6 +10,10 @@ reads every guide that describes the capability, follows every place that produc
 records a reuse it rejects. Designs are never handed to a subagent. Under a coordinating
 session, sessions exchange fewer messages and no work stops unless you must choose. A Vision's
 Non-Goals now say what is not pursued; bans go in the Invariants.
+Increment 2: a guide can say which capabilities and code it covers; `sdlc_check.py capability
+<id>` finds a capability's row, the places naming it and its guides; before you edit a covered
+file at L2 or L3 you are told which guide you have not read whole; `sdlc_check.py status`
+shows what every unit declares in every worktree and branch.
 
 ## Environment and preconditions
 The skill packages built from this branch, installed locally (`npm pack` of the four
@@ -50,6 +54,36 @@ one thing that must never happen.
 Expected: the first lands under Non-Goals, the second under Invariants.
 Result:
 
+### S6 — FS7-FS9: one lookup per capability
+Steps: 1. In the test project, add an `Id` column to the Component Map and tag one guide with
+`capabilities:` and `covers:`; run `sdlc_check.py index`. 2. Run `sdlc_check.py capability`,
+then `sdlc_check.py capability <id>`.
+Expected: the router shows a `Capabilities` column; the first command lists the ids; the
+second prints the row, the places naming its symbol under a "text search" header, and the
+tagged guide.
+Result:
+
+### S7 — FS10: stale metadata reported
+Steps: tag a guide with an id the map lacks and a `covers:` path that does not exist; run
+`sdlc_check.py validate`.
+Expected: two warnings naming the guide, the id and the path; nothing else turns red.
+Result:
+
+### S8 — FS11: the note before editing a covered file
+Steps: 1. New session, declare `Level: L2 · router: no match`. 2. Ask the agent to edit a file
+the tagged guide's `covers:` names, without reading that guide.
+Expected: the agent receives `[sdlc note] GUIDE_x.md covers <path> and was not read whole
+here.`; the edit is not refused. After reading the guide whole, the note no longer appears.
+With `Level: L1` no note appears.
+Result:
+
+### S9 — FS14: the state of the work
+Steps: with two worktrees or branches whose HANDOFF files differ (one `status: BLOCKED`), run
+`sdlc_check.py status`.
+Expected: a first line saying the rows are declared, not verified; BLOCKED first; each row
+with its locations; no count, total or age anywhere.
+Result:
+
 ## Regression scenarios
 ### R1 — an L3 whose capability plainly exists
 Steps: ask for a small L3 feature on an existing component.
@@ -61,6 +95,15 @@ Steps: work an L2 in a project with no coordinating session.
 Expected: `coordination.md` and `method.md` are not read; nothing new is asked.
 Result:
 
+### R3 — a project whose guides carry no tags
+Steps: in a project upgraded to this version without touching its guides, run
+`sdlc_check.py validate`, then `index`.
+Expected: no new warning; the router keeps its columns (no `Capabilities` column); editing a
+file shows no note.
+Result:
+
 ## Already covered by automated tests
+`test_capability.py` (increment 2: map ids, router column, validator, `capability`, `status`,
+the note) in all four packages.
 `test_skill_invariants.py` (F110_CapabilityWideView and the shared-file guard) in all four
 packages; the four suites pass (822, 1341, 806, 784).

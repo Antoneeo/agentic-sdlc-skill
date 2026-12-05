@@ -50,6 +50,8 @@ source_version: v1.2          # optional — only when the origin is versioned
 distilled_from: ai_docs/reference/.sources/topic-a1b2c3d4.md
 source_hash: <sha256 of the snapshot file>
 overrides: GUIDE_topic.md   # optional — only for a project guide overriding an agent-KB guide
+capabilities: [map-id]      # optional — every Component Map Id the guide treats, even in part
+covers: [src/area/]         # optional — the code it describes, paths or globs from the project root
 ---
 # Guide: [Topic]
 
@@ -708,7 +710,10 @@ status: CURRENT
 <!-- The inventory the taxonomy pass reads BEFORE searching the corpus and the
      graph (`taxonomy.md` §1–§2). One row per component that OWNS a capability:
      Capability = what it lets the system DO (a verb over a domain noun, naming
-     no file). Contract = what it guarantees its consumers, in one line, stated
+     no file). Id = a short kebab-case name for that capability, unique in the map:
+     the closed vocabulary of a guide's `capabilities:` and of `sdlc_check.py
+     capability <id>` (optional column; a map without it keeps every other check).
+     Contract = what it guarantees its consumers, in one line, stated
      without naming any single consumer. Where = a path, or `path#symbol` when
      the component is smaller than its file.
      Seeded at bootstrap; a row is added or corrected in the SAME closure that
@@ -723,9 +728,9 @@ list restated here** (a hand-copied list is a cache with no invalidation). Outsi
 those areas this map is **unread, not empty**: it can never ground a MISSING
 verdict, and the corpus and graph are searched instead (`taxonomy.md` §2).
 
-| Component | Capability it owns | Contract | Where |
-|---|---|---|---|
-| ... | ... | ... | ... |
+| Component | Id | Capability it owns | Contract | Where |
+|---|---|---|---|---|
+| ... | ... | ... | ... | ... |
 
 <!-- Where is `path/to/file.py#Symbol`. Leave the placeholder row untouched until
      the map has a real component: the validator skips an all-`...` row, so a

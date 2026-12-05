@@ -13,6 +13,8 @@ Tutte le modifiche significative a questa skill saranno documentate in questo fi
 - **The design stays with the session that owns the work.** A subagent executes tasks of an approved design and never writes the analysis or the design; when its task reaches a capability whose guide its brief missed, it reads that guide whole and says so.
 - **Reviews check the evidence behind a reuse verdict.** A capability ruled existing or inadequate without the guides that treat it, or its path with every producer, is a finding.
 - **A subagent's edits are checked against the guides its session named to it.** On Claude Code, a subagent's edit is refused until it has read whole every guide its brief, or a later message from its session, names; on Claude Code it also gets the constraints of the L3 unit its session works on.
+- **Guides say which capabilities and code they cover, and one command finds a capability.** A guide can declare `capabilities:` (the Component Map's new `Id` column) and `covers:`; the router shows the ids, `sdlc_check.py capability <id>` prints the map row, the places naming it and the guides that treat it, and `validate` keeps tags and paths true. Before an edit of a covered file, at L2 or L3, you are told which guide you have not read whole. A guide chosen this way is still read whole. Once a guide is tagged and the router regenerated, a teammate on an older version gets "router not aligned" until upgrading.
+- **One command answers "what is the state of the work".** `sdlc_check.py status` shows what every unit declares of itself in every worktree and local branch, blocked units first, read-only, with nothing counted or ranked.
 
 ## [1.59.0] - 2026-12-04
 

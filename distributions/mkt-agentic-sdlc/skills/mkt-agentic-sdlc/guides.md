@@ -33,7 +33,10 @@ already cover how to do this well?*
 
 - **Scan the router, not the guides.** Read the when-to-consult descriptions in
   the guide router `ai_docs/reference/INDEX.md` **and** the agent-KB router
-  `~/.agentic-sdlc/ai_docs/reference/INDEX.md` (if present). Match by topic.
+  `~/.agentic-sdlc/ai_docs/reference/INDEX.md` (if present). Match by topic, and by
+  capability: a guide whose `capabilities:` (the router's `Capabilities` column) carries
+  the id of a capability the work rules or changes treats it, even in part. Tags,
+  `covers:` and a `## Contents` index select a guide; they never shorten its read.
   Inside a project of an agent home (`memory.md` §Agent home), orientation also
   lists the agent home's guides after the project's; precedence is project, agent
   home, agent-global, and a same-named agent-home guide is shown overridden.
@@ -263,7 +266,12 @@ the component from partial understanding.
 5. **Render per template** (`templates.md` → `## ai_docs/reference/GUIDE_[topic].md`):
    frontmatter with `source_kind` (`document` | `code`), `source`, `distilled_from`,
    `source_hash` (the snapshot's SHA-256, matching what you just computed), optional
-   `source_version`; body sections chosen from the repertoire (a `code` guide uses the
+   `source_version`; optional `capabilities: [ids]` — every capability the guide
+   treats, even in part, named by the Component Map's `Id` — and `covers: [paths or
+   globs]` — the code it describes, relative to the project root (`validate` checks
+   both). A guide declaring `capabilities:` and longer than 150 lines opens with
+   `## Contents`: one line per `##` section, `- <heading> — what it holds [ids]`,
+   rewritten whenever the guide is; body sections chosen from the repertoire (a `code` guide uses the
    comprehension repertoire — how it works / control & data flow / invariants / where
    it breaks), each with a fidelity marker.
    **Write for the two-level read**: the guide (synthesis) is small enough to
@@ -304,6 +312,9 @@ in the snapshot, never to your assumption about what the code does.
   `[source: solutions/ANALYSIS_<name>.md#P<n>]` instead of a snapshot anchor: each
   row records what the code must keep doing, as that unit enumerated and probed it,
   not an excerpt of the code.
+- **Declared exception: `## Contents`** in a guide declaring `capabilities:` carries no
+  marker: it indexes the guide's own headings, not the source. In any other guide a
+  section of that name keeps the marker duty.
 
 ## 4. Ingestion bound (T9)
 

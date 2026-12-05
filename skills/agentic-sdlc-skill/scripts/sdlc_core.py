@@ -38,6 +38,7 @@ import argparse
 import base64
 import codecs
 import contextlib
+import fnmatch
 import hashlib
 import json
 import os
@@ -691,6 +692,19 @@ def load_frontmatter(lines):
         if legacy in meta and canon not in meta:
             meta[canon] = meta[legacy]
     return meta
+
+
+def fm_list(value):
+    """A frontmatter list value (`[a, b]`, or one bare item) as a list of strings.
+    Quotes around an item are dropped; empty items are ignored."""
+    v = str(value or "").strip()
+    if v.startswith("[") and v.endswith("]"):
+        v = v[1:-1]
+    elif not v:
+        return []
+    else:
+        return [v.strip("'\"")]
+    return [x.strip().strip("'\"") for x in v.split(",") if x.strip().strip("'\"")]
 
 
 def is_shadow(path, first_line):
@@ -1357,20 +1371,30 @@ def check_kb_collisions(root, project_guides, errors, warnings):
 
 
 def build_guide_index(root):
+    guides = list_guides(root)
+    # F-110 FS8: the Capabilities column exists only once a guide declares ids, so
+    # every router generated before stays aligned with no new `index` run.
+    caps = any(fm_list(meta.get("capabilities")) for _r, _p, meta, _t in guides)
     lines = [guide_index_header(),
              "# Operative guides (generated router)",
              "",
              "One row per guide. `description` is the when-to-consult line; provenance",
              "shows what the guide was distilled from. Freshness: run `sdlc_check.py stale`.",
-             "",
-             "| Guide | Status | When to consult | Source | Source version |",
-             "|---|---|---|---|---|"]
-    for rel, p, meta, _ in list_guides(root):
-        lines.append("| `{}` | {} | {} | {} | {} |".format(
-            p.name, meta.get("status", "-") or "-",
-            (meta.get("description", "") or "-").replace("|", "\\|"),
-            (meta.get("source", "") or "-").replace("|", "\\|"),
-            meta.get("source_version", "") or "-"))
+             ""]
+    if caps:
+        lines += ["| Guide | Status | When to consult | Capabilities | Source | Source version |",
+                  "|---|---|---|---|---|---|"]
+    else:
+        lines += ["| Guide | Status | When to consult | Source | Source version |",
+                  "|---|---|---|---|---|"]
+    for rel, p, meta, _ in guides:
+        cells = [f"`{p.name}`", meta.get("status", "-") or "-",
+                 (meta.get("description", "") or "-").replace("|", "\\|")]
+        if caps:
+            cells.append(", ".join(fm_list(meta.get("capabilities"))).replace("|", "\\|") or "-")
+        cells += [(meta.get("source", "") or "-").replace("|", "\\|"),
+                  meta.get("source_version", "") or "-"]
+        lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -1750,21 +1774,32 @@ def ids_on_refs(root, max_refs=ID_SCAN_MAX_REFS):
     return out
 
 
-def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS, workstreams=False):
+def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS, workstreams=False, refs=None,
+                          full=False):
     """{(ref, path): {key: value}} -- the `id:`, `unit:` and `analysis:` lines of
     the frontmatter of every ANALYSIS and request record on the refs other than
     HEAD's commit; with `workstreams`, also the `workstream:` line of every
     audit/HANDOFF_*.md. One `git grep` per batch of refs, fixed arguments only
-    (T8). {} with no other ref; None above `max_refs` refs or when git fails."""
+    (T8). {} with no other ref; None above `max_refs` refs or when git fails.
+    F-110 FS14: `refs` reads exactly those refs; `full` keeps every frontmatter
+    line, in order, as {(ref, path): [lines]} -- for `load_frontmatter`, the one
+    reader of a document's own fields on disk and on a ref."""
     try:
-        head = (_git_out(root, "rev-parse", "HEAD") or "").strip()
-        listing = _git_out(root, "for-each-ref",
-                           "--format=%(objectname) %(objecttype) %(*objecttype) %(refname)",
-                           "refs/heads", "refs/remotes", "refs/tags")
+        if refs is not None:
+            refs = list(refs)
+            if not refs:
+                return {}
+            if len(refs) > max_refs:
+                return None
+        head = (_git_out(root, "rev-parse", "HEAD") or "").strip() if refs is None else ""
+        listing = "" if refs is not None else _git_out(
+            root, "for-each-ref",
+            "--format=%(objectname) %(objecttype) %(*objecttype) %(refname)",
+            "refs/heads", "refs/remotes", "refs/tags")
         if listing is None:
             return None
-        refs = []
-        for line in listing.split("\n"):
+        refs = refs if refs is not None else []
+        for line in listing.split("\n") if listing else []:
             parts = line.split(" ")
             if len(parts) == 3:                     # %(*objecttype) empty: not a tag
                 parts.insert(2, "")
@@ -1789,7 +1824,8 @@ def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS, workstreams=False):
         for i in range(0, len(refs), ID_SCAN_REFS_PER_CALL):   # command-line length
             r = subprocess.run(
                 ["git", "-c", "core.quotePath=false", "grep", "-z", "-n", "-I", "-E",
-                 (r"^(id|unit|analysis|workstream):|^---\s*$" if workstreams
+                 (r"^[A-Za-z_][A-Za-z0-9_-]*:|^---\s*$" if full
+                  else r"^(id|unit|analysis|workstream):|^---\s*$" if workstreams
                   else r"^(id|unit|analysis):|^---\s*$"), *refs[i:i + ID_SCAN_REFS_PER_CALL],
                  "--", f"{docs}/solutions/ANALYSIS_*.md", f"{docs}/audit/requests/REQUEST_*.md",
                  *([f"{docs}/audit/HANDOFF_*.md"] if workstreams else [])],
@@ -1807,7 +1843,7 @@ def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS, workstreams=False):
             continue
         ref, path = parts[0].split(":", 1)          # a ref name cannot hold ':'
         content = parts[2].rstrip("\r")
-        st = per.setdefault((ref, path), {"fences": 0, "kv": {}})
+        st = per.setdefault((ref, path), {"fences": 0, "kv": {}, "lines": []})
         if int(parts[1]) == 1 and content.strip() == "---":
             st["fences"] = 1                        # frontmatter opens on line 1
         elif st["fences"] == 1 and content.strip() == "---":
@@ -1815,6 +1851,9 @@ def _ref_unit_frontmatter(root, max_refs=ID_SCAN_MAX_REFS, workstreams=False):
         elif st["fences"] == 1:
             key, _, val = content.partition(":")
             st["kv"].setdefault(key, val.strip())
+            st["lines"].append(content)
+    if full:
+        return {key: st["lines"] for key, st in per.items()}
     return {key: st["kv"] for key, st in per.items()}
 
 
@@ -1967,16 +2006,15 @@ MAP_SECTION_RE = re.compile(r"^#{2,3}[ \t]+Component Map\b.*?$(.*?)(?=^#{1,3}[ \
                             re.M | re.S | re.I)
 
 
-def map_where_refs(arch_text):
-    """Normalized, symbol-stripped paths from the Component Map's 'Where' column
-    ONLY -- never from the whole document. Harvesting the whole file let the
-    canonical template's own '## Directory Structure' backticks satisfy the check
-    and silently disable it on every project that fills that section in.
-    Returns None when the document has no Component Map at all."""
-    m = MAP_SECTION_RE.search(arch_text)
+def component_map_rows(text):
+    """The Component Map as (header cells lowered, [data row cells]), or None when
+    the document has no Component Map. The one parser of that table (F-110 FS7):
+    the first non-separator row is the header, every later one a data row, raw --
+    each consumer applies its own filter (placeholder, ragged)."""
+    m = MAP_SECTION_RE.search(text)
     if not m:
         return None
-    refs, where_idx = [], None
+    header, rows = None, []
     for ln in m.group(1).splitlines():
         ln = ln.strip()
         if not ln.startswith("|"):
@@ -1984,12 +2022,58 @@ def map_where_refs(arch_text):
         cells = [c.strip() for c in ln.strip("|").split("|")]
         if len(cells) < 2 or not cells[0] or set(cells[0]) <= {"-", ":"}:
             continue
-        if where_idx is None:
-            lowered = [c.lower() for c in cells]
-            if "where" not in lowered:
-                return []          # no Where column: nothing is mapped
-            where_idx = lowered.index("where")
+        if header is None:
+            header = [c.lower() for c in cells]
             continue
+        rows.append(cells)
+    return (header or [], rows)
+
+
+def _map_column(header, *names):
+    """Index of the first header cell equal to, or starting with, one of `names`."""
+    for name in names:
+        for i, h in enumerate(header):
+            if h == name or h.startswith(name + " "):
+                return i
+    return None
+
+
+def capability_rows(text):
+    """The map's rows as dicts {component, id, capability, contract, where} when it
+    has an `Id` column (F-110 FS7); None without a map or without that column.
+    The template's all-placeholder row and ragged rows are not capabilities."""
+    parsed = component_map_rows(text)
+    if parsed is None:
+        return None
+    header, rows = parsed
+    idx = _map_column(header, "id")
+    if idx is None:
+        return None
+    cols = {"component": 0, "id": idx, "capability": _map_column(header, "capability"),
+            "contract": _map_column(header, "contract"), "where": _map_column(header, "where")}
+    out = []
+    for cells in rows:
+        if len(cells) != len(header) or all(c in ("", "...", "…") for c in cells):
+            continue
+        out.append({k: (cells[i] if i is not None else "") for k, i in cols.items()})
+    return out
+
+
+def map_where_refs(arch_text):
+    """Normalized, symbol-stripped paths from the Component Map's 'Where' column
+    ONLY -- never from the whole document. Harvesting the whole file let the
+    canonical template's own '## Directory Structure' backticks satisfy the check
+    and silently disable it on every project that fills that section in.
+    Returns None when the document has no Component Map at all."""
+    parsed = component_map_rows(arch_text)
+    if parsed is None:
+        return None
+    header, rows = parsed
+    if "where" not in header:
+        return []          # no Where column: nothing is mapped
+    where_idx = header.index("where")
+    refs = []
+    for cells in rows:
         if where_idx < len(cells):
             for _ref, path_part, _sym in _map_refs(cells[where_idx]):
                 refs.append(path_part.lstrip("./").strip("/"))
@@ -2025,6 +2109,92 @@ def _map_refs(where):
     return out
 
 
+COVERS_GLOB_CAP = 2000     # F-110 T1: matches of one `covers:` glob, then it stops
+GUIDE_CONTENTS_LINES = 150  # F-110 FS8: a tagged guide longer than this carries ## Contents
+
+
+def covers_matches(root, pattern):
+    """Files and directories one `covers:` entry names under `root`, or None when the
+    entry leaves the root (T1: never globbed then). Every match is confined again --
+    one reached through a link out of the root is dropped -- and a glob stops at
+    COVERS_GLOB_CAP matches."""
+    pattern = str(pattern).replace("\\", "/").strip()
+    if not pattern or confine_under(root, re.sub(r"[*?\[\]]", "x", pattern)) is None:
+        return None
+    target = root / pattern
+    try:
+        if not any(c in pattern for c in "*?["):
+            return [target] if target.exists() else []
+        out = []
+        for m in root.glob(pattern):
+            if confine_under(root, m.relative_to(root).as_posix()) is None:
+                continue
+            try:
+                m.resolve().relative_to(root.resolve())
+            except (ValueError, OSError):
+                continue          # a link out of the root
+            out.append(m)
+            if len(out) >= COVERS_GLOB_CAP:
+                break
+        return out
+    except (ValueError, OSError):
+        return []
+
+
+def _guide_contents(text):
+    """The lines of a guide's `## Contents` section, or None without one."""
+    m = re.search(r"^##[ \t]+Contents[ \t]*$(.*?)(?=^##?[ \t]+\S|\Z)", text, re.M | re.S)
+    if not m:
+        return None
+    return [ln.strip() for ln in m.group(1).splitlines() if ln.strip().startswith("-")]
+
+
+def check_guide_coverage(root, guides, errors, warnings, advisories):
+    """F-110 FS10: the metadata that selects guides stays true. A `covers:` entry
+    leaving the root is an error (the `distilled_from` rule); an id no map row has,
+    or a `covers:` matching nothing, a warning; the `## Contents` checks are
+    advisories and apply only to a guide declaring `capabilities:`, so nothing in a
+    guide written before this change can turn `--strict` red."""
+    arch = ai_path(root, "strategic", "architecture.md")
+    rows = capability_rows(read_text(arch)) if arch.is_file() else None
+    vocab = {r["id"] for r in rows} if rows is not None else None
+    for rel, p, meta, text in guides:
+        ids = fm_list(meta.get("capabilities"))
+        if vocab is not None:
+            for cid in ids:
+                if cid not in vocab:
+                    warnings.append(f"{rel}: capability '{cid}' is not an Id of the Component "
+                                    "Map (strategic/architecture.md) -- add the row or fix the tag")
+        for entry in fm_list(meta.get("covers")):
+            found = covers_matches(root, entry)
+            if found is None:
+                errors.append(f"{rel}: covers '{entry}' is absolute, contains '..', or resolves "
+                              "outside the project root: rejected")
+            elif not found:
+                warnings.append(f"{rel}: covers '{entry}' matches nothing in the project -- "
+                                "the code moved or the entry is wrong")
+        if not ids:
+            continue
+        contents = _guide_contents(text)
+        if contents is None:
+            if text.count("\n") > GUIDE_CONTENTS_LINES:
+                advisories.append(f"{rel}: over {GUIDE_CONTENTS_LINES} lines with capabilities "
+                                  "and no ## Contents -- add one line per section with its ids "
+                                  "(guides.md §2)")
+            continue
+        headings = {h.strip() for h in re.findall(r"^##[ \t]+(.+)$", text, re.M)}
+        for line in contents:
+            head = re.split(r"\s+[—-]\s+", line[1:].strip(), maxsplit=1)[0].strip()
+            if head and head not in headings:
+                advisories.append(f"{rel}: ## Contents names '{head}', which is no ## section "
+                                  "of the guide")
+            for cid in re.findall(r"\[([^\]]*)\]\s*$", line)[:1]:
+                for one in fm_list(f"[{cid}]"):
+                    if vocab is not None and one not in vocab:
+                        advisories.append(f"{rel}: ## Contents line '{head}' names capability "
+                                          f"'{one}', not an Id of the Component Map")
+
+
 def check_component_map(root, text, advisories):
     """Anti-rot for the '## Component Map' of strategic/architecture.md
     (architect.md): every path-shaped backticked ref in the 'Where' column must
@@ -2032,24 +2202,20 @@ def check_component_map(root, text, advisories):
     in a matched file. This is the map's equivalent of the guides' source_hash.
     ADVISORY: a freshness signal, never a gate -- not even under --strict (the
     accepted ceremony budget was a warning, not a blocked pipeline)."""
-    m = MAP_SECTION_RE.search(text)   # one regex for both checks: they cannot drift
-    if not m:
+    parsed = component_map_rows(text)   # one parser for every check: they cannot drift
+    if parsed is None:
         return
-    rows = [ln.strip() for ln in m.group(1).splitlines() if ln.strip().startswith("|")]
-    where_idx, header_cells, checked, data_rows, ragged = None, 0, 0, 0, 0
-    for row in rows:
-        cells = [c.strip() for c in row.strip("|").split("|")]
-        if len(cells) < 2 or not cells[0] or set(cells[0]) <= {"-", ":"}:
-            continue
-        if where_idx is None:  # the first non-separator row is the header
-            lowered = [c.lower() for c in cells]
-            if "where" not in lowered:
-                advisories.append("strategic/architecture.md: Component Map has no 'Where' "
-                                  "column in its header -- the anti-rot check cannot run; "
-                                  "give the table a Where column of `path/to/file#Symbol` refs")
-                return
-            where_idx, header_cells = lowered.index("where"), len(cells)
-            continue
+    header, rows = parsed
+    if not header:
+        return
+    if "where" not in header:
+        advisories.append("strategic/architecture.md: Component Map has no 'Where' "
+                          "column in its header -- the anti-rot check cannot run; "
+                          "give the table a Where column of `path/to/file#Symbol` refs")
+        return
+    where_idx, header_cells, checked, data_rows, ragged = header.index("where"), len(header), 0, 0, 0
+    id_idx, seen_ids = _map_column(header, "id"), set()
+    for cells in rows:
         if all(c in ("", "...", "…") for c in cells):
             continue                      # untouched template placeholder row
         data_rows += 1
@@ -2057,6 +2223,12 @@ def check_component_map(root, text, advisories):
             ragged += 1
             continue
         component, where = cells[0], cells[where_idx]
+        if id_idx is not None and cells[id_idx]:
+            if cells[id_idx] in seen_ids:
+                advisories.append(f"strategic/architecture.md: Component Map row '{component}': "
+                                  f"duplicate Id '{cells[id_idx]}' -- an id names one "
+                                  "capability; give this row its own")
+            seen_ids.add(cells[id_idx])
         for ref, path_part, symbol in _map_refs(where):
             checked += 1
             if confine_under(root, re.sub(r"[*?\[\]]", "x", path_part)) is None:
@@ -2289,7 +2461,12 @@ def cmd_validate(root, strict=False, hybrid=False):
         # (b) per-section fidelity markers: every '## ' section body must carry a marker
         body = text.split("---", 2)[-1]
         sections = re.split(r"^##\s+", body, flags=re.M)[1:]
-        unmarked = [s.splitlines()[0].strip() for s in sections if not GUIDE_MARKER_RE.search(s)]
+        tagged = bool(fm_list(meta.get("capabilities")))
+        # F-110 FS8: in a guide declaring `capabilities:`, `## Contents` is an index of
+        # the guide's own headings -- the one section that carries no marker.
+        unmarked = [s.splitlines()[0].strip() for s in sections
+                    if not GUIDE_MARKER_RE.search(s)
+                    and not (tagged and s.splitlines()[0].strip() == "Contents")]
         if unmarked:
             warnings.append(f"{rel}: section(s) without [source: ...] / [not covered by source] marker: "
                             + "; ".join(unmarked[:5]))
@@ -2298,6 +2475,7 @@ def cmd_validate(root, strict=False, hybrid=False):
         if df and confine_under(root, df) is None:
             errors.append(f"{rel}: distilled_from '{df}' is absolute, contains '..', or resolves "
                           "outside the project root: rejected")
+    check_guide_coverage(root, guides, errors, warnings, advisories)
     check_kb_collisions(root, guides, errors, warnings)
     # guide-router alignment (mirror of the root-manifest check)
     gidx = ai_path(root, "reference", "INDEX.md")
@@ -4111,6 +4289,372 @@ def constraints_hook_context(payload, root=None, docs_name=None):
     return "\n".join(out) if out else None
 
 
+WALK_FILE_CAP = 20000          # F-110 T5: files the walk without git reads, then stops
+WALK_FILE_MAX = 1024 * 1024    # a larger file is not searched
+WALK_SKIP_DIRS = {"node_modules", "__pycache__", "venv", ".venv"}
+CAPABILITY_LINES = 200         # F-110 FS9: the text search stops here and says so
+GUIDE_NOTES_MAX = 3            # F-110 FS11: note lines before the constraints
+
+
+def _walk_uses(root, symbol, limit):
+    """`path:line` where `symbol` appears as a whole word, by a bounded walk of the
+    project (no git): hidden and vendored directories skipped, links and junctions
+    never followed, files over WALK_FILE_MAX or binary skipped, WALK_FILE_CAP files
+    at most (T5). The symbol is a fixed string, never a pattern."""
+    word = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(symbol) + r"(?![A-Za-z0-9_])")
+    out, files = [], 0
+    base = Path(root)
+    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+        d = Path(dirpath)
+        dirnames[:] = sorted(n for n in dirnames
+                             if not n.startswith(".") and n not in WALK_SKIP_DIRS
+                             and not os.path.islink(d / n)
+                             and not (hasattr(Path, "is_junction") and (d / n).is_junction()))
+        for name in sorted(filenames):
+            f = d / name
+            if name.startswith(".") or os.path.islink(f):
+                continue
+            files += 1
+            if files > WALK_FILE_CAP:
+                return out
+            try:
+                if f.stat().st_size > WALK_FILE_MAX:
+                    continue
+                data = f.read_bytes()
+            except OSError:
+                continue
+            if b"\0" in data[:8192]:
+                continue
+            rel = f.relative_to(base).as_posix()
+            for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+                if word.search(line):
+                    out.append(f"{rel}:{n}")
+                    if len(out) >= limit:
+                        return out
+    return out
+
+
+def text_uses(root, symbol, limit=CAPABILITY_LINES):
+    """`path:line` of the places that name `symbol`, by fixed-string whole-word text
+    search: `git grep -F -w` over tracked files, fixed arguments (T3), or the bounded
+    walk without git. Names found by text, never semantics."""
+    if git_available(root):
+        try:
+            r = subprocess.run(["git", "-c", "core.quotePath=false", "grep", "-n", "-I", "-F",
+                                "-w", "-e", symbol, "--", "."], cwd=str(root),
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=60)
+        except Exception:
+            r = None
+        if r is not None and r.returncode in (0, 1):
+            out = []
+            for line in r.stdout.splitlines():
+                path, _, rest = line.partition(":")
+                num = rest.partition(":")[0]
+                if path and num.isdigit():
+                    out.append(f"{path}:{num}")
+                    if len(out) >= limit:
+                        break
+            return out
+    return _walk_uses(root, symbol, limit)
+
+
+def _covers_path(root, entry, rel):
+    """True when the `covers:` entry names the project-relative path `rel` (a file,
+    a directory above it, or a glob). An entry leaving the root names nothing (T1)."""
+    e = str(entry).replace("\\", "/").strip().strip("/")
+    if not e or confine_under(root, re.sub(r"[*?\[\]]", "x", e)) is None:
+        return False
+    return rel == e or rel.startswith(e + "/") or fnmatch.fnmatchcase(rel, e)
+
+
+def _print_vocabulary(rows):
+    for r in rows:
+        print(f"  {r['id']} — {r['capability']}")
+
+
+def cmd_capability(root, ident=None):
+    """F-110 FS9: one lookup per capability -- the map row, the places that name its
+    symbols by text search, the guides that treat it. Computed on demand, never
+    stored; a guide it names is still read whole."""
+    if not require_ai_docs(root, "capability"):
+        return 1
+    arch = ai_path(root, "strategic", "architecture.md")
+    text = read_text(arch) if arch.is_file() else ""
+    if component_map_rows(text) is None:
+        print(f"No Component Map in {docs_dir()}/strategic/architecture.md: the capability "
+              "lookup reads its ids (templates.md §Component Map).")
+        return 1
+    rows = capability_rows(text)
+    if rows is None:
+        print("The Component Map has no Id column: add one id per row (templates.md "
+              "§Component Map) to name capabilities.")
+        return 1
+    if not ident:
+        print("Capability ids of the Component Map:")
+        _print_vocabulary(rows)
+        return 0
+    row = next((r for r in rows if r["id"] == ident), None)
+    if row is None:
+        print(f"Unknown capability '{ident}'. The ids of the Component Map:")
+        _print_vocabulary(rows)
+        return 1
+    print(f"# Capability {row['id']}")
+    print(f"Component: {row['component']}")
+    print(f"Capability: {row['capability']}")
+    print(f"Contract: {row['contract']}")
+    print(f"Where: {row['where']}")
+    print()
+    print("## Places that name its symbols -- text search: names, not semantics. devPNT "
+          "find_symbol_usages is the better instrument where present; architect.md §2 "
+          "asks for both.")
+    left, any_symbol = CAPABILITY_LINES, False
+    refs = _map_refs(row["where"])
+    for _ref, path_part, symbol in refs:
+        if not symbol:
+            continue
+        any_symbol = True
+        hits = text_uses(root, symbol, left + 1)
+        print(f"### {symbol}")
+        for h in hits[:left]:
+            print(f"- {h}")
+        if len(hits) > left:
+            print(f"More places exist; narrow it: git grep -n -F -w -e {symbol} -- <path>")
+            left = 0
+            break
+        left -= len(hits)
+        if not hits:
+            print("- none found")
+    if not any_symbol:
+        print("- the row's Where names no #Symbol: nothing to search by name")
+    print()
+    print("## Guides that treat it (read each whole before ruling)")
+    paths = [pp.lstrip("./").strip("/") for _r, pp, _s in refs]
+    shown = False
+    for rel, gp, meta, gtext in list_guides(root):
+        ids = fm_list(meta.get("capabilities"))
+        why = []
+        if ident in ids:
+            why.append("capabilities")
+        covered = [pp for pp in paths
+                   if any(_covers_path(root, e, pp) for e in fm_list(meta.get("covers")))]
+        if covered:
+            why.append("covers " + ", ".join(covered))
+        if not why:
+            continue
+        shown = True
+        print(f"- {gp.name} ({'; '.join(why)})")
+        for line in _guide_contents(gtext) or []:
+            if re.search(r"\[[^\]]*\b" + re.escape(ident) + r"\b[^\]]*\]\s*$", line):
+                print(f"    {line}")
+    if not shown:
+        print("- none tagged with it or covering its paths: the router lines remain the lookup")
+    return 0
+
+
+STATUS_GROUPS = (("BLOCKED", ("BLOCKED",)), ("PLANNED", ("PLANNED",)),
+                 ("IN_PROGRESS", ("IN_PROGRESS", "PROGRESS")),
+                 ("PAUSED", ("PAUSED", "ON_HOLD")), ("COMPLETED", ("COMPLETED",)),
+                 ("CANCELLED", ("CANCELLED",)))
+STATUS_OTHER = "other status"
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+def _status_group(status):
+    m = re.match(r"[\s\"'*]*([A-Za-z_]+)", str(status or ""))
+    word = m.group(1).upper() if m else ""
+    for group, words in STATUS_GROUPS:
+        if word in words:
+            return group
+    return STATUS_OTHER
+
+
+def _status_location(handoffs, analyses):
+    """Rows of one location: [(meta, analysis status or None, [findings])] from its
+    HANDOFF frontmatters {name: meta} and ANALYSIS frontmatters [meta]."""
+    by_id = {}
+    for meta in analyses:
+        m = UNIT_ID_RE.search(str(meta.get("id") or ""))
+        if m:
+            by_id.setdefault(m.group(1), str(meta.get("status") or "").strip())
+    seen, out = {}, []
+    for name, meta in sorted(handoffs.items()):
+        ws = str(meta.get("workstream") or "").strip()
+        if not ws:
+            continue
+        findings = [f"missing registry key '{k}'" for k in REGISTRY_KEYS if not meta.get(k)]
+        upd = str(meta.get("updated") or "").strip().strip("'\"")
+        if upd and parse_iso(upd) is None:
+            findings.append(f"updated '{upd}' is not a date")
+        m = re.match(r"[\s\"'*]*([A-Za-z]+)(?![A-Za-z_])", str(meta.get("status") or ""))
+        if m and m.group(1).upper() in CLOSED_WORKSTREAM_STATUSES:
+            findings.append(f"status begins with {m.group(1).upper()}: a workstream file "
+                            "exists while the work is open -- this one should have been "
+                            "deleted at closure")
+        if ws in seen:
+            findings.append(f"the same workstream is declared by {seen[ws]} here too")
+        seen.setdefault(ws, name)
+        out.append((meta, by_id.get(_leading_unit_id(ws)), findings))
+    return out
+
+
+def _status_disk(root):
+    aud, sol = ai_path(root, "audit"), ai_path(root, "solutions")
+    handoffs = {p.name: meta for p, meta in list_workstreams(root)} if aud.is_dir() else {}
+    analyses = ([load_frontmatter(read_text(p).splitlines())
+                 for p in sorted(sol.glob("ANALYSIS_*.md"))] if sol.is_dir() else [])
+    return _status_location(handoffs, analyses)
+
+
+def cmd_status(root):
+    """F-110 FS14: the state every unit declares of itself, in this checkout, every
+    other worktree and every local branch no worktree has checked out -- read-only,
+    grouped by the HANDOFF's own status (blocked first, then the lifecycle, then
+    one group for any other value), the most recently `updated:` first. Nothing
+    computed: no count, total, age or rank (Vision, state view)."""
+    if not require_ai_docs(root, "status"):
+        return 1
+    locations = [("this checkout", _status_disk(root))]
+    notes = []
+    top = (_git_out(root, "rev-parse", "--show-toplevel") or "").strip() if git_available(root) else ""
+    if top:
+        try:
+            rel = Path(root).resolve().relative_to(Path(top).resolve())
+        except ValueError:
+            rel = Path(".")
+        listing = _git_out(root, "worktree", "list", "--porcelain") or ""
+        checked, wt = set(), None
+        for line in listing.splitlines() + [""]:
+            if line.startswith("worktree "):
+                wt = line[len("worktree "):].strip()
+            elif line.startswith("branch "):
+                checked.add(line[len("branch "):].strip())
+            elif not line.strip() and wt:
+                try:
+                    same = Path(wt).resolve() == Path(top).resolve()
+                except OSError:
+                    same = False
+                if not same:
+                    other = Path(wt) / rel
+                    if ai_path(other).is_dir():
+                        locations.append((f"worktree {wt}", _status_disk(other)))
+                wt = None
+        heads = (_git_out(root, "for-each-ref", "--format=%(refname)", "refs/heads") or "")
+        branches = [h.strip() for h in heads.splitlines() if h.strip() and h.strip() not in checked]
+        if branches:
+            per = _ref_unit_frontmatter(root, workstreams=True, refs=branches, full=True)
+            if per is None:
+                notes.append("branches not read: more refs than the scan reads, or git failed")
+            else:
+                docs = docs_dir()
+                for ref in branches:
+                    handoffs, analyses = {}, []
+                    for (r, path), lines in per.items():
+                        if r != ref:
+                            continue
+                        meta = load_frontmatter(["---", *lines, "---"])
+                        name = path.replace("\\", "/").rsplit("/", 1)[-1]
+                        if path.replace("\\", "/").startswith(f"{docs}/audit/HANDOFF_"):
+                            handoffs[name] = meta
+                        elif name.startswith("ANALYSIS_"):
+                            analyses.append(meta)
+                    if handoffs:
+                        short = re.sub(r"^refs/heads/", "", ref)
+                        locations.append((f"branch {short}", _status_location(handoffs, analyses)))
+    merged = {}
+    for label, rows in locations:
+        for meta, analysis, findings in rows:
+            key = (tuple(str(meta.get(k) or "") for k in (*REGISTRY_KEYS, "updated")),
+                   analysis, tuple(findings))
+            merged.setdefault(key, (meta, analysis, findings, []))[3].append(label)
+    clean = lambda s: _CONTROL_RE.sub("", str(s or "")).strip()  # noqa: E731 (T2)
+    print("Declared state of the units: each row is what its documents declare, not verified.")
+    for note in notes:
+        print(f"[note] {note}")
+    groups = [g for g, _w in STATUS_GROUPS] + [STATUS_OTHER]
+    for group in groups:
+        items = [v for v in merged.values() if _status_group(v[0].get("status")) == group]
+        if not items:
+            continue
+        items.sort(key=lambda v: str(v[0].get("workstream") or ""))
+        items.sort(key=lambda v: parse_iso(str(v[0].get("updated") or "").strip().strip("'\""))
+                   or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+        print(f"\n## {group}")
+        for meta, analysis, findings, labels in items:
+            print(f"- {clean(meta.get('workstream'))} · {clean(meta.get('level'))} · "
+                  f"{clean(meta.get('branch'))} · {clean(meta.get('status'))} · "
+                  f"updated {clean(meta.get('updated')) or '-'} -- {clean(meta.get('next'))}")
+            if analysis:
+                print(f"  analysis: {clean(analysis)}")
+            print(f"  at: {'; '.join(clean(x) for x in labels)}")
+            for f in findings:
+                print(f"  [finding] {clean(f)}")
+    return 0
+
+
+def guide_note_lines(payload, root=None, docs_name=None):
+    """F-110 FS11: `[sdlc note]` lines for an edited file a guide's `covers:` names
+    and the editor has not read whole. At a declared L2 or L3 only: the level is
+    the session's (a Claude Code subagent's orchestrating session), the reads are the
+    editor's own, from assistant tool calls only (P4). Silent for a Codex subagent.
+    Never a refusal; at most GUIDE_NOTES_MAX lines."""
+    tool = payload.get("tool_name")
+    if tool == "apply_patch":
+        if payload.get("agent_id"):
+            return []
+        paths = [e["path"] for e in hook_edits(payload) or []]
+    elif tool in VERDICT_EDIT_TOOLS:
+        inp = payload.get("tool_input") or {}
+        target = inp.get("file_path") or inp.get("notebook_path")
+        paths = [target] if isinstance(target, str) and target else []
+    else:
+        return []
+    transcript = payload.get("transcript_path")
+    if not paths or not transcript:
+        return []
+    level_from = reads_from = transcript
+    sub = subagent_transcript(payload)
+    if sub is not None:
+        if sub["session"] is None or sub["own"] is None:
+            return []
+        level_from, reads_from = str(sub["session"]), str(sub["own"])
+    out, work, facts = [], None, None
+    for target in paths:
+        proj = hook_project(target, root, docs_name)
+        if proj is None:
+            continue
+        rel = project_relative(proj, target)
+        if not rel:
+            continue
+        covering = [(gp, meta) for _r, gp, meta, _t in list_guides(proj)
+                    if any(_covers_path(proj, e, rel) for e in fm_list(meta.get("covers")))]
+        if not covering:
+            continue
+        if work is None:
+            work = transcript_work(level_from) or {}
+            if work.get("level") not in ("2", "3"):
+                return []
+            facts = transcript_facts(reads_from) or {"read": {}}
+        for gp, _meta in covering:
+            if _read_whole(facts["read"].get(gp.name), _guide_lines(gp)):
+                continue
+            line = _clip(f"[sdlc note] {gp.name} covers {rel} and was not read whole here.")
+            if line not in out:
+                out.append(line)
+            if len(out) >= GUIDE_NOTES_MAX:
+                return out
+    return out
+
+
+def join_hook_context(notes, context):
+    """The recall hook's one context: at most GUIDE_NOTES_MAX notes first, then the
+    constraints exactly as `constraints_hook_context` built them (their own
+    CONSTRAINTS_HOOK_LINES budget, closing sentence last), never trimmed by a note."""
+    notes = list(notes or [])[:GUIDE_NOTES_MAX]
+    lines = notes + (context.splitlines() if context else [])
+    return "\n".join(lines) if lines else None
+
+
 def cmd_constraints_hook(args):
     """PreToolUse hook: print a context-only JSON or nothing. Always 0 -- exit 2
     would block the edit, and the wired command adds `; exit 0` for validators
@@ -4121,6 +4665,11 @@ def cmd_constraints_hook(args):
             return 0
         root = Path(args.root).resolve() if args.root else None
         context = constraints_hook_context(payload, root, getattr(args, "docs_dir", None))
+        try:
+            notes = guide_note_lines(payload, root, getattr(args, "docs_dir", None))
+        except Exception:
+            notes = []
+        context = join_hook_context(notes, context)
         if context:
             print(json.dumps({"hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
@@ -4686,12 +5235,16 @@ def _orient_router_lines(text):
     """One line per guide from the generated router; a hand-written one as written."""
     if not re.search(r"GENERATED by \S+ index - do not edit by hand", text):
         return text.splitlines()
-    rows = []
+    rows, caps = [], False
     for line in text.splitlines():
         cells = _table_cells(line)
-        if not cells or len(cells) < 3 or cells[0] == "Guide":
+        if not cells or len(cells) < 3:
             continue
-        rows.append(f"- {cells[0]} ({cells[1]}) -- {cells[2]}")
+        if cells[0] == "Guide":
+            caps = len(cells) > 3 and cells[3] == "Capabilities"
+            continue
+        ids = f" [{cells[3]}]" if caps and len(cells) > 3 and cells[3] not in ("", "-") else ""
+        rows.append(f"- {cells[0]} ({cells[1]}){ids} -- {cells[2]}")
     return rows or ['no guides yet -- the router verdict is "no match"']
 
 
@@ -6250,6 +6803,14 @@ def main(argv=None):
                     help="PreToolUse hook: read the payload from stdin, print context only "
                          "(fail-open, always exit 0)")
 
+    capp = sub.add_parser("capability", parents=[common],
+                          help="a capability's map row, the places naming its symbols (text "
+                               "search) and the guides that treat it (F-110)")
+    capp.add_argument("id", nargs="?", default=None,
+                      help="a Component Map Id; without it, the list of ids")
+    sub.add_parser("status", parents=[common],
+                   help="the state every unit declares, in every worktree and local branch, "
+                        "read-only (F-110)")
     sub.add_parser("benefit", parents=[common],
                    help="report what the review gates caught (and what the "
                         "doctrine costs to read) -- a report, never a gate: "
@@ -6342,6 +6903,10 @@ def main(argv=None):
         return cmd_mark(root, args.paths, args.note)
     if args.cmd == "benefit":
         return cmd_benefit(root)
+    if args.cmd == "capability":
+        return cmd_capability(root, args.id)
+    if args.cmd == "status":
+        return cmd_status(root)
     if args.cmd == "constraints":
         return cmd_constraints(root, args)
     if args.cmd == "migrate":

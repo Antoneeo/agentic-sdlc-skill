@@ -8,6 +8,8 @@
 - **A Vision's Non-Goals say what you do not pursue, not what is forbidden.** `vision.md` and the templates stop calling them prohibitions; a behaviour that must never happen goes in the Invariants. A step through a Non-Goal's territory that is the best way to a Goal is a necessary passage the owner rules; a Non-Goal that keeps needing passages is amended instead.
 - **The design stays with the session that owns the work.** A subagent executes tasks of an approved design and never writes the analysis or the design; when its task reaches a capability whose guide its brief missed, it reads that guide whole and says so.
 - **A subagent's edits are checked against the guides its session named to it.** Where the edit check is wired, a subagent's edit is refused until it has read whole every guide its brief, or a later message from its session, names.
+- **Guides say which capabilities and code they cover, and one command finds a capability.** A guide can declare `capabilities:` (ids from the Component Map) and `covers:`; `sdlc_check.py capability <id>` prints the map row, the places naming it and the guides that treat it, and `validate` keeps tags and paths true. A guide chosen this way is still read whole.
+- **One command answers "what is the state of the work".** `sdlc_check.py status` shows what every unit declares of itself in every worktree and local branch, blocked units first, read-only, with nothing counted or ranked.
 
 ## [0.1.0-beta.26] - 2026-12-04
 

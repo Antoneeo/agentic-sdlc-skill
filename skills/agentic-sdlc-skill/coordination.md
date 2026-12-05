@@ -249,10 +249,10 @@ steps it left to the coordinator (§2).
 
 The coordinator checks each claim on the diff and the run output, never on the
 message (`review.md`, an unproven completion claim), then tells the owner what is
-done, what is left and what needs them. Asked for the state of the work, it reads
-each part's HANDOFF row and ANALYSIS status in its worktree or branch, without
-switching checkouts, and answers with what the parts declare — nothing computed, no
-count, rank or age.
+done, what is left and what needs them. Asked for the state of the work, it runs
+`sdlc_check.py status` — each part's HANDOFF row and ANALYSIS status in every worktree
+and branch, read without switching checkouts — and answers with what the parts
+declare — nothing computed, no count, rank or age.
 
 **No stop without an owner's choice.** Every session — a part, the coordinator, a
 session working alone — waits only on a choice or clarification only the owner can

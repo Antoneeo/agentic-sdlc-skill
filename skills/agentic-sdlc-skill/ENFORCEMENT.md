@@ -148,6 +148,16 @@ judged is its orchestrating one (F-111); any other subagent, every Codex subagen
 included, gets no recall. A file written from the shell never reaches
 it: for that file the agent runs `constraints --file` itself (SKILL.md Phase 4).
 
+The same hook also adds a note when a guide's `covers:` names the edited file and the
+editor has not read that guide whole (F-110): `[sdlc note] GUIDE_x.md covers <path>
+and was not read whole here.` At most three, before the constraints, which keep their
+own 15 lines. Only at a declared L2 or L3 (the session's level; for a Claude Code
+subagent, its orchestrating session's), with the reads taken from the editor's own
+transcript; silent at L1, with no level declared, on a file no guide covers, and for a
+Codex subagent. A note, never a refusal. Cost: the hook reads the guides' frontmatter
+on every edit of a project with guides, and the transcripts only when a guide covers
+the file.
+
 Cost: up to 15 lines of context on a bound edit at L3 (owner-accepted,
 `REQUEST_working_model.md` R12 (b)), zero tokens at any other level; and about 0.25 s
 per edit in every project, the hook's own process (owner-accepted, R15). Installing the package wires it machine-wide on

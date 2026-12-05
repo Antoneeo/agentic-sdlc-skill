@@ -6,6 +6,8 @@ source: F-057 shared memory excerpts plus F-058 current marketing and course ent
 distilled_from: ai_docs/reference/.sources/shared-project-memory-course-creator.md
 source_hash: 63fa202571121bf5b23bc9b3c7b92c2da0b0d5dbf960c3ae9efae3d2eace132f
 topics: [shared-memory, validation, domain-routing]
+capabilities: [shared-project-memory, validator-entry-points]
+covers: [skills/agentic-sdlc-skill/scripts/knowledge.py]
 ---
 # Guide: Shared project memory
 

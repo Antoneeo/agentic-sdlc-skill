@@ -55,9 +55,13 @@ verdict.** Nothing there has been looked at yet, and "the inventory does not men
 it" is the reasoning that builds a second copy of a component that already exists.
 
 **Searching for an owner**, before any verdict, in this order:
-1. the capability's Component Map row;
-2. the guides whose router line names the capability — its noun, a synonym or its
-   verb, the same terms the text search uses — each read whole;
+1. the capability's Component Map row — where the map has an `Id` column,
+   `sdlc_check.py capability <id>` prints it with the places that name its symbols (by
+   text, not semantics) and the guides tagged with the id or covering its paths
+   (`capability` alone lists the ids);
+2. the guides tagged with the capability's id, or whose router line names the
+   capability — its noun, a synonym or its verb, the same terms the text search uses —
+   each read whole;
 3. the project's summary index where one is present (devPNT `search_summaries` /
    `get_summaries`);
 4. text search of the repository (minus SKIPPED areas) for the domain noun, at least

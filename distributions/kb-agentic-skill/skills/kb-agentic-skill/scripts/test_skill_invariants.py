@@ -2482,7 +2482,26 @@ class F110_CapabilityWideView(unittest.TestCase):
         self.assertNotIn("Whether to resume the part is the owner's call", c)
         m = self._code("method.md")
         self.assertNotIn("[F-1", m)
-        self.assertNotIn("sdlc_check.py status", m)
+        # increment 2 (R37): the coordinator answers the state question with `status`,
+        # and the session's tools name `capability`
+        self.assertIn("Run `sdlc_check.py status`", m)
+        self.assertIn("`capability`", m)
+        self.assertIn("`sdlc_check.py status`", c)
+
+    def test_increment2_doctrine(self):
+        """F-110 increment 2: the pass starts from `capability`, guides are matched by
+        capability id, `## Contents` is the marker exception of a tagged guide, and
+        selection never shortens the read."""
+        a = self._code("architect.md")
+        self.assertIn("`sdlc_check.py capability <id>`", a)
+        self.assertIn("the guides tagged with the capability's id", a)
+        g = self._code("guides.md")
+        self.assertIn("they never shorten its read", g)
+        self.assertIn("**Declared exception: `## Contents`**", g)
+        self.assertIn("`capabilities: [ids]`", g)
+        t = self._code("templates.md")
+        self.assertIn("| Component | Id | Capability it owns | Contract | Where |", t)
+        self.assertIn("capabilities: [map-id]", t)
 
 
 if __name__ == "__main__":

@@ -304,11 +304,11 @@ not intercept to the spine (`mkt_check.py::main`, `knowledge.main`).
   - *When.* At a declared L2 or L3 only: silent at L1, with no level declared (the edit
     check already refuses there in a project with guides), when no guide covers the
     file, and for a Codex subagent (F-111 R7).
-  - *Budget.* At most three note lines, first; the constraints follow. The entry point
-    joins the two and trims the whole to 15 lines by dropping constraint lines before
-    the last one, so the closing constraints sentence stays last;
-    `constraints_hook_context` itself is unchanged. For an `apply_patch` the note walks
-    every edited path.
+  - *Budget.* At most three note lines, first; the constraints follow exactly as the
+    recall builds them. Its 15 lines bound the constraint rows, not its header, "More"
+    and closing lines, so a note never trims a constraint: the entry point only joins
+    the two, and `constraints_hook_context` is unchanged. For an `apply_patch` the note
+    walks every edited path.
   - *Cost* (for the owner's choice): an agent editing a covered file at L2 reads the
     covering guide whole once per session (again after a compaction or a new session),
     or the note repeats on every edit of a covered file; a broad `covers:` glob widens
@@ -439,14 +439,14 @@ The shared copies count once (`GUIDE_skill_family_changes.md`).
 
 | File | Change |
 |---|---|
-| `sdlc_core.py` ×4 (shared) | new `component_map_rows(text)` (header-keyed rows, `Id` optional) under `check_component_map`, `map_where_refs` (its `None`/`[]`/list return kept, pinned by `test_skill_invariants.py` 772-782) and `cmd_capability` (one parser, DRY); a frontmatter reader shared by disk and refs (`load_frontmatter` over the grep lines) for `cmd_status`; the FS11 note as its own function called from `cmd_constraints_hook`, reusing `transcript_work` (the last declared level), `transcript_facts`, `_guide_lines`, `_read_whole`, `subagent_transcript` and, for an `apply_patch`, `hook_edits` (one note per covered path, the first three in the patch's order kept); `cmd_constraints_hook` joins the notes and the constraints and trims to 15 lines, dropping constraint lines before the last; `check_component_map` duplicate-id advisory; `build_guide_index` `Capabilities` column, generated only when a guide declares ids; `_orient_router_lines` appends a guide's ids; guide checks in `cmd_validate` (FS10) and the `## Contents` marker exemption; new `cmd_capability`; new `cmd_status` on a widened `_ref_unit_frontmatter` (all registry keys + `updated`, `refs/heads` for `status`) plus `git worktree list --porcelain`; two `add_parser` entries |
+| `sdlc_core.py` ×4 (shared) | new `component_map_rows(text)` (header-keyed rows, `Id` optional) under `check_component_map`, `map_where_refs` (its `None`/`[]`/list return kept, pinned by `test_skill_invariants.py` 772-782) and `cmd_capability` (one parser, DRY); a frontmatter reader shared by disk and refs (`load_frontmatter` over the grep lines) for `cmd_status`; the FS11 note as its own function called from `cmd_constraints_hook`, reusing `transcript_work` (the last declared level), `transcript_facts`, `_guide_lines`, `_read_whole`, `subagent_transcript` and, for an `apply_patch`, `hook_edits` (one note per covered path, the first three in the patch's order kept); `cmd_constraints_hook` puts the notes before the constraints, which keep their own budget; `check_component_map` duplicate-id advisory; `build_guide_index` `Capabilities` column, generated only when a guide declares ids; `_orient_router_lines` appends a guide's ids; guide checks in `cmd_validate` (FS10) and the `## Contents` marker exemption; new `cmd_capability`; new `cmd_status` on a widened `_ref_unit_frontmatter` (all registry keys + `updated`, `refs/heads` for `status`) plus `git worktree list --porcelain`; two `add_parser` entries |
 | `guides.md` ×4 (shared) | §0 match by topic and capability id; §2 step 5 the two keys and `## Contents`; §3 the first marker-less section (`## Contents`, only in a guide declaring `capabilities:`) |
 | `skills/agentic-sdlc-skill/templates.md`, KB `templates.md` | §Component Map `Id` column and its comment; guide frontmatter keys and the `## Contents` rule |
 | `skills/agentic-sdlc-skill/architect.md` | §2 owner search starts from `capability <id>` where the map has ids; FS2 wording on tagged guides |
 | `skills/agentic-sdlc-skill/method.md`, `coordination.md` | `status` replaces the hand reading of each HANDOFF; `capability` among the session's tools |
 | `ENFORCEMENT.md` ×4 | the recall note (FS11, if chosen) |
 | `test_skill_invariants.py` ×4 (shared), `test_constraints.py` ×4, new `test_capability.py` ×4 | map parser, router column, FS10 findings, `capability`, `status` (worktree + branch fixture), the note |
-| `scripts/sdlc_check.py` (code), KB/course `sdlc_check.py`, `mkt_check.py` epilog | help text lists the two commands where the entry point lists spine commands |
+| `shared_files.py` ×4 | `test_capability.py` joins the shared batteries |
 | `ai_docs/strategic/architecture.md` | `Id` column and an id for each of its rows (the repository dogfoods FS7) |
 | `ai_docs/reference/GUIDE_*.md` (4) | `capabilities:`/`covers:` where they apply; router regenerated |
 | `CHANGELOG.md` ×4 | one Unreleased line per lens |
@@ -563,7 +563,7 @@ Removed in exchange: the hand reading of each part's HANDOFF (coordinator).
 - [x] Increment 2: opened (R36); design written (FS7-FS11, FS14, FS12 closing part).
 - [x] Increment 2: design review (deep): round 1 FAIL, round 2 PASS, re-check PASS.
 - [x] Increment 2: design presentation with cost; approved, FS10 in, FS11 in the edit hook (R37).
-- [ ] Increment 2: red tests, then the code in the four trees; doctrine; this repository's map and guides tagged.
+- [x] Increment 2: red tests (38 of 48 red), then the code in the four trees; doctrine; this repository's map and guides tagged.
 - [ ] Increment 2: closure review, E2E, merge brief; merge (owner).
 
 ## Test Strategy
@@ -686,3 +686,16 @@ re-confinement and cap; N3 `transcript_work` and `hook_edits` named, the 15-line
 moved to the entry point so `constraints_hook_context` stays unchanged; N4 a closed
 word shown in its group with its finding, and the one-reader test. Next: scoped
 re-check of N1-N4, then the design presentation.
+
+**2026-12-05 — increment 2 implemented (R37).** `component_map_rows`/`capability_rows`
+under the two map parsers; router column and orientation ids; `check_guide_coverage`;
+`capability`, `status`, the FS11 note in the recall entry point; `test_capability.py`
+(48, one skipped where symlinks need privileges) joins the shared batteries. Two
+departures from the design, both narrower: the constraints recall's 15 lines bound its
+rows, not its header and closing lines, so the note is put first and trims nothing
+(an existing test caught the trim); the entry points' help needs no change — `mkt_check.py`'s
+epilog lists shared-memory commands only, and argparse lists spine commands. This
+repository's map gained ids, `GUIDE_hooks.md` and `GUIDE_shared_project_memory.md`
+their tags (the two document guides untagged: a document guide changes only with the
+owner). `status` on this repository reads 15 locations in about 8 s. Next: closure
+review.

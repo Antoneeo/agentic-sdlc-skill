@@ -57,6 +57,7 @@ SHARED_FILES = (
     "scripts/test_merge_safety.py",
     "scripts/test_audit_refs.py",
     "scripts/test_constraints.py",
+    "scripts/test_capability.py",
     "scripts/test_design_approval.py",
     "scripts/test_agent_home.py",
     # the docs site (F-072): generator, its battery and its page

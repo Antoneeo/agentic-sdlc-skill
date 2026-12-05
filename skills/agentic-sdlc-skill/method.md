@@ -80,10 +80,11 @@ message costs both sessions a turn, so only these travel:
   record, `REVIEW_LOG.md`) and pastes no content.
 
 **Answering "what is the state of the work".**
-1. Read each part's HANDOFF row in its worktree or branch, without switching
-   checkouts — what each document declares of itself: unit, level, branch, status,
-   next step, updated — and the ANALYSIS status. Nothing computed and nothing taken
-   from other files' rows: no count, rank, age, "last entry" or "last verdict".
+1. Run `sdlc_check.py status`: every worktree and local branch, read without
+   switching checkouts — what each document declares of itself: unit, level, branch,
+   status, next step, updated — and the ANALYSIS status, grouped by status, blocked
+   units first. Nothing computed and nothing taken from other files' rows: no count,
+   rank, age, "last entry" or "last verdict".
 2. Answer from those rows, saying it is the state the parts *declare*.
 3. A unit that waits on the owner is BLOCKED and its next step names the step it waits
    on ("design approval", "decision on the export format"), in its own words.
@@ -110,11 +111,13 @@ unit the owner opened, to carry it to its end, is the coordinator's role
 among units, ordering them or naming who takes one stays the owner's (`coordination.md`
 §Trigger and roles).
 
-**Tools.** The shared files; the parts' HANDOFF files; the commands in
-`coordination.md` §2; messages between sessions within the rules above.
+**Tools.** The shared files; the parts' HANDOFF files; `sdlc_check.py status`; the
+commands in `coordination.md` §2; messages between sessions within the rules above.
 **Rules.** `coordination.md`.
-**Checked.** Not checked: the parts' HANDOFFs in other worktrees (`check` sees only
-its own checkout), that the coordinator does no unit's work, and that messages stay
+**Checked.** `status` reports, beside a row, a missing registry key, an `updated:`
+that is no date, a closed status word, and one workstream declared twice in a checkout.
+Not checked: that the HANDOFFs in other worktrees are true (`check` sees only its own
+checkout; `status` shows what they declare), that the coordinator does no unit's work, and that messages stay
 within the rules of engagement.
 
 ## 3. Session that owns a unit (a part, under coordination)
@@ -150,7 +153,8 @@ re-reads the unit's request record and vision before acting. Subagents only for 
 `dispatch.md` lets it delegate — never the writing of a design.
 
 **Tools.** The guide router (`reference/INDEX.md`) and the guides; `sdlc_check.py` —
-`orient`, `recall` (project memory), `constraints` (what must stay true), `plan` (a
+`orient`, `recall` (project memory), `constraints` (what must stay true), `capability`
+(a capability's map row, the places naming it, the guides treating it), `plan` (a
 plan and its briefs), `review-map`, `mark`, `index`, `check`; devPNT's summaries and
 symbol graph where present; subagents.
 
@@ -167,7 +171,8 @@ decides what), `vision.md` (the Vision).
   `Level: L1` alone passes; silent in a project without guides and for shell writes;
   a subagent's edit is checked as in §4); constraint recall before an edit (shows what
   must stay true in a file an open L3 unit binds, to a session that worked on that unit
-  and last declared L3, and to its subagents on Claude Code).
+  and last declared L3, and to its subagents on Claude Code; at L2/L3 it also notes a
+  guide whose `covers:` names the edited file and that was not read whole).
 - `validate` advisories (Standalone): an L3 with no capability ledger, no guide check,
   no design-review row, no `design approved` entry.
 - The two independent reviews, and the owner's approval.
