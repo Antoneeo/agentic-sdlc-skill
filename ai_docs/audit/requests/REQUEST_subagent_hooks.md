@@ -40,3 +40,7 @@ Context (agent): Codex's approval review refused the capture hook three times ov
 ### R5 — 2026-12-05 — design approved (owner)
 Context (agent): the agent presented F-111's design after review round 2 (PASS): subagent edits checked against the guides their orchestrator named, on Claude Code and Codex `apply_patch`; recall on Claude Code only; cost per edit ~0.2-0.5 s, a fork-spawned Codex subagent also asked for guides named in the parent's messages; the Codex leg silent if the live check cannot separate Codex's own messages.
 > Design approved
+
+### R6 — 2026-12-05 — merge into main (owner)
+Context (agent): after the closure review PASS and the merge brief (MERGE_REVIEW_subagent_hooks.md), the agent asked whether to merge feat/subagent-hooks into main.
+> Yes, merge
