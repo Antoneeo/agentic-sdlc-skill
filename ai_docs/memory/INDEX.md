@@ -167,6 +167,7 @@ Regenerate with the installed validator's index command. Paths are relative to t
 | solutions/E2E_TEST_spec_code_divergence.md | code |  | E2E test: Spec/code divergence state shared by the two skills | c16e515c6fd6d11611a845111eb0dfdbe3f210e44cc22358ad8c33edd5a1cf44 |
 | solutions/E2E_TEST_spec_code_divergence_hybrid.md | code |  | E2E test: Spec/code divergence marker in Hybrid projects | 4085013e82dd16ef0038a88708114a222d11b9e6d2e1c8414a0ce13303c2044a |
 | solutions/E2E_TEST_subagent_economy.md | code |  | E2E test: subagent economy | 16019868ad0a8aff7f890b3a86772c1dbbc0e22af8e34a9433ec3defed54e311 |
+| solutions/E2E_TEST_subagent_hooks.md | code |  | E2E test: the edit hook checks subagents too | 2c2754b2fa7c2cb01e4976049a04d88e5d441d83c749ef139f9bea9af2d187a1 |
 | solutions/E2E_TEST_team_definition.md | code |  | E2E test: team definition | ca192d89f797bf9eb4250b5b937354df759038e3609f932555132e0aa0a41873 |
 | solutions/E2E_TEST_vision_interview.md | code |  | E2E test: Vision born from an owner interview | e1a17086e3114a5ce183ae660fbe85c82a3e1f566823a02afe3534c074d25f3a |
 | solutions/E2E_TEST_whole_guide_read.md | code |  | E2E test: a matched guide must be read whole before the first edit | 4570a80f75e966b2b02d5466651c59146207e5a1eb10dc7d905c6545a0731619 |
