@@ -306,9 +306,11 @@ not intercept to the spine (`mkt_check.py::main`, `knowledge.main`).
   - *When.* At a declared L2 or L3 only: silent at L1, with no level declared (the edit
     check already refuses there in a project with guides), when no guide covers the
     file, and for a Codex subagent (F-111 R7).
-  - *Budget.* At most three note lines, first; the constraints follow within the rest of
-    the 15 lines, so the closing constraints sentence stays the last line, which the
-    `apply_patch` merge keeps.
+  - *Budget.* At most three note lines, first; the constraints follow. The entry point
+    joins the two and trims the whole to 15 lines by dropping constraint lines before
+    the last one, so the closing constraints sentence stays last;
+    `constraints_hook_context` itself is unchanged. For an `apply_patch` the note walks
+    every edited path.
   - *Cost* (for the owner's choice): an agent editing a covered file at L2 reads the
     covering guide whole once per session (again after a compaction or a new session),
     or the note repeats on every edit of a covered file; a broad `covers:` glob widens
@@ -340,7 +342,9 @@ not intercept to the spine (`mkt_check.py::main`, `knowledge.main`).
   - *Findings* printed beside a row, each about that row alone and free of any count or
     age: a missing registry key (named); an `updated:` that is not a date; a `status:`
     beginning with a closed word (the F-096 rule); the same workstream in two HANDOFFs at
-    one location.
+    one location. A `status:` beginning with COMPLETED or CANCELLED is shown in its
+    lifecycle group with the closed-word finding: the group shows the word the file
+    declares, the finding says the file should have been deleted.
   - Nothing computed and nothing taken from other files' rows: no count, total, age or
     rank (Vision, state view). Above the ref cap the branches are not read and the
     output says so.
@@ -437,8 +441,8 @@ The shared copies count once (`GUIDE_skill_family_changes.md`).
 
 | File | Change |
 |---|---|
-| `sdlc_core.py` ×4 (shared) | new `component_map_rows(text)` (header-keyed rows, `Id` optional) under `check_component_map`, `map_where_refs` (its `None`/`[]`/list return kept, pinned by `test_skill_invariants.py` 772-782) and `cmd_capability` (one parser, DRY); a frontmatter reader shared by disk and refs (`load_frontmatter` over the grep lines) for `cmd_status`; the FS11 note as its own function called from `cmd_constraints_hook`, reusing `transcript_facts`, `_guide_lines`, `_read_whole`, `subagent_transcript`; `check_component_map` duplicate-id advisory; `build_guide_index` `Capabilities` column, generated only when a guide declares ids; `_orient_router_lines` appends a guide's ids; guide checks in `cmd_validate` (FS10) and the `## Contents` marker exemption; new `cmd_capability`; new `cmd_status` on a widened `_ref_unit_frontmatter` (all registry keys + `updated`, `refs/heads` for `status`) plus `git worktree list --porcelain`; `constraints_hook_context` note (FS11, if chosen); two `add_parser` entries |
-| `guides.md` ×4 (shared) | §0 match by topic and capability id; §2 step 5 the two keys and `## Contents`; §3 the second declared marker exception |
+| `sdlc_core.py` ×4 (shared) | new `component_map_rows(text)` (header-keyed rows, `Id` optional) under `check_component_map`, `map_where_refs` (its `None`/`[]`/list return kept, pinned by `test_skill_invariants.py` 772-782) and `cmd_capability` (one parser, DRY); a frontmatter reader shared by disk and refs (`load_frontmatter` over the grep lines) for `cmd_status`; the FS11 note as its own function called from `cmd_constraints_hook`, reusing `transcript_work` (the last declared level), `transcript_facts`, `_guide_lines`, `_read_whole`, `subagent_transcript` and, for an `apply_patch`, `hook_edits` (one note per covered path); `cmd_constraints_hook` joins the notes and the constraints and trims to 15 lines, dropping constraint lines before the last; `check_component_map` duplicate-id advisory; `build_guide_index` `Capabilities` column, generated only when a guide declares ids; `_orient_router_lines` appends a guide's ids; guide checks in `cmd_validate` (FS10) and the `## Contents` marker exemption; new `cmd_capability`; new `cmd_status` on a widened `_ref_unit_frontmatter` (all registry keys + `updated`, `refs/heads` for `status`) plus `git worktree list --porcelain`; two `add_parser` entries |
+| `guides.md` ×4 (shared) | §0 match by topic and capability id; §2 step 5 the two keys and `## Contents`; §3 the first marker-less section (`## Contents`, only in a guide declaring `capabilities:`) |
 | `skills/agentic-sdlc-skill/templates.md`, KB `templates.md` | §Component Map `Id` column and its comment; guide frontmatter keys and the `## Contents` rule |
 | `skills/agentic-sdlc-skill/architect.md` | §2 owner search starts from `capability <id>` where the map has ids; FS2 wording on tagged guides |
 | `skills/agentic-sdlc-skill/method.md`, `coordination.md` | `status` replaces the hand reading of each HANDOFF; `capability` among the session's tools |
@@ -607,11 +611,15 @@ Removed in exchange: the hand reading of each part's HANDOFF (coordinator).
   - FS10: each finding fires on its fixture and not on a clean one; a `covers:` with
     `..` or an absolute path is an error and is never globbed;
   - `capability`: vocabulary, known id (three blocks, 200-line stop), unknown id exit 1,
-    no `Id` column;
+    no `Id` column; a symbol with regex characters matched literally; the walk without
+    git skipping links, files over 1 MB and binary files and stopping at its file cap;
+    a `covers:` glob whose match leads out of the root through a link dropped, and the
+    2,000-match cap;
   - `status`: a fixture repository with a worktree and a branch carrying different
     HANDOFFs — the groups, BLOCKED first, `updated:` order, identical rows merged with
     their locations, a broken HANDOFF printed with its finding, control characters
-    removed, no count anywhere in the output;
+    removed, no count anywhere in the output, and one HANDOFF with legacy keys reading
+    the same on disk and on a branch;
   - FS11 (if chosen): the note on an uncovered read, silent when read whole, at L1, on
     an uncovered file and for a Codex subagent; silent with no level declared; fires at
     L2; reads from a Claude Code subagent's own transcript with its orchestrator's
@@ -673,3 +681,10 @@ per key; W6 T5 bounded walk, `-F`, glob confinement and cap, declared-data line;
 travelling guides; W8 mixed versions; W9 epilog, `mkt_docs`, thresholds as agent
 choices for the owner, the note first under the budget. C2: the new method lines must
 not tell an agent to choose units. Next: round 2.
+
+**2026-12-05 — design review round 2 PASS (provisional, 4 WARN), corrected.** N1 two
+stale Impact phrases removed; N2 tests for the walk bounds, literal symbols, glob
+re-confinement and cap; N3 `transcript_work` and `hook_edits` named, the 15-line trim
+moved to the entry point so `constraints_hook_context` stays unchanged; N4 a closed
+word shown in its group with its finding, and the one-reader test. Next: scoped
+re-check of N1-N4, then the design presentation.
