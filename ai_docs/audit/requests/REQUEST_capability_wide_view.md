@@ -113,3 +113,7 @@ Context (agent): the agent reported that a "needs the owner" field shown by `sta
 ### R22 — 2026-12-05 — no stop without an owner choice (owner)
 Context (agent): the agent wrote the coordinator section (rules of engagement, `status`, a blocked unit's next step naming the step it waits on) and asked whether to move to the session that owns a unit.
 > Un compito della coordinatrice è verificare che un'attività non sia ferma senza un motivo valido. Un motivo valido riguarda sempre una scelta dell'owner. Se l'owner non deve scegliere o chiarire nulla.. il lavoro deve proseguire fino alla fine. Normalmente una volta definita bene la VISION e chiusa, i dubbi principali rilevanti possono riguardare la VISION e quello che include e la visione di prodotto.
+
+### R23 — 2026-12-05 — the no-stop rule binds every session (owner)
+Context (agent): the agent wrote R22 into the coordinator section (a unit waits only on an owner's choice; anything else is resumed) and asked whether to move to the session that owns a unit.
+> diciamo che questa cosa vale anche per le sessioni da sole.. la coordinatrice controlla che non la violino

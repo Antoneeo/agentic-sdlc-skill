@@ -90,11 +90,8 @@ message costs both sessions a turn, so only these travel:
 5. Open a worktree only for a part that stopped without a stop message. Never ask a
    part for its state by message.
 
-**No unit stays stopped without an owner's choice [F-110] (R22).** The only valid
-reason for a unit to wait is a choice or a clarification only the owner can give:
-the Vision and what it includes, the product's direction, an approval reserved to the
-owner (an L3 design, ceremony cost, merge, publication). Once the Vision is approved
-and closed, those are the doubts that remain. Anything else is not a reason to stop:
+**It checks that no unit stops without an owner's choice [F-110] (R22, R23).** The
+rule binds every session (§3); the coordinator enforces it:
 - a stop message whose `Needs the owner:` is empty, on a unit not done, gets one reply:
   continue to the end;
 - a BLOCKED unit whose next step names no owner choice is resumed the same way;
@@ -116,6 +113,13 @@ messages stay within the rules of engagement.
 **What it does.** The whole method for its unit: triage with the router verdict,
 guides read whole, questions, analysis and design written by itself, reviews,
 implementation, closure.
+
+**It does not stop without an owner's choice [F-110] (R22, R23).** It waits only for
+a choice or a clarification only the owner can give: the Vision and what it
+includes, the product's direction, an approval reserved to the owner (an L3 design,
+ceremony cost, merge, publication). Once the Vision is approved and closed, those are
+the doubts that remain. Everything else it decides as the method and `team.md` let it,
+and it carries the work to the end. Alone or under a coordinator, the same rule.
 **Tools.** The guide router and guides; `sdlc_check.py` (`recall`, `constraints`,
 `plan`, `check`); devPNT's tools where present; subagents.
 **Rules.** `SKILL.md` and its support files.
