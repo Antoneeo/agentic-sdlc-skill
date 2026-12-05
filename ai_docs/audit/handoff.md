@@ -5,7 +5,7 @@ Date: 2026-12-05 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Vision Gate on project_vision.md, then write ANALYSIS_capability_wide_view.md (architect pass on architect.md §2, review checklist, four lenses). | HANDOFF_capability_wide_view.md · audit/requests/REQUEST_capability_wide_view.md |
+| F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Increment 1 - write the replay fixture and criteria in harness_capability_wide_view/ before any run. | HANDOFF_capability_wide_view.md · ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md |
 
 ## Project-wide notes
 

@@ -33,3 +33,27 @@ into P1 and P6 as a reviewer line, advised against P5 (a fixed "Principles" sect
 every L3 analysis) as ceremony, and proposed to absorb idea 3 of the efficiency
 proposal; it asked whether to open the unit.
 > sì, aprila e ricordati che il primo obiettivo della skill è combattere la miopia dell'AI. Che significa fornire tutte e solo le informazioni necessarie quando servono e obbligarla a raccoglierle
+
+### R3 — 2026-12-05 — guide selection as a cause (owner)
+Context (agent): the agent answered that the router shows one line per guide (name and when-to-consult description), matched once at triage against the task's subject, with no area of code declared by any guide, and asked whether to add selection by code area to F-110.
+> ascolta.. per l'accaduto, il problema segnalato, uno dei maggiori contributi alla nascita del problema sta nel fatto che la coordinatrice ha fornito indicazione di leggere la guida sui workflows e non quelle sulla gestione dei files. E l'ha fatto per un fraintendimento. Come avrebbe potuto evitarlo? Forse dobbiamo aggiungere dei metadati alle guide? Questo solo per la parte di problema che indica che occorre scegliere le guide da usare ma evidentemente non ci sono state le indicazioni e le informazioni giuste per scegliere tutte le guide coinvolte
+
+### R4 — 2026-12-05 — a map of what exists, where, used by whom (owner)
+Context (agent): the agent answered R3 with guides that declare the code paths and capabilities they cover, the brief's guide list as a floor, and a hook note when a covered file is opened; it asked whether to include this in F-110.
+> nella mia visione forse manca ancora qualcosa. Perché sia vera l'applicazione DRY ci deve essere una mappa di cosa c'è, dove è implementato, da quali parti viene usato. Questo forse lo fa devpnt con l'analisi semantica che questa volta (e altre) l'agente ha bellamente ignorato, non l'ha usato proprio. Ma anche nella modalità standalone senza una mappa che mi dica cosa c'è da poter riutilizzare per cosa.. è tutto inutile e l'errore è dietro l'angolo
+
+### R5 — 2026-12-05 — capability tags on guides (owner)
+Context (agent): the agent answered R4 with a Component Map row carrying owner, contract, where, guide and used-by (computed, devPNT where present), filled area by area when the pass enters it, in two increments inside F-110, and asked whether to proceed on that scope.
+> magari va bene come l'hai descritto. Ma non potrebbe essere utile avere dei TAG relativi ad una capacità e da applicare a tutte le guide anche solo parzialmente attinenti?
+
+### R6 — 2026-12-05 — a summary for long guides (owner)
+Context (agent): the agent answered R5 with tags drawn from a closed vocabulary (the Component Map's capability ids), checked by the validator, a guide carrying every capability it touches even partly, guides read whole only for the capability being ruled, and asked whether to proceed in two increments.
+> le guide che possono essere lunghe.. potrebbero avere bisogno di un riassunto solo per comprendere il contenuto?
+
+### R7 — 2026-12-05 — the summary selects, it never replaces the read (owner)
+Context (agent): the agent answered R6 with a section index at the head of long guides, tags per section, and proposed that a guide touching a capability only in part be read by its tagged section and the index; it called this a change to the F-094 whole-read rule for the owner to decide.
+> NON CAMBIA LA REGOLA. Questo serve a scegliere le guide da usare ma quando si è deciso di usarle vanno lette per intero
+
+### R8 — 2026-12-05 — is the dispatch rule wrong? (owner)
+Context (agent): mid-analysis, the agent reported that `dispatch.md` says a dispatched subagent does not run its own router consult and reads only the guides of its brief, which made the coordinator's misreading final.
+> forse quella regola nel dispatch.md è sbagliata? Forse la coordinatrice fa una parte che non dovrebbe fare e la toglie a chi la dovrebbe fare?
