@@ -274,3 +274,11 @@ Codex's own user-role context markers taken from the owner's real rollouts
 (`CODEX_SOURCE.md`). The sibling `ENFORCEMENT.md` files carry no residual sentence: each
 got one sentence on the subagent check. FS5 documents and r81 written. Next: the four
 suites, the live check, closure review.
+
+**2026-12-05 — real-transcript check (Claude Code).** A Haiku subagent briefed to read
+`GUIDE_hooks.md` read 20 lines; the new check, run on its real transcript, refused. Sent a
+correction, it read the guide whole; the check was silent. The real transcript showed a
+correction is recorded as a meta user record with `origin.kind: "coordinator"`, which
+`brief_guides` was skipping (UC6 missed): fixed, with a test red without the fix; peer
+and task-notification records stay excluded. The live hook itself still runs the
+installed validator: the post-install check is the E2E script.

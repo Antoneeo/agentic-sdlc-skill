@@ -3570,8 +3570,9 @@ def _message_texts(content):
 def brief_guides(path, guides):
     """F-111 FS2: the project guides named in the orchestrator's messages to a
     subagent (its brief and later corrections), or None when the transcript cannot be
-    read within the bounds. Claude Code: user records with text, not tool results,
-    system notes or meta records. Codex: user-role messages that Codex did not add
+    read within the bounds. Claude Code: user records with text, and meta records of
+    origin "coordinator"; not tool results, system notes, other meta records or
+    messages from peer agents. Codex: user-role messages that Codex did not add
     itself, and inter-agent messages. Kept apart from transcript_facts so a user
     record never declares anything there (P2)."""
     named = set()
@@ -3583,7 +3584,11 @@ def brief_guides(path, guides):
         for entry in _transcript_lines(p):
             kind, texts = entry.get("type"), []
             if kind == "user":
-                if entry.get("isMeta") or "toolUseResult" in entry:
+                # a message the orchestrator sends while the subagent runs is a meta
+                # record of origin "coordinator" (Claude Code, observed 2026-12-05)
+                origin = entry.get("origin") if isinstance(entry.get("origin"), dict) else {}
+                if "toolUseResult" in entry or (
+                        entry.get("isMeta") and origin.get("kind") != "coordinator"):
                     continue
                 texts = _message_texts((entry.get("message") or {}).get("content"))
             elif kind == "inter_agent_communication_metadata":

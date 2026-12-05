@@ -569,6 +569,21 @@ class SubagentVerdict(unittest.TestCase):
             self.brief("Fix src/a.py."), say("done"),
             user("Correction: also follow %s." % GUIDE, isSidechain=True)]))
 
+    def test_a_correction_sent_while_the_subagent_runs_counts(self):
+        # real shape (2026-12-05): a meta user record of origin "coordinator"
+        self.assertIsNotNone(self.reason([
+            self.brief("Fix src/a.py."), say("working"),
+            user("The coordinator sent a message while you were working:\nRead %s whole." % GUIDE,
+                 isSidechain=True, isMeta=True, origin={"kind": "coordinator"})]))
+
+    def test_peer_and_notification_messages_do_not_count(self):
+        self.assertIsNone(self.reason([
+            self.brief("Fix src/a.py."),
+            user("peer says read %s" % GUIDE, isSidechain=True, isMeta=True,
+                 origin={"kind": "peer", "from": "x"}),
+            user("task done, see %s" % GUIDE, isSidechain=True, isMeta=True,
+                 origin={"kind": "task-notification"})]))
+
     def test_a_guide_named_only_in_a_tool_result_or_a_note_does_not_count(self):
         self.assertIsNone(self.reason([
             self.brief("Fix src/a.py."),
