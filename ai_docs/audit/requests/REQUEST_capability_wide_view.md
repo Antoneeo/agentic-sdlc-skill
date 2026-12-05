@@ -69,3 +69,7 @@ Context (agent): the agent proposed a separate unit F-111 for subagents in the h
 ### R11 — 2026-12-05 — revise on the round-1 findings (owner)
 Context (agent): the agent reported the design review round 1 (FAIL: B1 guides.md §0 missing, B2 the field case broke `dispatch.md`'s never-delegate-authoring rule; W1-W7), noted that the owner's global model rule reads as licence to delegate authoring to an Opus subagent, and asked whether to revise and return to the same reviewer.
 > Yes, revise
+
+### R12 — 2026-12-05 — the doctrine's method and checks, not only its list (owner)
+Context (agent): mid-revision, after round 1 showed that the U4 coordinator dispatched the authoring of an E-ISP although `dispatch.md` forbids it.
+> per essere sicuri di non perdersi qualcosa di fondamentale devi essere in grado di fare un riassunto essenziale con tutto quello che serve di come funziona la parte di dottrina di Eclosion. Intendo che cosa chiede di produrre e la lista generale delle cose va bene. Ma come chiede di lavorare e quali controlli applica evidentemente no.

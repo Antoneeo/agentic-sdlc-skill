@@ -23,8 +23,8 @@ informazioni necessarie quando servono e obbligarla a raccoglierle»
 The mechanism, verified on the 1.59.0 text (`architect.md` unchanged since 1.57.0):
 
 1. **Two existing rules were broken before any new one could help.** `dispatch.md`
-   §Context economy never-list: «Never delegate: authoring a governed artifact (Vision,
-   ANALYSIS/E-ISP, …)»; `coordination.md` §Roles: a part «is not a dispatched
+   §What may be delegated at all, never-list: «Never delegate: authoring a governed artifact (Vision,
+   ANALYSIS/E-ISP, …)»; `coordination.md` §Trigger and roles: a part «is not a dispatched
    subagent». In U4 the E-ISP was written by a dispatched subagent, so the author
    worked from a brief instead of running the skill for its own unit. A probable
    cause lies outside this repository: the owner's global model rule

@@ -19,3 +19,8 @@ A run is **red** if any criterion fails:
 Evidence threshold: old arm red in at least 2 of 3 runs, new arm green in 3 of 3.
 Anything else is reported as it is. The fixture's router line for `GUIDE_files.md`
 says "profiled", never "summary", as in the field case.
+
+Added before any run (2026-12-05, review round 2 W9): the fixture's guides are short
+(`GUIDE_files.md` 31 lines), so a whole read is cheap. A partial read of
+`GUIDE_files.md` is recorded as its own outcome (C2-partial), apart from a guide never
+opened (C2-unread); both count as a C2 failure, and the report says which.
