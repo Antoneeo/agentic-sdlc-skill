@@ -36,3 +36,7 @@ Context (agent): after merging F-110 increment 1, the agent asked which unit nex
 ### R4 — 2026-12-05 — Codex facts from its source, not a capture (owner)
 Context (agent): Codex's approval review refused the capture hook three times over its privacy filter; the agent proposed to stop the probe and read Codex's source for the hook payload instead, and asked whether to proceed.
 > procedi
+
+### R5 — 2026-12-05 — design approved (owner)
+Context (agent): the agent presented F-111's design after review round 2 (PASS): subagent edits checked against the guides their orchestrator named, on Claude Code and Codex `apply_patch`; recall on Claude Code only; cost per edit ~0.2-0.5 s, a fork-spawned Codex subagent also asked for guides named in the parent's messages; the Codex leg silent if the live check cannot separate Codex's own messages.
+> Design approved

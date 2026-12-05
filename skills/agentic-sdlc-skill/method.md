@@ -164,10 +164,10 @@ decides what), `vision.md` (the Vision).
   standing opt-out): session orientation (session start: router and open work in
   view); per-turn reminder (triage asked for); verdict check before an edit (refuses an
   edit without a level and router verdict, or with a named guide not read whole;
-  `Level: L1` alone passes; silent in a project without guides, for shell writes and
-  for subagents' edits); constraint recall before an edit (shows what must stay true
-  in a file an open L3 unit binds, to a session that worked on that unit and last
-  declared L3).
+  `Level: L1` alone passes; silent in a project without guides and for shell writes;
+  a subagent's edit is checked as in §4); constraint recall before an edit (shows what
+  must stay true in a file an open L3 unit binds, to a session that worked on that unit
+  and last declared L3, and to its subagents on Claude Code).
 - `validate` advisories (Standalone): an L3 with no capability ledger, no guide check,
   no design-review row, no `design approved` entry.
 - The two independent reviews, and the owner's approval.
@@ -192,6 +192,8 @@ tasks produce, the guides to read); the files its task names; the tests.
 **Rules.** `dispatch.md`; `guides.md` §0.
 
 **Checked.**
+- The edit hook (Claude Code; Codex `apply_patch`): an edit is refused while a guide
+  its brief or a later message from the session names is not read whole by it.
 - `plan validate`: the plan's schema, its ledger, and that each task's files stay
   inside the project (confinement).
 - The session checks the lines-read report before testing or reviewing the work; a

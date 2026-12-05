@@ -46,8 +46,11 @@ absent), `transcript_path` (nullable), `cwd`, `hook_event_name`, `model`,
 
 ## Not established
 
-- Whether Codex adds its own user-role messages (environment context, project
-  instructions) to a subagent rollout, and their markers.
+- Whether Codex adds its own user-role messages to a subagent rollout. In the
+  owner's root-session rollouts (Codex Desktop, 2026-12-05) it adds two, opening
+  `# AGENTS.md instructions` and `<environment_context>`; hook context and app
+  context arrive as `developer` role. `brief_guides` skips user texts opening with
+  either form; a subagent rollout is still to be seen.
 - The exact shell tool variant per model. `transcript_events` already reads
   `exec_command` / `exec` / `apply_patch` records.
 

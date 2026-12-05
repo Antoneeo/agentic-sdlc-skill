@@ -527,10 +527,26 @@ class Hook(Tree):
         self.assertIsNotNone(self.run_hook([self.L3, self.read_unit(),
                                             say('a quoted "Level: L1" in a sentence')]))
 
-    def test_silent_for_a_subagent(self):
-        self.assertIsNone(self.run_hook([self.L3, self.read_unit()], agent_id="a1"))
+    def test_a_subagent_of_an_l3_session_gets_the_recall(self):
+        # F-111 FS4: the orchestrating session's transcript is judged, not the subagent's
+        self.assertIsNotNone(self.run_hook([self.L3, self.read_unit()], agent_id="a1"))
+
+    def test_silent_for_a_subagent_of_an_l2_session(self):
+        self.assertIsNone(self.run_hook([say("Level: L2 · router: no match"), self.read_unit()],
+                                        agent_id="a1"))
+
+    def test_silent_for_a_sidechain_transcript_without_an_id(self):
         self.assertIsNone(self.run_hook([say("Level: L3 · router: no match", isSidechain=True),
                                          self.read_unit()]))
+        sub = self.root / "t" / "subagents" / "agent-a1.jsonl"
+        sub.parent.mkdir(parents=True)
+        sub.write_text(self.L3 + "\n" + self.read_unit() + "\n", encoding="utf-8")
+        self.assertIsNone(self.run_hook(transcript_path=str(sub)))
+
+    def test_silent_for_a_codex_subagent(self):
+        patch = "*** Begin Patch\n*** Update File: %s\n@@\n-a\n+b\n*** End Patch" % self.target
+        self.assertIsNone(self.run_hook([self.L3, self.read_unit()], tool="apply_patch",
+                                        agent_id="019a", tool_input={"command": patch}))
 
     def test_silent_on_an_oversized_or_unreadable_transcript(self):
         self.transcript.write_text(self.L3 + "\n" + self.read_unit() + "\n", encoding="utf-8")

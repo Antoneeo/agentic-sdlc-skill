@@ -81,18 +81,28 @@ Claude Code hands every hook and refuses an Edit, Write, MultiEdit or NotebookEd
 A verdict whose text after `router:` begins with `no match` or `absent` names no guide.
 The project judged, and its docs root, are the ones holding the edited file, wherever the
 session's working directory has moved. The refusal is one line, shown to the agent, saying how to unblock. It is silent — the
-edit proceeds — in a project without guides, for a file outside the project, for a
-subagent's edit (one the client marks with `agent_id`, or one whose transcript is the
-subagent's own), and whenever it cannot tell (no or oversized transcript, unknown format,
-ambiguous docs root, any error). It never approves an edit: compliance leaves the user's
-normal permission flow in place.
+edit proceeds — in a project without guides, for a file outside the project, and
+whenever it cannot tell (no or oversized transcript, unknown format, ambiguous docs root,
+any error). It never approves an edit: compliance leaves the user's normal permission
+flow in place.
+
+A subagent's edit (F-111) — one the client marks with `agent_id`, or one whose transcript
+is in a session's `subagents/` folder; on Codex an `apply_patch` with `agent_id` — is
+checked against the guides its orchestrator named to it, in the brief or in a later
+message (not in a file it read, a tool's output or a system note; on Codex not in the
+context Codex adds itself), each read whole by that subagent in its own transcript. No
+level or router verdict is asked of it. The refusal names the unread guides (beyond
+three, "and N more"), at most 250 characters. Silent when its transcript cannot be found
+or read, or no project guide is named; a transcript that merely holds subagent records,
+without an id, keeps the session's rule.
 
 Cost (owner-accepted, `ai_docs/vision/rulings.md` r34, the "no ceremony ratchet"
 Non-Goal on r19's precedent): ~0.2–0.5 s per edit and zero tokens when compliant; one
 refusal of at most 250 characters and one retry when not. L1 pays nothing beyond writing
-`Level: L1`, which Rule Zero already asks for. Residuals: edits through a subagent and
-writes made with Bash are not checked (a subagent's edit the client does not mark is judged
-on the orchestrator's verdict); a verdict anywhere earlier in the session counts; a quote
+`Level: L1`, which Rule Zero already asks for. Residuals: writes made with Bash are not
+checked; a guide a subagent's brief missed is not checked (no mechanical source names it);
+a Codex subagent spawned as a fork of its parent's history is also asked for the guides
+named in the parent's user messages it inherits; a verdict anywhere earlier in the session counts; a quote
 that itself opens a line (a blockquote, a backticked form, a line in a code fence) still
 counts as a declaration.
 
@@ -133,8 +143,10 @@ is the one holding the edited file, never the hook's working directory.
 
 It informs and never decides: its JSON carries `additionalContext` only, never a
 `permissionDecision`, so the user's permission flow is the one without it. It is silent
-everywhere else and whenever it cannot tell (subagent, oversized or unreadable
-transcript, any error), and always exits 0. A file written from the shell never reaches
+everywhere else and whenever it cannot tell (oversized or unreadable transcript, any
+error), and always exits 0. For a Claude Code subagent marked with `agent_id` the session
+judged is its orchestrating one (F-111); any other subagent, every Codex subagent
+included, gets no recall. A file written from the shell never reaches
 it: for that file the agent runs `constraints --file` itself (SKILL.md Phase 4).
 
 Cost: up to 15 lines of context on a bound edit at L3 (owner-accepted,

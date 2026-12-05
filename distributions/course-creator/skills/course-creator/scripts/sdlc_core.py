@@ -3342,13 +3342,9 @@ def _codex_literal_calls(code):
     return calls
 
 
-def transcript_events(path):
-    """Yield legacy assistant blocks, plus normalized recognized Codex blocks.
-
-    This is read-only and bounded by the existing transcript limits. Historical
-    cwd is taken from host metadata, never guessed from the present process.
-    """
-    cwd = None
+def _transcript_lines(path):
+    """Each JSON object line of a transcript, skipping lines over VERDICT_LINE_MAX and
+    unparsable ones: the one bounded raw reader the transcript parsers share."""
     with Path(path).open("rb") as fh:
         for raw in fh:
             if len(raw) > VERDICT_LINE_MAX:
@@ -3357,55 +3353,65 @@ def transcript_events(path):
                 entry = json.loads(raw.decode("utf-8", errors="replace"))
             except ValueError:
                 continue
-            if not isinstance(entry, dict):
-                continue
-            if entry.get("type") == "assistant":
+            if isinstance(entry, dict):
                 yield entry
-                continue
-            data = entry.get("payload")
-            if not isinstance(data, dict):
-                continue
-            if entry.get("type") in ("session_meta", "turn_context"):
-                if isinstance(data.get("cwd"), str):
-                    cwd = data["cwd"]
-                continue
-            if entry.get("type") != "response_item":
-                continue
-            blocks = []
-            if data.get("type") == "message" and data.get("role") == "assistant":
-                blocks = [{"type": "text", "text": x.get("text", "")}
-                          for x in (data.get("content") if isinstance(data.get("content"), list) else []) if isinstance(x, dict) and x.get("type") == "output_text"]
-            elif data.get("type") in ("function_call", "custom_tool_call"):
-                name = data.get("name")
-                calls = []
-                if name in ("exec_command", "Bash"):
+
+
+def transcript_events(path):
+    """Yield legacy assistant blocks, plus normalized recognized Codex blocks.
+
+    This is read-only and bounded by the existing transcript limits. Historical
+    cwd is taken from host metadata, never guessed from the present process.
+    """
+    cwd = None
+    for entry in _transcript_lines(path):
+        if entry.get("type") == "assistant":
+            yield entry
+            continue
+        data = entry.get("payload")
+        if not isinstance(data, dict):
+            continue
+        if entry.get("type") in ("session_meta", "turn_context"):
+            if isinstance(data.get("cwd"), str):
+                cwd = data["cwd"]
+            continue
+        if entry.get("type") != "response_item":
+            continue
+        blocks = []
+        if data.get("type") == "message" and data.get("role") == "assistant":
+            blocks = [{"type": "text", "text": x.get("text", "")}
+                      for x in (data.get("content") if isinstance(data.get("content"), list) else []) if isinstance(x, dict) and x.get("type") == "output_text"]
+        elif data.get("type") in ("function_call", "custom_tool_call"):
+            name = data.get("name")
+            calls = []
+            if name in ("exec_command", "Bash"):
+                try:
+                    args = json.loads(data.get("arguments", "{}"))
+                except (ValueError, TypeError):
+                    args = None
+                if isinstance(args, dict):
+                    calls = [args]
+            elif name == "exec":
+                calls = _codex_literal_calls(data.get("input"))
+            elif name == "apply_patch":
+                command = data.get("input")
+                if command is None:
                     try:
-                        args = json.loads(data.get("arguments", "{}"))
-                    except (ValueError, TypeError):
-                        args = None
-                    if isinstance(args, dict):
-                        calls = [args]
-                elif name == "exec":
-                    calls = _codex_literal_calls(data.get("input"))
-                elif name == "apply_patch":
-                    command = data.get("input")
-                    if command is None:
-                        try:
-                            command = json.loads(data.get("arguments", "{}" )).get("command")
-                        except (ValueError, TypeError, AttributeError):
-                            pass
-                    for edit in hook_edits({"tool_input": {"command": command}, "cwd": cwd}) or []:
-                        blocks.append({"type": "tool_use", "name": "Write", "input": {"file_path": edit["path"]}})
-                for args in calls:
-                    found = shell_read(args.get("cmd", args.get("command")), cwd, args.get("workdir"))
-                    for target in (found[0] if found else []):
-                        # F-094: the shell read is whole (no limit) unless -TotalCount
-                        inp = {"file_path": target}
-                        inp.update({"limit": found[1]} if found[1] is not None else {"whole": True})
-                        blocks.append({"type": "tool_use", "name": "Read", "input": inp})
-            if blocks:
-                yield {"type": "assistant", "isSidechain": bool(entry.get("agent_id") or data.get("agent_id")),
-                       "message": {"content": blocks}}
+                        command = json.loads(data.get("arguments", "{}" )).get("command")
+                    except (ValueError, TypeError, AttributeError):
+                        pass
+                for edit in hook_edits({"tool_input": {"command": command}, "cwd": cwd}) or []:
+                    blocks.append({"type": "tool_use", "name": "Write", "input": {"file_path": edit["path"]}})
+            for args in calls:
+                found = shell_read(args.get("cmd", args.get("command")), cwd, args.get("workdir"))
+                for target in (found[0] if found else []):
+                    # F-094: the shell read is whole (no limit) unless -TotalCount
+                    inp = {"file_path": target}
+                    inp.update({"limit": found[1]} if found[1] is not None else {"whole": True})
+                    blocks.append({"type": "tool_use", "name": "Read", "input": inp})
+        if blocks:
+            yield {"type": "assistant", "isSidechain": bool(entry.get("agent_id") or data.get("agent_id")),
+                   "message": {"content": blocks}}
 
 
 def transcript_facts(path):
@@ -3513,17 +3519,116 @@ def _read_whole(spans, lines):
     return reached >= lines
 
 
+_AGENT_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,128}")
+# Context Codex adds to a rollout itself, as user-role messages (observed in Codex
+# 0.159-0.162 rollouts): project instructions and the environment block.
+_CODEX_OWN_RE = re.compile(r"\s*(?:# AGENTS\.md instructions|<[a-z_]+>)")
+_SYSTEM_NOTE_RE = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
+SUBAGENT_REFUSAL_MAX = 250
+
+
+def subagent_transcript(payload):
+    """F-111 FS1: None when the edit is not a subagent's; else {"own": the subagent's
+    own transcript or None (cannot be located: silent), "session": the orchestrating
+    session's transcript or None (no session to judge)}.
+
+    Claude Code: marked by `agent_id`, or by a transcript in a session's `subagents/`
+    folder (`<session>/subagents/agent-<id>.jsonl`, the session file beside the
+    folder). Codex (`apply_patch`, or a `rollout-*.jsonl` transcript): marked by
+    `agent_id` only; `transcript_path` is already the subagent's own rollout and the
+    session's is not beside it. An id that is not a plain identifier never builds a
+    path (T1)."""
+    transcript = payload.get("transcript_path")
+    if not isinstance(transcript, str) or not transcript:
+        return None
+    agent = payload.get("agent_id")
+    path = Path(transcript)
+    if agent is not None and not (isinstance(agent, str) and _AGENT_ID_RE.fullmatch(agent)):
+        return {"own": None, "session": None}
+    if payload.get("_codex") or payload.get("tool_name") == "apply_patch" \
+            or path.name.startswith("rollout-"):
+        return {"own": path, "session": None} if agent else None
+    if path.parent.name == "subagents":
+        session = path.parent.parent.with_name(path.parent.parent.name + ".jsonl")
+        return {"own": path, "session": session if agent else None}
+    if agent:
+        return {"own": path.with_suffix("") / "subagents" / f"agent-{agent}.jsonl",
+                "session": path}
+    return None
+
+
+def _message_texts(content):
+    if isinstance(content, str):
+        return [content]
+    if isinstance(content, list):
+        return [b.get("text") for b in content if isinstance(b, dict)
+                and b.get("type") in ("text", "input_text", "output_text")
+                and isinstance(b.get("text"), str)]
+    return []
+
+
+def brief_guides(path, guides):
+    """F-111 FS2: the project guides named in the orchestrator's messages to a
+    subagent (its brief and later corrections), or None when the transcript cannot be
+    read within the bounds. Claude Code: user records with text, not tool results,
+    system notes or meta records. Codex: user-role messages that Codex did not add
+    itself, and inter-agent messages. Kept apart from transcript_facts so a user
+    record never declares anything there (P2)."""
+    named = set()
+    try:
+        p = Path(path)
+        if not p.is_file() or p.stat().st_size > VERDICT_MAX_BYTES:
+            return None
+        inter_agent = False
+        for entry in _transcript_lines(p):
+            kind, texts = entry.get("type"), []
+            if kind == "user":
+                if entry.get("isMeta") or "toolUseResult" in entry:
+                    continue
+                texts = _message_texts((entry.get("message") or {}).get("content"))
+            elif kind == "inter_agent_communication_metadata":
+                inter_agent = True
+                continue
+            elif kind == "response_item":
+                data = entry.get("payload")
+                if isinstance(data, dict) and data.get("type") == "message":
+                    if data.get("role") == "user" or inter_agent:
+                        texts = [t for t in _message_texts(data.get("content"))
+                                 if inter_agent or not _CODEX_OWN_RE.match(t)]
+                inter_agent = False
+            for text in texts:
+                named.update(_GUIDE_NAME_RE.findall(_SYSTEM_NOTE_RE.sub("", text)))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    return named & set(guides)
+
+
+def _subagent_refusal(unread):
+    """One line of at most SUBAGENT_REFUSAL_MAX characters (FS3)."""
+    tail = (" not read whole in this context. Read every line (no offset or limit; past "
+            "the read cap, in chunks to the end), then retry.")
+    for shown in range(min(3, len(unread)), 0, -1):
+        names = ", ".join(unread[:shown])
+        if len(unread) > shown:
+            names += f" and {len(unread) - shown} more"
+        line = f"[sdlc verdict] Your brief names {names},{tail}"
+        if len(line) <= SUBAGENT_REFUSAL_MAX:
+            return line
+    return f"[sdlc verdict] Your brief names {len(unread)} guides{tail}"[:SUBAGENT_REFUSAL_MAX]
+
+
 def verdict_reason(payload, root=None, docs_name=None):
     """The refusal line for this edit event, or None when the edit may proceed.
     Without a root, the project is the one holding the edited file (hook_project)."""
-    if payload.get("tool_name") == "apply_patch" and not payload.get("agent_id"):
+    if payload.get("tool_name") == "apply_patch":
+        # `_codex` keeps the client marker through the recursion (F-111 FS1)
         for edit in hook_edits(payload) or []:
-            reason = verdict_reason({**payload, "tool_name": "Edit", "tool_input": {
+            reason = verdict_reason({**payload, "tool_name": "Edit", "_codex": True, "tool_input": {
                 "file_path": edit["path"], "new_string": edit["new_text"]}}, root, docs_name)
             if reason:
                 return reason
         return None
-    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS or payload.get("agent_id"):
+    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS:
         return None
     tool_input = payload.get("tool_input") or {}
     target = tool_input.get("file_path") or tool_input.get("notebook_path")
@@ -3543,6 +3648,19 @@ def verdict_reason(payload, root=None, docs_name=None):
     guides = {g.name for g in ref.glob("GUIDE_*.md") if g.is_file()}
     if not guides:
         return None
+    sub = subagent_transcript(payload)
+    if sub is not None:  # F-111 FS3: the guides its orchestrator named, read whole by it
+        if sub["own"] is None:
+            return None
+        named = brief_guides(sub["own"], guides)
+        if not named:
+            return None  # unreadable, or no project guide named
+        facts = transcript_facts(sub["own"])
+        if facts is None:
+            return None
+        unread = sorted(g for g in named
+                        if not _read_whole(facts["read"].get(g), _guide_lines(ref / g)))
+        return _subagent_refusal(unread) if unread else None
     facts = transcript_facts(transcript)
     if not facts or not facts["assistant"]:
         return None  # unreadable, oversized or an unknown format: cannot tell
@@ -3934,10 +4052,11 @@ def _unit_documents(root, p):
 
 
 def constraints_hook_context(payload, root=None, docs_name=None):
-    """The context to recall before this edit, or None (FS6): an edit tool, outside
-    a subagent, on a file of a project whose open L3 code unit binds it (or the
-    unit's own ANALYSIS, about to name a path a P row binds -- UC6), by a session
-    that worked on that unit and last declared L3."""
+    """The context to recall before this edit, or None (FS6): an edit tool on a file
+    of a project whose open L3 code unit binds it (or the unit's own ANALYSIS, about
+    to name a path a P row binds -- UC6), by a session that worked on that unit and
+    last declared L3. For a Claude Code subagent marked by an id, that session is
+    its orchestrating session (F-111 FS4); otherwise a subagent gets none."""
     if payload.get("tool_name") == "apply_patch" and not payload.get("agent_id"):
         lines = []
         for edit in hook_edits(payload) or []:
@@ -3949,13 +4068,18 @@ def constraints_hook_context(payload, root=None, docs_name=None):
         if len(lines) > CONSTRAINTS_HOOK_LINES:
             lines = lines[:CONSTRAINTS_HOOK_LINES - 1] + [lines[-1]]
         return "\n".join(lines) or None
-    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS or payload.get("agent_id"):
+    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS:
         return None
     tool_input = payload.get("tool_input") or {}
     target = tool_input.get("file_path") or tool_input.get("notebook_path")
     transcript = payload.get("transcript_path")
     if not isinstance(target, str) or not target or not transcript:
         return None
+    sub = subagent_transcript(payload)
+    if sub is not None:  # F-111 FS4: judge the orchestrating session's work
+        if sub["session"] is None:
+            return None
+        transcript = str(sub["session"])
     root = hook_project(target, root, docs_name)
     if root is None or not ai_path(root, "solutions").is_dir():
         return None

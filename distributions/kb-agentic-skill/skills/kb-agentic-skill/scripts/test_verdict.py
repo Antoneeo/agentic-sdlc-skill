@@ -45,6 +45,14 @@ def call(name, **inp):
     return assistant({"type": "tool_use", "id": "toolu_x", "name": name, "input": inp})
 
 
+def user(content, **extra):
+    """A Claude Code user record: a string is the orchestrator's message (a brief);
+    a list is blocks (text, tool_result)."""
+    rec = {"type": "user", "message": {"role": "user", "content": content}}
+    rec.update(extra)
+    return json.dumps(rec)
+
+
 VERDICT = say("Level: L2 · router: `%s` → read" % GUIDE)
 READ = call("Read", file_path="ai_docs/reference/" + GUIDE)
 
@@ -305,15 +313,18 @@ class VerdictHook(unittest.TestCase):
         outside = Path(tempfile.gettempdir()).resolve() / "elsewhere.py"
         self.assertIsNone(self.run_hook([say("x")], target=outside))
 
-    def test_subagent_is_silent(self):
-        self.assertIsNone(self.run_hook([say("x")], agent_id="a1"))
-
-    def test_subagent_transcript_is_silent_without_agent_id(self):
-        # probed: every assistant entry of a Claude Code subagent transcript carries
-        # isSidechain: true, the main transcript none -- whichever path the hook gets
+    def test_mixed_transcript_without_id_keeps_silence(self):
+        # F-111 FS1: a transcript outside a subagent folder that merely holds sidechain
+        # records (older mixed layout) is not treated as a subagent's
         line = json.loads(say("x"))
         line["isSidechain"] = True
         self.assertIsNone(self.run_hook([json.dumps(line)]))
+
+    def test_a_user_record_never_declares_the_session_verdict(self):
+        # F-111 P2: only assistant records declare; a user record saying it does not
+        reason = self.run_hook([user("Level: L2 · router: no match"), say("ok")])
+        self.assertIsNotNone(reason)
+        self.assertIn("No guide-router verdict", reason)
 
     def test_non_edit_tool_is_silent(self):
         self.assertIsNone(self.run_hook([say("x")], tool="Bash"))
@@ -481,6 +492,161 @@ class CodexParsing(unittest.TestCase):
         for command in ["cat $guide", "Get-Content a.md; whoami", "cat *.md", "cat a.md | more"]:
             self.assertIsNone(sdlc_core.shell_read_paths(command, tempfile.gettempdir()))
         self.assertEqual(sdlc_core._codex_literal_calls('const p = "a"; await tools.exec_command({cmd:p});'), [])
+
+
+class SubagentVerdict(unittest.TestCase):
+    """F-111: a subagent's edit is checked against the guides its orchestrator named
+    (brief and later messages), read whole by that subagent (FS1-FS3)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name).resolve()
+        self.ref = self.root / "ai_docs" / "reference"
+        self.ref.mkdir(parents=True)
+        self.guide = self.ref / GUIDE
+        self.guide.write_text("".join("line %d\n" % i for i in range(1, 6)), encoding="utf-8")
+        (self.root / "src").mkdir()
+        self.session = self.root / "sess.jsonl"
+        self.session.write_text(VERDICT + "\n", encoding="utf-8")
+        self.sub = self.root / "sess" / "subagents" / "agent-a1.jsonl"
+        self.sub.parent.mkdir(parents=True)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def reason(self, lines, transcript=None, tool="Edit", tool_input=None, **extra):
+        target = transcript or self.sub
+        target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        payload = {"session_id": "s", "transcript_path": str(self.session),
+                   "cwd": str(self.root), "hook_event_name": "PreToolUse",
+                   "tool_name": tool, "agent_id": "a1",
+                   "tool_input": tool_input or {"file_path": str(self.root / "src" / "a.py")}}
+        payload.update(extra)
+        payload = {k: v for k, v in payload.items() if v is not None}
+        return sdlc_core.verdict_reason(payload, self.root)
+
+    def brief(self, text="Read %s whole before editing." % GUIDE):
+        return user(text, isSidechain=True)
+
+    def read(self, **inp):
+        return call("Read", file_path=str(self.guide), **inp)
+
+    # --- FS3: refused while unread, silent once read whole ----------------
+    def test_brief_names_an_unread_guide_is_refused(self):
+        reason = self.reason([self.brief(), say("editing")])
+        self.assertIsNotNone(reason)
+        self.assertIn(GUIDE, reason)
+        self.assertIn("brief", reason)
+        self.assertLessEqual(len(reason), 250)
+
+    def test_whole_read_lets_the_edit_through(self):
+        self.assertIsNone(self.reason([self.brief(), self.read()]))
+
+    def test_partial_read_is_refused(self):
+        self.assertIsNotNone(self.reason([self.brief(), self.read(limit=2)]))
+
+    def test_no_level_or_router_verdict_is_asked_of_a_subagent(self):
+        self.assertIsNone(self.reason([self.brief("Fix the typo in src/a.py."), say("ok")]))
+
+    # --- FS1: which edits are a subagent's ---------------------------------
+    def test_transcript_inside_the_subagent_folder_is_a_subagents_without_id(self):
+        self.assertIn("brief", self.reason([self.brief(), say("x")],
+                                           transcript_path=str(self.sub), agent_id=None) or "")
+
+    def test_transcript_path_already_the_subagents_own(self):
+        self.assertIn("brief", self.reason([self.brief(), say("x")], transcript_path=str(self.sub)) or "")
+
+    def test_an_id_that_is_not_a_plain_identifier_is_silent(self):
+        for bad in ("../a1", "a/b", "x" * 129, 7):
+            self.assertIsNone(self.reason([self.brief(), say("x")], agent_id=bad), bad)
+
+    def test_missing_subagent_transcript_is_silent(self):
+        self.assertIsNone(self.reason([self.brief()], agent_id="zz"))
+
+    # --- FS2: whose messages name guides ----------------------------------
+    def test_a_later_correction_names_another_guide(self):
+        self.assertIsNotNone(self.reason([
+            self.brief("Fix src/a.py."), say("done"),
+            user("Correction: also follow %s." % GUIDE, isSidechain=True)]))
+
+    def test_a_guide_named_only_in_a_tool_result_or_a_note_does_not_count(self):
+        self.assertIsNone(self.reason([
+            self.brief("Fix src/a.py."),
+            user([{"type": "tool_result", "tool_use_id": "t", "content": "see " + GUIDE}],
+                 isSidechain=True),
+            user([{"type": "text", "text": "<system-reminder>read %s</system-reminder>" % GUIDE}],
+                 isSidechain=True),
+            user("note naming %s" % GUIDE, isSidechain=True, isMeta=True)]))
+
+    def test_a_name_that_is_not_a_project_guide_is_ignored(self):
+        self.assertIsNone(self.reason([self.brief("Read GUIDE_other.md first."), say("x")]))
+
+    def test_project_without_guides_is_silent(self):
+        self.guide.unlink()
+        self.assertIsNone(self.reason([self.brief(), say("x")]))
+
+    def test_refusal_is_capped_with_many_guides(self):
+        names = ["GUIDE_%s_%d.md" % ("very_long_guide_name" * 2, i) for i in range(6)]
+        for n in names:
+            (self.ref / n).write_text("x\n", encoding="utf-8")
+        reason = self.reason([self.brief("Read " + ", ".join(names)), say("x")])
+        self.assertIsNotNone(reason)
+        self.assertLessEqual(len(reason), 250)
+        self.assertIn("more", reason)
+
+    def test_session_check_unchanged_for_the_orchestrator(self):
+        # P1: no agent_id, transcript outside a subagent folder -> today's session rule
+        self.session.write_text(VERDICT + "\n", encoding="utf-8")
+        reason = self.reason([VERDICT, self.brief()], transcript=self.session, agent_id=None)
+        self.assertIn("router verdict names", reason)
+
+    # --- Codex apply_patch ------------------------------------------------
+    def rollout(self, *items):
+        path = self.root / "rollout-2026-12-05T00-00-00-child.jsonl"
+        lines = [json.dumps({"timestamp": "t", "type": "session_meta",
+                             "payload": {"id": "child", "cwd": str(self.root)}})]
+        for role, text in items:
+            if role == "read":
+                lines.append(json.dumps({"timestamp": "t", "type": "response_item", "payload": {
+                    "type": "function_call", "name": "exec_command", "call_id": "c",
+                    "arguments": json.dumps({"cmd": "cat '%s'" % self.guide.as_posix()})}}))
+            else:
+                lines.append(json.dumps({"timestamp": "t", "type": "response_item", "payload": {
+                    "type": "message", "role": role,
+                    "content": [{"type": "input_text" if role == "user" else "output_text",
+                                 "text": text}]}}))
+        return path, lines
+
+    def codex(self, *items, agent_id="019a-child"):
+        path, lines = self.rollout(*items)
+        patch = "*** Begin Patch\n*** Add File: src/b.py\n+x\n*** End Patch"
+        return self.reason(lines, transcript=path, tool="apply_patch",
+                           tool_input={"command": patch}, transcript_path=str(path),
+                           agent_id=agent_id)
+
+    def test_codex_subagent_brief_names_an_unread_guide_is_refused(self):
+        reason = self.codex(("user", "Read %s whole." % GUIDE))
+        self.assertIsNotNone(reason)
+        self.assertIn(GUIDE, reason)
+
+    def test_codex_subagent_after_reading_whole_is_silent(self):
+        self.assertIsNone(self.codex(("user", "Read %s whole." % GUIDE), ("read", "")))
+
+    def test_codex_added_context_is_not_the_orchestrators(self):
+        self.assertIsNone(self.codex(
+            ("user", "# AGENTS.md instructions\n\n<INSTRUCTIONS>see %s</INSTRUCTIONS>" % GUIDE),
+            ("user", "<environment_context>%s</environment_context>" % GUIDE),
+            ("developer", "hook context naming %s" % GUIDE),
+            ("user", "Fix src/b.py.")))
+
+    def test_codex_fork_demands_guides_in_inherited_user_messages(self):
+        # stated cost: a fork copies the parent's user messages, not its reads
+        self.assertIsNotNone(self.codex(("user", "parent prompt: follow %s" % GUIDE),
+                                        ("user", "Fix src/b.py.")))
+
+    def test_codex_without_an_id_is_not_a_subagent(self):
+        reason = self.codex(("user", "Read %s whole." % GUIDE), agent_id=None)
+        self.assertTrue(reason is None or "brief" not in reason)
 
 
 if __name__ == "__main__":

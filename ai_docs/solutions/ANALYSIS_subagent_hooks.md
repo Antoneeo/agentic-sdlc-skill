@@ -201,9 +201,9 @@ The owner is asked to accept the cost at the design presentation.
 
 - [x] Design review round 1 (Opus, fresh): PASS with 10 WARN, revised.
 - [x] R4: Codex facts read from its source (`CODEX_SOURCE.md`); Codex `apply_patch` in scope.
-- [ ] Scoped re-review, then the owner's design approval.
-- [ ] FS1-FS4 in `sdlc_core.py` with tests (red first), four trees; the probe green.
-- [ ] FS5 documents; r81.
+- [x] Scoped re-review (round 2 PASS), then the owner's design approval (R5).
+- [x] FS1-FS4 in `sdlc_core.py` with tests (red first), four trees; the probe green.
+- [x] FS5 documents; r81.
 - [ ] Live check: one real subagent edit refused, then accepted after the read (E2E),
   on Claude Code and on Codex; settles whether a subagent's reads are in its transcript
   when the hook fires (CV1) and which user-role messages Codex adds itself (CV2). If
@@ -262,3 +262,15 @@ success signal, cost and contract rows, its recall residual stated in FS5;
 `brief_guides` shares one bounded line reader with `transcript_events`; the Codex leg
 ships silent if the E2E cannot separate Codex's own messages (CV2). Next: design
 presentation to the owner.
+
+**2026-12-05 — implemented (R5 design approved).** Ten new tests written red on the
+baseline (the orchestrator's session test green on it, P1), then green. `sdlc_core.py`:
+`_transcript_lines` (the one bounded raw reader, now under `transcript_events`),
+`subagent_transcript`, `brief_guides`, `_subagent_refusal`; `verdict_reason` and
+`constraints_hook_context` lose their early return on `agent_id` and branch on
+`subagent_transcript`; the `apply_patch` recursion carries `_codex`. Copied to the four
+trees; `shared_files.py` identical. The probe is green (unread refused, read silent).
+Codex's own user-role context markers taken from the owner's real rollouts
+(`CODEX_SOURCE.md`). The sibling `ENFORCEMENT.md` files carry no residual sentence: each
+got one sentence on the subagent check. FS5 documents and r81 written. Next: the four
+suites, the live check, closure review.
