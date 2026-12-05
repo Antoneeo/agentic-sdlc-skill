@@ -5,7 +5,6 @@ Date: 2026-12-05 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Merge of increment 2 into main waits on the owner. | HANDOFF_capability_wide_view.md · ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md |
 
 ## Project-wide notes
 

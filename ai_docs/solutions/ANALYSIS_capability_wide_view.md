@@ -1,10 +1,10 @@
 ---
 id: F-110
 feature: A capability verdict taken with the wide view
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-12-05
-end_date:
+end_date: 2026-12-05
 domain: code
 ---
 # Feature Analysis: a capability verdict taken with the wide view
@@ -565,7 +565,7 @@ Removed in exchange: the hand reading of each part's HANDOFF (coordinator).
 - [x] Increment 2: design presentation with cost; approved, FS10 in, FS11 in the edit hook (R37).
 - [x] Increment 2: red tests (38 of 48 red), then the code in the four trees; doctrine; this repository's map and guides tagged.
 - [x] Increment 2: closure review (round 1 FAIL, round 2 PASS), E2E script, merge brief.
-- [ ] Increment 2: merge (owner).
+- [x] Increment 2: merge (owner, R38); E2E S6-S9 and R3 PASS (R39).
 
 ## Test Strategy
 
@@ -717,3 +717,8 @@ describe the recall hook; the note tests live in `test_capability.py`, not
 
 **2026-12-05 — closure review round 2 PASS.** N1 fixed: `[!x]` in a `covers:` glob is a
 negation in the note as in `Path.glob`, pinned by the parity test. Next: merge (owner).
+
+**2026-12-05 — merged and closed (R38, R39).** Increment 2 fast-forwarded into main at
+1ab17c6e; the package reinstalled from main; E2E S6-S9 and R3 PASS, S8 live in this
+session (note at L2, none after a whole read, none at L1). Increment 1's live scenarios
+S1-S5, R1-R2 remain in the E2E script for the human tester. The unit is closed.
