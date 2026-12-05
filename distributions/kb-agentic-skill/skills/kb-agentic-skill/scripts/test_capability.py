@@ -606,6 +606,10 @@ class Note(Project):
         self.assertTrue(sdlc_core._covers_path(self.root, "src/*.py", "src/files.py"))
         self.assertTrue(sdlc_core._covers_path(self.root, "src/**/*.py", "src/a/b.py"))
         self.assertTrue(sdlc_core._covers_path(self.root, "src/**/*.py", "src/files.py"))
+        self.assertFalse(sdlc_core._covers_path(self.root, "src/[!f]*.py", "src/files.py"))
+        self.assertTrue(sdlc_core._covers_path(self.root, "src/[!f]*.py", "src/use.py"))
+        self.assertEqual({m.name for m in sdlc_core.covers_matches(self.root, "src/[!f]*.py")},
+                         {"intake.py", "use.py"})
         self.assertEqual({m.relative_to(self.root).as_posix()
                           for m in sdlc_core.covers_matches(self.root, "src/**/*.py")}
                          >= {"src/a/b.py", "src/files.py"}, True)

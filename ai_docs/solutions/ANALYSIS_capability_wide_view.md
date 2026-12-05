@@ -564,7 +564,8 @@ Removed in exchange: the hand reading of each part's HANDOFF (coordinator).
 - [x] Increment 2: design review (deep): round 1 FAIL, round 2 PASS, re-check PASS.
 - [x] Increment 2: design presentation with cost; approved, FS10 in, FS11 in the edit hook (R37).
 - [x] Increment 2: red tests (38 of 48 red), then the code in the four trees; doctrine; this repository's map and guides tagged.
-- [ ] Increment 2: closure review, E2E, merge brief; merge (owner).
+- [x] Increment 2: closure review (round 1 FAIL, round 2 PASS), E2E script, merge brief.
+- [ ] Increment 2: merge (owner).
 
 ## Test Strategy
 
@@ -713,3 +714,6 @@ from a document, and is read without `confine_under` (T3's sentence was wider th
 needed); `ENFORCEMENT.md` changed in the code lens only, the three others never
 describe the recall hook; the note tests live in `test_capability.py`, not
 `test_constraints.py`. F7: areas marked after the fixes.
+
+**2026-12-05 — closure review round 2 PASS.** N1 fixed: `[!x]` in a `covers:` glob is a
+negation in the note as in `Path.glob`, pinned by the parity test. Next: merge (owner).

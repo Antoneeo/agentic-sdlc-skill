@@ -4395,7 +4395,12 @@ def _glob_regex(pattern):
             i += 1
         elif pattern[i] == "[" and "]" in pattern[i + 1:]:
             j = pattern.index("]", i + 1)
-            out.append("[" + pattern[i + 1:j].replace("\\", "\\\\") + "]")
+            body = pattern[i + 1:j].replace("\\", "\\\\")
+            if body.startswith("!"):
+                body = "^" + body[1:]       # negation, as in Path.glob
+            elif body.startswith("^"):
+                body = "\\" + body          # a literal caret
+            out.append("[" + body + "]")
             i = j + 1
         else:
             out.append(re.escape(pattern[i]))
