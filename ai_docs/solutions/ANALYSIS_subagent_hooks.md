@@ -205,7 +205,7 @@ The owner is asked to accept the cost at the design presentation.
 - [x] FS1-FS4 in `sdlc_core.py` with tests (red first), four trees; the probe green.
 - [x] FS5 documents; r81.
 - [x] Closure review (Opus, fresh): PASS, 4 WARN fixed, 2 CANNOT_VERIFY (one settled on real transcripts, one to the Codex E2E).
-- [ ] Live check: one real subagent edit refused, then accepted after the read (E2E),
+- [ ] Live check: one real subagent edit refused, then accepted after the read (E2E): Claude Code PASS; Codex pending,
   on Claude Code and on Codex; settles whether a subagent's reads are in its transcript
   when the hook fires (CV1) and which user-role messages Codex adds itself (CV2). If
   the E2E cannot tell Codex's own messages from the orchestrator's, the Codex leg ships
@@ -294,3 +294,9 @@ CV on the Codex v2 inter-agent shape goes to the Codex E2E (S5). The reviewer al
 found `harness_codex_hooks/probe_events.py` red on main as well (pre-existing, not
 this unit): recorded in the known-defects register. Next: the owner's merge, then the
 post-install E2E.
+
+**2026-12-05 — merged (R6), installed from main, E2E on Claude Code: PASS.** S1-S4 and
+R1, R3, R4 pass live with real Haiku subagents in a scratch project; CV1 settled (a
+subagent's read is in its transcript when the hook fires). R2 by unit test only. Codex
+S5-S6 wait on the owner's Codex session; until they run, the Codex leg is verified from
+source and synthetic rollouts only.

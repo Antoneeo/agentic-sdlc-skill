@@ -4,7 +4,7 @@ level: L3
 branch: feat/subagent-hooks (worktree .claude/worktrees/f111-subagent-hooks)
 status: PROGRESS
 since: 2026-12-05
-next: Merged into main (R6); install from main and run the E2E (E2E_TEST_subagent_hooks.md).
+next: Claude Code E2E passed; the owner runs Codex S5-S6 (E2E_TEST_subagent_hooks.md), then closure.
 details: audit/requests/REQUEST_subagent_hooks.md
 updated: 2026-12-05
 ---
