@@ -594,6 +594,13 @@ When you are the reviewer:
   mark ANALYZED, with no searches named**, is the finding that matters most on a
   project the methodology arrived in recently — an unread map reported as an empty
   one is how a duplicate of the existing codebase gets designed.
+  **A ledger row lacking the evidence its lens's capability-pass file requires for
+  its verdict is a finding.** Where that file requires the guides read whole and the
+  capability's path with every producer (`architect.md` §2 in the code lens), the
+  reviewer repeats the owner search for every INADEQUATE row and every reuse the
+  design rejects, and a rejection found outside the ledger is a finding
+  (*Off-ledger rejection*). A pass file that requires neither (the knowledge lens's
+  `taxonomy.md` today) adds no duty here.
 - **Interface Contract (same reviews; fires only in the lens whose template
   defines the section — the code lens today).** When the change creates or
   modifies an actor-facing surface (the trigger's owning definition is the code

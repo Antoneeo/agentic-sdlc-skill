@@ -88,7 +88,9 @@ already cover how to do this well?*
   happen and is worse than silence; a verdict listing the catalogue means the
   match was not targeted (T7). Two guides are legitimate only when they cover
   distinct concerns — typically an operative guide plus the comprehension map of
-  the component being touched; three is a smell, not a thorough lookup.
+  the component being touched; three is a smell, not a thorough lookup. This limit
+  governs the triage verdict only: the architect pass reads every guide that treats a
+  capability it rules, however many that makes (`architect.md` §2).
 - **Check a `code` guide against the code before you trust it.** No check can do
   this for you (§6): the reader is the only one who sees that the map and the
   component have parted. A divergence you observe is yours to close in the same
@@ -96,8 +98,11 @@ already cover how to do this well?*
 - **Under subagent dispatch** the consult happens at plan-authoring time (the
   orchestrator populates each task's `guides` field); a context-free subagent
   reads each guide it was handed whole, as above, and does not run its own
-  router lookup. See
-  `dispatch.md`.
+  triage. Dispatch executes the tasks of an approved design; the design itself — an
+  analysis, an E-ISP, a ledger — is written by the session that owns the unit,
+  never by a subagent. A task that rules or changes a capability a router line
+  names, which no guide in its brief covers, reads that guide whole and names it in
+  its report. See `dispatch.md` §Guides a subagent must read.
 
 ## 1. When to trigger
 

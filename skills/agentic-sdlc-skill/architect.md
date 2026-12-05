@@ -31,9 +31,9 @@ One verdict per capability:
 
 | Verdict | Meaning | What the row must carry |
 |---|---|---|
-| **EXISTS** | a component already owns this capability and covers the need | the component, where it lives (path / symbol), and the one guarantee you re-read it to confirm |
-| **INADEQUATE** | a component owns it but does not cover the need | the same, plus the gap in one line |
-| **MISSING** | no component owns it | the terms you searched, the tool, and the areas covered |
+| **EXISTS** | a component already owns this capability and covers the need | the component, where it lives (path / symbol); the guides that treat this capability, each read whole, or "none covers it" with the lookup that showed it; the path the capability takes today — where it enters, every producer the search surfaced, who uses it; the instruments you used |
+| **INADEQUATE** | a component owns it but does not cover the need | the same, plus the gap in one line, stated against that path |
+| **MISSING** | no component owns it | the terms you searched, the instruments, and the areas covered |
 
 Read the **`## Component Map`** in `strategic/architecture.md` first — the project's
 inventory of what owns which capability, kept so this pass does not re-derive the
@@ -54,17 +54,34 @@ or SKIPPED, or absent from the plan entirely — **the map can never ground a MI
 verdict.** Nothing there has been looked at yet, and "the inventory does not mention
 it" is the reasoning that builds a second copy of a component that already exists.
 
-**Searching for an owner** is text search first, symbol-graph second — in that
-order, because you are looking for a name you do not know yet, and a call-hierarchy
-tool needs a resolved symbol as *input*. Grep the repository (minus SKIPPED areas)
-for the domain noun, at least two plausible synonyms, and the verb; then use the
-symbol-graph tool to confirm or dismiss the candidates the search surfaced.
+**Searching for an owner**, before any verdict, in this order:
+1. the capability's Component Map row;
+2. the guides whose router line names the capability — its noun, a synonym or its
+   verb, the same terms the text search uses — each read whole;
+3. the project's summary index where one is present (devPNT `search_summaries` /
+   `get_summaries`);
+4. text search of the repository (minus SKIPPED areas) for the domain noun, at least
+   two plausible synonyms, and the verb — you are looking for a name you do not know
+   yet;
+5. the symbol-graph tool on the candidates the search surfaced — it needs a resolved
+   symbol as *input*.
+The row names the instruments it used. The limits on how many guides a router
+verdict names (`SKILL.md` Rule Zero, `guides.md` §0) govern the triage verdict, not
+this lookup: a guide that treats a capability being ruled is read, however many that
+makes.
 
 **The floor for a MISSING** is about triage, not term count: every hit that lands in
 an unmapped area gets opened, or the MISSING is **provisional** and says so in its
 row. Record what you ran — terms, tool, areas — and stop when the terms are
 exhausted and no candidate remains unopened. A provisional MISSING is honest and
 cheap; an unfalsifiable one is the same defect as an EXISTS with no symbol named.
+
+**The same floor holds for INADEQUATE.** An INADEQUATE whose capability has a guide
+not read, or whose path names a single producer without a search for others, is
+**provisional** and says so. A gap stated against half the path is how a second
+producer gets built beside the one nobody found. **A reuse rejected anywhere in the
+design is an INADEQUATE row in the ledger**, with the same evidence — a rejection
+written elsewhere is the *Off-ledger rejection* anti-pattern.
 
 **Understanding is never deferred; only WRITING the map is.** You may leave the rest
 of the repository unmapped and grow the inventory feature by feature — you may not
@@ -141,6 +158,10 @@ and tested before it too. A feature blocked on a capability it does not have is 
 - **Speculative platform** — a general framework built for a single known need.
 - **Paper ledger** — every row EXISTS, nothing named. Unfalsifiable, exactly like a
   review that reports "I checked".
+- **Off-ledger rejection** — an existing component is judged unfit in the design's
+  prose, outside the ledger, with none of a ledger row's evidence. Symptom: the
+  feature builds its own producer beside one the search never looked for, and no
+  reviewer had a row to check.
 - **Empty-map MISSING** — ruling a capability MISSING because the Component Map is
   silent about it, in an area nobody has analyzed yet. The map's silence is
   *unread*, not *empty*. On a project the methodology has just arrived in, the map

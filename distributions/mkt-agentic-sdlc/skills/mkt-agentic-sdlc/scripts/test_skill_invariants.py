@@ -2411,5 +2411,71 @@ class F107_KnownDefects(unittest.TestCase):
             self.assertEqual(sc.known_defect_missing_paths(Path(d)), [])
 
 
+class F110_CapabilityWideView(unittest.TestCase):
+    """F-110 -- the architect pass gathers the wide view (guides read whole, the
+    capability's path with every producer, a rejected reuse is a ledger row); design
+    is never dispatched and a subagent reads a guide its brief missed; the reviewer
+    checks the ledger evidence; two levels of work and no stop without an owner's
+    choice; Non-Goals bound scope, Invariants ban. Shared files pinned in every lens;
+    code-lens files only where the lens ships them."""
+
+    @staticmethod
+    def _flat(text):
+        return " ".join(text.split())
+
+    def _code(self, rel):
+        if not (SKILL_DIR / rel).exists():
+            self.skipTest(f"{rel} is not shipped in this lens")
+        return self._flat(read(rel))
+
+    def test_vision_non_goals_are_not_prohibitions(self):
+        v = self._flat(read("vision.md"))
+        self.assertIn("## 3. Non-Goals bound scope; Invariants ban; only positives admit", v)
+        self.assertNotIn("Only prohibitions can reject", v)
+        self.assertNotIn("| Prohibitions |", v)
+        for anchor in ("it is not a ban for every reason", "**A necessary passage.**",
+                       "the owner rules it first, in their own words",
+                       "an Invariant admits none", "is wrong, not crossed",
+                       "reject-side** proposals aimed at each Non-Goal and each Invariant"):
+            self.assertIn(anchor, v)
+
+    def test_dispatch_and_guides_keep_design_with_the_owner_session(self):
+        d = self._flat(read("dispatch.md"))
+        self.assertIn("**Dispatch executes; it does not author.**", d)
+        self.assertIn("**A guide the brief missed is still read.**", d)
+        g = self._flat(read("guides.md"))
+        self.assertIn("governs the triage verdict only", g)
+        self.assertIn("never by a subagent", g)
+
+    def test_review_checks_ledger_evidence(self):
+        r = self._flat(read("review.md"))
+        self.assertIn("A ledger row lacking the evidence its lens's capability-pass file requires", r)
+        self.assertIn("repeats the owner search for every INADEQUATE row", r)
+
+    def test_architect_wide_view(self):
+        a = self._code("architect.md")
+        for anchor in ("each read whole, or \"none covers it\"", "every producer the search surfaced",
+                       "**The same floor holds for INADEQUATE.**", "**Off-ledger rejection**",
+                       "govern the triage verdict, not this lookup"):
+            self.assertIn(anchor, a)
+
+    def test_blast_radius_cross_checked(self):
+        s = self._code("coordination.md") and self._flat(read("SKILL.md"))
+        self.assertIn("cross-check it with one text search and declare the delta", s)
+        self.assertIn("`method.md`", s)
+        self.assertIn("**No stop without an owner's choice.**", s)
+
+    def test_coordination_two_levels_and_no_stop(self):
+        c = self._code("coordination.md")
+        for anchor in ("Two levels of work, never mixed", "**Messages between coordinator and parts.**",
+                       "**No stop without an owner's choice.**", "continue to the end",
+                       "It resumes the part from that `next:`"):
+            self.assertIn(anchor, c)
+        self.assertNotIn("Whether to resume the part is the owner's call", c)
+        m = self._code("method.md")
+        self.assertNotIn("[F-1", m)
+        self.assertNotIn("sdlc_check.py status", m)
+
+
 if __name__ == "__main__":
     unittest.main()

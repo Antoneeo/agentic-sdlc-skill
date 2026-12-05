@@ -113,6 +113,20 @@ never the reading: a subagent that applied half a guide can pass both (field cas
 2026-11: a mid tier read part of the interface guides in three tasks of four, about
 940k tokens discarded, implementation tasks included).
 
+- **Dispatch executes; it does not author.** A brief carries the tasks of an approved
+  design. The analysis, the E-ISP and the capability ledger are written by the
+  session that owns the unit — under coordination, a part, which runs its own triage
+  and router verdict (`coordination.md`) — never by a dispatched subagent: the
+  never-list above, which a brief cannot waive. That author runs the owner search of
+  `architect.md` §2 for each capability it rules.
+- **A guide the brief missed is still read.** A subagent runs no triage and declares
+  no level; it reads every guide in its brief whole. When its task rules or changes a
+  capability that a router line in `reference/INDEX.md` names and no guide in the brief
+  covers, it reads that guide whole too and names it in its report, so the
+  orchestrator sees the gap in its selection (field case, 2026-12: a brief named the
+  workflow guides and not the file-handling guide that described an existing
+  producer; a second producer was designed beside it).
+
 - **The read is reported and checked.** The brief asks the subagent to report, for
   each guide it names, its total lines and the last line it read (`plan brief`
   prints the request under the guide pointers). Before `verify` or review, compare

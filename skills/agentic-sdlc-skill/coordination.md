@@ -22,7 +22,31 @@ files: the coordinator alone writes it, and a part sends it the owner's words (�
   owner delegated.
 - **Part** — a peer session the owner can talk to, working on its own unit and
   following the whole skill for it (triage, design, review, closure). It is not a
-  dispatched subagent: `dispatch.md` governs those, unchanged.
+  dispatched subagent: `dispatch.md` governs those, unchanged. A unit is handed only
+  to a part, never to a subagent, and the writing of its design is never delegated
+  (`dispatch.md` §What may be delegated at all).
+
+Two levels of work, never mixed: the coordinator and its parts are sessions the owner
+talks to; subagents live inside one session and answer only to it. `method.md` sums up
+each role — what it does, its tools, where its rules are, how they are checked — and is
+read with this file.
+
+**Messages between coordinator and parts.** Every message costs both sessions a turn,
+so only these travel:
+- the owner talks to each part directly about its unit; the coordinator is not a relay;
+- a part writes to the coordinator only when it stops (§5); once, verbatim, with owner
+  words it received that settle the shared unit (§1); for a lease (§2); or with a
+  question only the coordinator settles (a shared file, a conflict between units) —
+  never progress reports, never copies of its conversation with the owner;
+- the coordinator writes to a part only to relay the owner's handing of a unit, in one
+  brief (unit, scope, request-record entries, constraints; the part looks up its guides
+  itself); to grant a lease; to warn of a conflict with another unit; to relay an owner
+  decision the part did not receive; or to tell a part of a unit the owner opened which
+  step to take to unblock it (§5);
+- automatic end-of-turn notices from the client are not messages: no one acts on them
+  or answers them;
+- state lives in files: a message names the path (HANDOFF, request record,
+  `REVIEW_LOG.md`) and pastes no content.
 
 **The coordinator does not do a part's work.** Every unit of work under
 coordination — any L2, L3 or Spike, the cleanup of a repository and the closing of
@@ -82,8 +106,10 @@ renumbering. Leases in force stay: they name holders, not the coordinator. A coo
 gone with no successor named leaves no session coordinating until the owner names one:
 parts ask the owner, and `leases.md` and the shared record stay as they are.
 
-Out of scope: which part runs next, in what order, with what priority — the owner
-decides that, and nothing here records it (Non-Goal 1, ruling r3).
+Out of scope: which unit runs next, in what order, with what priority, by whom — the
+owner decides that, and nothing here records it (Non-Goal 1, ruling r3). Telling the
+parts of one unit the owner opened which step takes it to its end is not that choice
+(§5; ruling r80).
 
 ## 1. Shared files: one writer each
 
@@ -223,14 +249,34 @@ steps it left to the coordinator (§2).
 
 The coordinator checks each claim on the diff and the run output, never on the
 message (`review.md`, an unproven completion claim), then tells the owner what is
-done, what is left and what needs them.
+done, what is left and what needs them. Asked for the state of the work, it reads
+each part's HANDOFF row and ANALYSIS status in its worktree or branch, without
+switching checkouts, and answers with what the parts declare — nothing computed, no
+count, rank or age.
+
+**No stop without an owner's choice.** Every session — a part, the coordinator, a
+session working alone — waits only on a choice or clarification only the owner can
+give: for example the Vision and what it includes, the product's direction, an
+approval reserved to the owner. Every decision `team.md` reserves and every stop
+another rule mandates (`elicitation.md` mandated stops, `review.md` gated questions, a
+push, a branch or worktree removal) is one. Everything else it decides as the method
+and `team.md` let it, and carries the work to the end. A unit waiting on the owner is
+BLOCKED, and its next step names the step it waits on, never a name or a role. The
+coordinator enforces the rule, each time on that unit's own stop message or HANDOFF:
+- a stop message whose `Needs the owner:` is empty, on a unit not done, gets one
+  reply: continue to the end;
+- a BLOCKED unit whose next step names no owner choice is resumed the same way;
+- a conflict between units or a broken environment is the coordinator's to settle,
+  not a reason for a part to wait; a lease never released stays the owner's to close
+  (§2).
 
 A part can stop without being able to send (a crash, a closed client). A part with
 no closure message is not done: before relying on its state — accepting its work,
 mapping a commit, telling the owner it finished — the coordinator reads its HANDOFF
 `next:` and its working tree, and tells the owner which closure steps (`SKILL.md`
-Phase 5) the tree shows done and which it cannot tell. Whether to resume the part is the
-owner's call.
+Phase 5) the tree shows done and which it cannot tell. It resumes the part from that
+`next:` and tells the owner in one line; a `next:` that names an owner choice waits
+for it.
 
 ## 6. One commit, several units
 

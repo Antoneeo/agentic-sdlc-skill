@@ -3,6 +3,16 @@
 Tutte le modifiche significative a questa skill saranno documentate in questo file.
 
 
+## [Unreleased]
+
+### Added
+
+- **Existing capabilities are found before a second copy is built.** The architect pass reads whole every guide that treats a capability it rules, follows the capability's path with every producer, and records a rejected reuse as a ledger row; the consumer enumeration is cross-checked with a text search.
+- **Several sessions on one repository spend fewer turns on messages, and no work stops without a reason.** `method.md` sums up each role; `coordination.md` sets which messages travel between coordinator and parts; every session waits only on a choice the owner must make and otherwise carries the work to the end.
+- **A Vision's Non-Goals say what you do not pursue, not what is forbidden.** `vision.md` and the templates stop calling them prohibitions; a behaviour that must never happen goes in the Invariants. A step through a Non-Goal's territory that is the best way to a Goal is a necessary passage the owner rules; a Non-Goal that keeps needing passages is amended instead.
+- **The design stays with the session that owns the work.** A subagent executes tasks of an approved design and never writes the analysis or the design; when its task reaches a capability whose guide its brief missed, it reads that guide whole and says so.
+- **Reviews check the evidence behind a reuse verdict.** A capability ruled existing or inadequate without the guides that treat it, or its path with every producer, is a finding.
+
 ## [1.59.0] - 2026-12-04
 
 ### What's new
