@@ -9,7 +9,7 @@ their application is checked. Each line points to the rule it summarizes; the ru
 binds, this page does not replace it. **[F-110]** / **[F-111]**: what those units add,
 not yet in force. "Not checked" means the rule rests on the text alone.
 
-## 1. Owner — revised with the owner, awaiting their yes (2026-12-05)
+## 1. Owner — accepted by the owner (REQUEST_capability_wide_view.md#R18)
 
 **What they do.** Approve the Vision. Approve an L3 design before code is written,
 after the agent's independent design review. Accept the ceremony cost a change adds.

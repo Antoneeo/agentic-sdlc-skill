@@ -93,3 +93,7 @@ Context (agent): the agent showed `solutions/DRAFT_method_summary.md` (two level
 ### R17 — 2026-12-05 — one place for analysis and design, kept apart (owner)
 Context (agent): the agent confirmed that in Hybrid there is no single ANALYSIS: the content is split across M-VISION, D-UC, D-IC, P-TM, E-ISP, E-TDD and the plans in devPNT's database, with SHADOW copies on disk.
 > questa cosa non va bene, per l'agente e la sua efficacia. Perché non ha un solo posto con tutto. Dobbiamo cambiarlo! Ma lo faccio in una sessione di lavoro con devpnt.. teniamolo separato.
+
+### R18 — 2026-12-05 — owner section accepted; coordinator: message economy (owner)
+Context (agent): the agent showed the revised Owner section of `solutions/DRAFT_method_summary.md` and asked whether it was right before moving to the coordinator.
+> ok passiamo al capogruppo. Una cosa importante è mantenere l'efficienza. Se ogni singolo messaggio di una sessione viene duplicato su e giù verso la capogruppo è un grosso problema per l'efficienza ed occorre evitarlo in modo assoluto. Quindi vanno stabilite bene, benissimo le regole d'ingaggio per la comunicazine fra la capogruppo e le sotto sessioni
