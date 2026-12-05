@@ -173,3 +173,9 @@ Context (agent): `SKILL.md` trimmed to +352 bytes (W9 closed), code suite 823 pa
 ### R36 — 2026-12-05 — open increment 2 (owner)
 Context (agent): F-111 closed on main; the agent named F-110 increment 2 (FS7-FS11, FS14) as the next unit, FS10-FS11 to be confirmed by the owner.
 > procedi ora
+
+### R37 — 2026-12-05 — increment 2 design approved; FS10 in; FS11 in the edit hook (owner)
+Context (agent): after the deep design review (round 1 FAIL, round 2 PASS, re-check PASS), the agent presented increment 2 with its cost (nothing at L1; tagged guides' ids in orientation; about 2-3 KB of doctrine read on demand; `SKILL.md` unchanged) and the agent-chosen thresholds (`## Contents` above 150 lines, `capability` output to 200 lines), and asked three questions.
+> Approvi il design? — Approvo
+> FS10 … Li includo? — Sì, includili
+> FS11 … In quale forma? — Nell'hook delle modifiche

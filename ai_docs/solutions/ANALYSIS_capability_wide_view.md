@@ -281,8 +281,7 @@ not intercept to the spine (`mkt_check.py::main`, `knowledge.main`).
   prints the vocabulary and exits 1; a map with no `Id` column says so and exits 1.
   Computed on demand, never stored. The text search stops at 200 lines (the agent's
   choice, put to the owner) with a line saying more exist and naming the narrower search.
-- **FS10 — The validator keeps the metadata true** (agent's proposal; owner's
-  confirmation asked with the design). `validate` (and so `check`), where it runs today
+- **FS10 — The validator keeps the metadata true** (confirmed by the owner, R37). `validate` (and so `check`), where it runs today
   (every lens on `ai_docs`; marketing on `mkt_docs` does not call it, unchanged),
   reports:
   - a duplicate map `Id` (advisory, as every map check is today);
@@ -292,8 +291,7 @@ not intercept to the spine (`mkt_check.py::main`, `knowledge.main`).
   - in a guide that declares `capabilities:`, a `## Contents` line naming no `##`
     section or an id absent from the map, and a guide over 150 lines without
     `## Contents` (advisory: nothing in a guide written so far can turn `--strict` red).
-- **FS11 — The read note** (agent's proposal; owner's choice asked with the design).
-  Recommended form, inside the recall hook entry point that already runs before every
+- **FS11 — The read note** (the owner chose this form, R37). Inside the recall hook entry point that already runs before every
   edit — a new activation there, not an extension of the constraints recall, which
   fires only on a file an open L3 unit binds. When the edited file matches a guide's
   `covers:` and that guide was not read whole in the editing transcript, the hook adds
@@ -563,8 +561,8 @@ Removed in exchange: the hand reading of each part's HANDOFF (coordinator).
 - [x] Increment 1: replay of the new text, three runs (expected green), closure review.
 - [x] Increment 1: merge (owner, R35).
 - [x] Increment 2: opened (R36); design written (FS7-FS11, FS14, FS12 closing part).
-- [ ] Increment 2: design review (deep).
-- [ ] Increment 2: design presentation with cost; owner's choices on FS10 and FS11.
+- [x] Increment 2: design review (deep): round 1 FAIL, round 2 PASS, re-check PASS.
+- [x] Increment 2: design presentation with cost; approved, FS10 in, FS11 in the edit hook (R37).
 - [ ] Increment 2: red tests, then the code in the four trees; doctrine; this repository's map and guides tagged.
 - [ ] Increment 2: closure review, E2E, merge brief; merge (owner).
 
