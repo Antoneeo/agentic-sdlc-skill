@@ -101,3 +101,7 @@ Context (agent): the agent showed the revised Owner section of `solutions/DRAFT_
 ### R19 — 2026-12-05 — the coordinator answers "what is the state of the work" (owner)
 Context (agent): the agent explained the case of owner words settling the shared unit (a part forwards them once, verbatim; milestone decisions are given to the coordinator directly) and asked whether that wording was right.
 > si ok. Un compito importante della capogruppo è quello di poter rispondere quale è lo stato dei lavori. E dobbiamo dare alla capogruppo gli strumenti e le indicazioni su come usarli per poter rispondere in modo efficiente ed efficace a quella domanda
+
+### R20 — 2026-12-05 — add the "needs the owner" field (owner)
+Context (agent): the agent proposed `sdlc_check.py status` (each worktree's self-declared state, read-only, grouped by status), usage instructions for the coordinator, and a HANDOFF field "needs the owner", and asked whether the owner wanted that field.
+> sì, aggiungi il campo serve al proprietario
