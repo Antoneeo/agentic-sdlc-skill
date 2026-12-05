@@ -287,6 +287,7 @@ class Capability(Project):
         code, out = run("capability", "ghost", "--root", str(self.root))
         self.assertEqual(code, 1)
         self.assertIn("document-summary — summarize a document", out)
+        self.assertIn("add the row with its id", out)
 
     def test_map_without_ids_says_so(self):
         legacy = ("## Component Map\n\n| Component | Capability it owns | Contract | Where |\n"
@@ -295,6 +296,14 @@ class Capability(Project):
         code, out = run("capability", "--root", str(self.root))
         self.assertEqual(code, 1)
         self.assertIn("no Id column", out)
+
+    def test_no_tagged_guide_says_how_to_tag_on_the_spot(self):
+        self.guide(PLAIN_GUIDE, "GUIDE_release.md")
+        code, out = run("capability", "document-summary", "--root", str(self.root))
+        self.assertEqual(code, 0)
+        self.assertIn("No guide carries this id yet", out)
+        self.assertIn("architect.md §2", out)
+        self.assertIn("router lines", out)
 
     def test_contents_lines_carrying_the_id(self):
         self.guide(GUIDE.replace("# Guide: files\n", "# Guide: files\n\n## Contents\n"

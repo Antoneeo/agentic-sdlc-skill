@@ -36,7 +36,10 @@ already cover how to do this well?*
   `~/.agentic-sdlc/ai_docs/reference/INDEX.md` (if present). Match by topic, and by
   capability: a guide whose `capabilities:` (the router's `Capabilities` column) carries
   the id of a capability the work rules or changes treats it, even in part. Tags,
-  `covers:` and a `## Contents` index select a guide; they never shorten its read.
+  `covers:` and a `## Contents` index select a guide; they never shorten its read. A
+  guide written before tags existed carries none: an untagged guide is found by its
+  router line, and the architect pass tags it on the spot once it has read it whole
+  (`architect.md` §2) — a document guide too, since a tag changes no content.
   Inside a project of an agent home (`memory.md` §Agent home), orientation also
   lists the agent home's guides after the project's; precedence is project, agent
   home, agent-global, and a same-named agent-home guide is shown overridden.
@@ -345,6 +348,10 @@ state it explicitly when handing off a newly created guide.
   user's confirmation and a new snapshot of the source that changed; a `code`
   guide is corrected against the code. Until the amendment lands, the guide as
   written governs, and every other rule in it still binds.
+- **Adding a tag is not an amendment.** `capabilities:` and `covers:` select a guide
+  and change none of its rules, so the agent adds them without a proposal, to a
+  `document` guide too, and names the guides it tagged in its report (§0). The whole
+  read that precedes the tag is the re-read the first bullet asks for.
 - **Source changed**: new snapshot, regenerate the guide from it (new
   `source_hash`); a guide REPLACING another is `status: SUPERSEDED` on the old
   one. `sdlc_check.py stale` (also under `--hybrid`) reports `[stale]` when a

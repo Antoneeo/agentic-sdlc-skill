@@ -1,7 +1,23 @@
 # Changelog
 
 
-## [Unreleased]
+## [0.37.0] - 2026-12-06
+
+### What's new
+
+**Guides can say which capabilities and code they cover, and one command finds a capability.** Give each row of the Component Map an id; `sdlc_check.py capability <id>` then shows what owns a capability, where it is named and which guides treat it, and `validate` keeps the tags and paths true. The guides you already have keep working as before and are tagged the first time the agent needs them. A guide chosen this way is still read whole (F-110).
+
+**You can ask where the work stands.** `sdlc_check.py status` shows what every unit of work declares about itself in every worktree and branch, blocked ones first, without counting or ranking anything (F-110).
+
+**Subagents are now checked on their guides too.** Where the edit check is wired (by the code package, `agentic-sdlc`), a subagent's edit is now refused until it has read whole every guide its session named to it (F-111).
+
+**A Vision's Non-Goals are no longer called prohibitions.** A Non-Goal says what you do not pursue; a behaviour that must never happen goes among the Invariants; a step through a Non-Goal's territory that is the best way to a Goal is a passage you rule on (F-110).
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/mkt-agentic-sdlc-skill@latest`, then `mkt-sdlc-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/mkt-agentic-sdlc-skill` and look for 0.37.0.
+
+**If you work on one project with other people:** once a guide gets its first `capabilities:` tag (the agent adds them as it works) and the guide router is regenerated, `validate` on an older version of the package reports the router "not aligned". Update everyone to this version; `validate` without that error shows it worked.
 
 ### Added
 
@@ -9,6 +25,7 @@
 - **The design stays with the session that owns the work.** A subagent executes tasks of an approved design and never writes the analysis or the design; when its task reaches a capability whose guide its brief missed, it reads that guide whole and says so.
 - **A subagent's edits are checked against the guides its session named to it.** Where the edit check is wired, a subagent's edit is refused until it has read whole every guide its brief, or a later message from its session, names.
 - **Guides say which capabilities and code they cover, and one command finds a capability.** A guide can declare `capabilities:` (ids from the Component Map) and `covers:`; `sdlc_check.py capability <id>` prints the map row, the places naming it and the guides that treat it, and `validate` keeps tags and paths true. A guide chosen this way is still read whole.
+- **Guides written before tags are tagged when first needed.** When a capability has no guide carrying its id, the agent reads the candidate guides whole and tags the ones that treat it, naming them in its report; `capability` says how when no guide carries the id.
 - **One command answers "what is the state of the work".** `sdlc_check.py status` shows what every unit declares of itself in every worktree and local branch, blocked units first, read-only, with nothing counted or ranked.
 
 ## [0.36.0] - 2026-12-04

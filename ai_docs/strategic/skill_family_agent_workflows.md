@@ -259,7 +259,8 @@ Ciò che solo qui l'agente fa:
   nessuna assegnazione. Ordine: E2E prima della closure review, brief dopo, poi
   `index`, mappa, `index`.
 - **Sessioni parallele con una coordinatrice** (F-088, `coordination.md`, letto solo
-  quando l'owner ha nominato la sessione che coordina): ogni registro ha un solo
+  quando l'owner ha nominato la sessione che coordina, con `method.md` che riassume
+  ogni ruolo; F-110): ogni registro ha un solo
   scrittore; le risorse esclusive (container, DB di test, scrittura del codice nel
   checkout montato da un runtime) passano per lease in `audit/leases.md`, scritto solo
   dalla coordinatrice e senza code né ordine (r40); un'autorizzazione vale solo nella

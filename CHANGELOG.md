@@ -3,7 +3,25 @@
 Tutte le modifiche significative a questa skill saranno documentate in questo file.
 
 
-## [Unreleased]
+## [1.60.0] - 2026-12-06
+
+### What's new
+
+**The search for what already exists looks wider before anything is built.** When it rules on a capability, the agent now reads whole every guide that treats it, follows every place that produces and uses it, and records why it rejects a reuse; the reviewer checks that evidence. Before, one function read was enough to call a capability missing or inadequate. New: give each row of the Component Map an id, and `sdlc_check.py capability <id>` shows in one command what owns a capability, where its code is named and which guides treat it. The guides you already have are tagged the first time the agent needs them (F-110).
+
+**Subagents are now checked on their guides too.** Until now only your session's edits were checked against the guides it named. On Claude Code a subagent's edit is now refused until it has read whole every guide its session named to it, in its brief or in a later message. And before an edit at L2 or L3 of a file a guide covers, the agent is told it has not read that guide yet: a note, never a block (F-110, F-111).
+
+**You can ask where the work stands, and it no longer stops without you.** `sdlc_check.py status` shows what every unit of work declares about itself in every worktree and branch, blocked ones first, without counting or ranking anything. A session now waits only for a choice that is yours and otherwise carries the work to the end; under a coordinating session, only a few kinds of message travel between sessions, and the new `method.md` sums up what each role does and how it is checked (F-110).
+
+**A Vision's Non-Goals are no longer called prohibitions.** A Non-Goal says what you do not pursue; a behaviour that must never happen goes among the Invariants. A step through a Non-Goal's territory that is the best way to a Goal is a passage you rule on; a Non-Goal that keeps needing passages is amended instead (F-110).
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/agentic-sdlc-skill@latest`, then `agentic-sdlc-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/agentic-sdlc-skill` and look for 1.60.0.
+
+**If you work on one project with other people:** once a guide gets its first `capabilities:` tag (the agent adds them as it works) and the guide router is regenerated, `validate` on an older version of the package reports the router "not aligned". Update everyone to this version; `validate` without that error shows it worked.
+
+**Nothing else to do for the guides you already have:** they keep working as before, and the agent tags them as it needs them. **To tag ahead (optional):** add an `Id` column to the Component Map in `ai_docs/strategic/architecture.md`, one short id per row; then add `capabilities: [id, ...]` and `covers: [path, ...]` to the guides that treat them, as inline lists, and run `sdlc_check.py index`. To check it worked, `sdlc_check.py capability` lists your ids and the guide router shows a Capabilities column. Projects that do nothing keep working as before.
 
 ### Added
 
@@ -14,6 +32,7 @@ Tutte le modifiche significative a questa skill saranno documentate in questo fi
 - **Reviews check the evidence behind a reuse verdict.** A capability ruled existing or inadequate without the guides that treat it, or its path with every producer, is a finding.
 - **A subagent's edits are checked against the guides its session named to it.** On Claude Code, a subagent's edit is refused until it has read whole every guide its brief, or a later message from its session, names; on Claude Code it also gets the constraints of the L3 unit its session works on.
 - **Guides say which capabilities and code they cover, and one command finds a capability.** A guide can declare `capabilities:` (the Component Map's new `Id` column) and `covers:`; the router shows the ids, `sdlc_check.py capability <id>` prints the map row, the places naming it and the guides that treat it, and `validate` keeps tags and paths true. Before an edit of a covered file, at L2 or L3, you are told which guide you have not read whole. A guide chosen this way is still read whole. Once a guide is tagged and the router regenerated, a teammate on an older version gets "router not aligned" until upgrading.
+- **Guides written before tags are tagged when first needed.** When a capability has no guide carrying its id, the agent reads the candidate guides whole and tags the ones that treat it, naming them in its report; `capability` says how when no guide carries the id.
 - **One command answers "what is the state of the work".** `sdlc_check.py status` shows what every unit declares of itself in every worktree and local branch, blocked units first, read-only, with nothing counted or ranked.
 
 ## [1.59.0] - 2026-12-04

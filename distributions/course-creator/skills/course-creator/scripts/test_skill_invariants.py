@@ -2502,6 +2502,10 @@ class F110_CapabilityWideView(unittest.TestCase):
         t = self._code("templates.md")
         self.assertIn("| Component | Id | Capability it owns | Contract | Where |", t)
         self.assertIn("capabilities: [map-id]", t)
+        # R40: guides written before tags are tagged on the spot, document guides too
+        self.assertIn("**Tag on the spot**", a)
+        self.assertIn("`source_kind: document` guides included", a)
+        self.assertIn("**Adding a tag is not an amendment.**", g)
 
 
 if __name__ == "__main__":

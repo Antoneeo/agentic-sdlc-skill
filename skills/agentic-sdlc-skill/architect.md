@@ -61,7 +61,13 @@ it" is the reasoning that builds a second copy of a component that already exist
    (`capability` alone lists the ids);
 2. the guides tagged with the capability's id, or whose router line names the
    capability — its noun, a synonym or its verb, the same terms the text search uses —
-   each read whole;
+   each read whole. **Tag on the spot** when the capability has no map row or no guide
+   carries its id: give the row its id (adding the row when the search below finds the
+   owner), pick candidate guides from their router lines and section headings, read
+   each candidate whole, and add the id to `capabilities:` — and its code to `covers:`
+   when the guide plainly describes it — of every guide that treats the capability, even
+   in part, `source_kind: document` guides included (the tag selects; it changes no
+   content). Name the guides tagged in the ledger row and in the report;
 3. the project's summary index where one is present (devPNT `search_summaries` /
    `get_summaries`);
 4. text search of the repository (minus SKIPPED areas) for the domain noun, at least

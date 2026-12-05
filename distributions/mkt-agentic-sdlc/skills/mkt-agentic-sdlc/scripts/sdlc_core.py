@@ -4438,6 +4438,8 @@ def cmd_capability(root, ident=None):
     if row is None:
         print(f"Unknown capability '{ident}'. The ids of the Component Map:")
         _print_vocabulary(rows)
+        print("A capability the project has with no row yet: find its owner in the code "
+              "and add the row with its id (architect.md §2).")
         return 1
     print(f"# Capability {row['id']}")
     print(f"Component: {row['component']}")
@@ -4488,7 +4490,10 @@ def cmd_capability(root, ident=None):
             if re.search(r"\[[^\]]*\b" + re.escape(ident) + r"\b[^\]]*\]\s*$", line):
                 print(f"    {line}")
     if not shown:
-        print("- none tagged with it or covering its paths: the router lines remain the lookup")
+        print("- No guide carries this id yet. Guides written before tags existed carry "
+              "none: pick candidates from their router lines and section headings, read "
+              "each whole, and tag the ones that treat this capability on the spot "
+              "(architect.md §2).")
     return 0
 
 

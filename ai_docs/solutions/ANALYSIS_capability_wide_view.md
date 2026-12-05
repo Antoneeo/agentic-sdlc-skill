@@ -267,6 +267,14 @@ not intercept to the spine (`mkt_check.py::main`, `knowledge.main`).
   at the destination, ids and `covers:` are checked against that project's map and
   tree, so a stale tag is reported there as any other (FS10), and a project whose map
   has no `Id` column checks no id.
+  **Guides that exist already are tagged on the spot** (R40). No migration: when the
+  architect pass rules a capability that has no map row or no guide carrying its id, it
+  gives the row its id (adding the row when it finds the owner), picks candidate guides
+  from their router lines and section headings, reads each whole, and tags every guide
+  that treats the capability — `source_kind: document` guides included, since a tag
+  selects and changes no content (`guides.md` §6: adding a tag is not an amendment) —
+  naming them in the ledger row and the report. `capability` says so when no guide
+  carries the id, and when an id is unknown.
 - **FS9 — One lookup per capability** (`sdlc_check.py capability [<id>]`, new; R4).
   With an id it prints:
   1. the map row (component, capability, contract, where);
@@ -722,3 +730,11 @@ negation in the note as in `Path.glob`, pinned by the parity test. Next: merge (
 1ab17c6e; the package reinstalled from main; E2E S6-S9 and R3 PASS, S8 live in this
 session (note at L2, none after a whole read, none at L1). Increment 1's live scenarios
 S1-S5, R1-R2 remain in the E2E script for the human tester. The unit is closed.
+
+**2026-12-06 — existing guides tagged on the spot (R40), before release 1.60.0.** The
+owner asked what happens to the guides that exist already: nothing breaks, but nothing
+tagged them, so `capability` could answer "no guide" for a capability whose guides are
+untagged. Added: the tag-on-the-spot step in `architect.md` §2, `guides.md` §0 and §6,
+and the two `capability` messages, with tests. Compatibility checked on the projects of
+the owner's machine: `validate` with 1.59.0 and with this version gives the same output
+on 14 real projects; the note adds about 18 ms per edit on the largest (40 guides).

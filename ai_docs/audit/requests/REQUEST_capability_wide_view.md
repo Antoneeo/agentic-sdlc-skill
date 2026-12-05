@@ -187,3 +187,14 @@ Context (agent): design review PASS, closure review round 2 PASS, suites green, 
 ### R39 — 2026-12-05 — install from main and run the E2E (owner)
 Context (agent): increment 2 merged into main at 1ab17c6e; the agent asked whether to reinstall the package from main and run E2E S6-S9 and R3.
 > Yes, install and test
+
+### R40 — 2026-12-06 — existing guides are tagged on the spot (owner)
+Context (agent): preparing release 1.60.0, the owner asked what happens to the guides that already exist; the agent answered that nothing breaks but nothing tags them either, so `capability` may answer "no guide" for a capability whose guides are untagged, and proposed a lazy duty.
+> si se una capacità non viene trovata o non ha tag si dovrebbe risolvere andando ad analizzare le guide e taggare sul momento quelle giuste. Che ne dici=?
+
+Context (agent): the agent agreed, described the steps (map row and id if missing; candidates from router lines and section headings; candidates read whole; the ones that treat the capability tagged; reported), and asked whether a guide distilled from the owner's indications (`source_kind: document`) is tagged without asking, reported in the report — the tag is selection metadata, the content is unchanged.
+> si. Pensiamo bene se ci è sfuggito altro.. non vorrei che dopo l'aggiornamento gli utenti avessero problemi con i loro progetti
+
+### R41 — 2026-12-06 — release notes approved (owner)
+Context (agent): release 1.60.0 / kb 1.42.0 / mkt 0.37.0 / course 0.1.0-beta.27 prepared with R40 included, notes rewritten to state only what changes against 1.59.0; the agent asked approval of the notes before commit, tag and push.
+> Approve, go ahead
