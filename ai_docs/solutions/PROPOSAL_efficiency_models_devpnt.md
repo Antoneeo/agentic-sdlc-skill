@@ -50,3 +50,7 @@ Parole del proprietario: «Io ridurrei devpnt all'uso della ricerca semantica. C
 2. La regola della ricerca semantica nel passo di enumerazione della skill.
 3. Fable sostituito da Opus.
 4. Meno giri di review.
+
+## Aggiunta 2026-12-05 — un solo posto per analisi e design
+
+In modalità devPNT il lavoro di un'unità è diviso tra M-VISION, D-UC, D-IC, P-TM, E-ISP, E-TDD e i piani nel database, con copie SHADOW su disco: l'agente non ha un solo posto con tutto, come invece l'ANALYSIS in Standalone. Parole del proprietario (F-110, `REQUEST_capability_wide_view.md` R17): «questa cosa non va bene, per l'agente e la sua efficacia. Perché non ha un solo posto con tutto. Dobbiamo cambiarlo! Ma lo faccio in una sessione di lavoro con devpnt.. teniamolo separato.» Si lega al punto 3 (devPNT ridotto alla ricerca semantica): senza deposito dei documenti nel DB, l'ANALYSIS unica vale in entrambe le modalità.
