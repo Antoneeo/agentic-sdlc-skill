@@ -15,8 +15,8 @@ F-110's design presentation. "Not checked" means the rule rests on the text alon
 **What they do.** Approve the Vision. Approve an L3 design before code is written,
 after the agent's independent design review. Accept the ceremony cost a change adds.
 Merge into main. Publish. Name the coordinating session, when there is one. Answer the
-questions that reach them. Also reserved: amending the Vision, a change of scope, a
-push, deleting a branch or a worktree (`team.md`, `coordination.md` §Trigger and roles,
+questions that reach them. Also reserved: amending the Vision, a change of scope, accepting a devPNT
+proposal, a push, deleting a branch or a worktree (`team.md`, `coordination.md` §Trigger and roles,
 `SKILL.md` Phase 5). The project's `## Team` (`team.md`) may hand other decisions to the
 agent; these stay with the owner.
 
@@ -109,8 +109,13 @@ rule binds every session (§3); the coordinator enforces it:
   (`coordination.md` §2);
 - a part that stopped without a stop message is resumed, and the owner is told in one
   line (this would replace "whether to resume the part is the owner's call",
-  `coordination.md` §5). **Owner's ruling pending:** whether resuming a unit the owner
-  already started stays outside Non-Goal 1 ("which units should be worked on next").
+  `coordination.md` §5).
+
+**Owner's ruling pending** on all three cases above (the "continue" reply, a resumed
+BLOCKED unit, a resumed part with no stop message): whether carrying a unit the owner
+already started to its end stays outside Non-Goal 1 ("which documents or units of
+work should be worked on next, in what order, or by whom"), given that
+`coordination.md` §Trigger and roles gives the owner which part runs next.
 
 **Tools.** The shared files; `sdlc_check.py status` **[F-110]**; the commands in
 `coordination.md` §2; messages between sessions within the rules above.
@@ -241,5 +246,5 @@ present); the documents and diff it was given.
 
 **Checked.**
 - Every review logs a row in `audit/reviews/REVIEW_LOG.md`; `validate` notes an L3
-  with no design-review row.
+  with no design-review row (Standalone).
 - Not checked: that the reviewer was independent (stated in its row, by the session).
