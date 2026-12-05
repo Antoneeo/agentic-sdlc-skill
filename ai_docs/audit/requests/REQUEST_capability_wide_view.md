@@ -81,3 +81,7 @@ Context (agent): the v1 replay of the old text came back green 3/3 (owning sessi
 ### R14 — 2026-12-05 — the method summary stays in F-110 (owner)
 Context (agent): the agent asked whether the method summary (R12) should be its own unit F-112 or part of F-110.
 > Il riassunto del metodo lo apro come unità a sé (F-112) o lo metto in F-110? Non dividiamo troppo questo lavoro o ne perdiamo il controllo
+
+### R15 — 2026-12-05 — coordinator and sessions apart from subagents (owner)
+Context (agent): while the v2 replay ran, after round 1 had shown that U4's coordinator gave the E-ISP to a subagent.
+> c'è una questione importante. La skill dovrebbe gestire il concetto di capogruppo e di sessioni in modo diverso rispetto alla delega ad un subagente che invece è dentro ogni singola sessione
