@@ -317,7 +317,7 @@ only (checked by the round-1 reviewer). Added above L1, for the owner to accept:
 | L3 execution, FS5 | one guide read whole, only when a task rules a capability a router line names and the brief missed | zero when the brief was right |
 | L3 review, FS6 | one owner search per INADEQUATE row and rejected reuse, code lens only | a few searches per row, beside a deep round of 130-250k tokens |
 | Every session (FS13) | one pointer line in `SKILL.md`, loaded at every session | about 250 bytes |
-| Coordinated work (FS12, FS13) | `method.md` (one page) read by a coordinator and by a part opening a coordinated unit; rules of engagement in `coordination.md` | about 12 KB, only under coordination |
+| Coordinated work (FS12, FS13) | `method.md` (one page) read by a coordinator and by a part opening a coordinated unit; rules of engagement in `coordination.md` | about 15 KB (the draft measures 15,331 bytes), only under coordination |
 | Doctrine read | text added to the files above | measured before the design presentation; only `SKILL.md` is loaded at every session |
 
 Removed in exchange: nothing. The owner is asked to accept the cost at the design
