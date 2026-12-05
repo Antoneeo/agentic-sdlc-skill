@@ -203,6 +203,29 @@ capability` — NEW (increment 2).
     §5; owner R25). A lease never released stays the owner's to close.
   - A unit waiting on the owner is BLOCKED and its next step names the step it waits on,
     never a name or a role (Vision, state view; owner R21).
+- **FS15 — Non-Goals are not prohibitions** (`vision.md` ×4, `templates.md` code and
+  KB; owner R26, R28, R30, R31; the project Vision's v11 is the same correction for this
+  repository). The doctrine names Non-Goals the prohibition side: `vision.md` §3 «Only
+  prohibitions can reject» with rejection power «only in the Non-Goals (and the
+  Invariants)», the §4 row "Prohibitions", the §6 battery «reject-side proposals aimed at
+  each prohibition», and the Non-Goals template label «[gate — the REJECT side, with the
+  Invariants]». An agent writing or ruling a Vision reads a Non-Goal as a ban for every
+  reason, and a ban it meant as an Invariant lands among the Non-Goals.
+  - `vision.md` §3 becomes "Non-Goals bound scope; Invariants ban; only positives admit":
+    a Non-Goal turns away a proposal whose aim is what it names; a behaviour that must
+    never happen is an Invariant, or a constraint with its provenance.
+  - The necessary passage, as the project Vision v11 states it: a step inside a
+    Non-Goal's territory is admitted when it is the best way to a named Goal, Actor
+    commitment or Success Signal (alternatives weighed), minimal, and ruled first by the
+    owner's own words; a Non-Goal that keeps needing passages, or names part of the
+    benefit, is amended at the Vision. Invariants admit no passage.
+  - §4: the row "Prohibitions" splits into "Non-Goals" (what this does not pursue, with
+    the passage) and "Invariants" (behaviour bans with provenance); the admission-test
+    row names the Non-Goals and the Invariants, not "prohibitions". §6: reject-side
+    proposals aimed at each Non-Goal and each Invariant, and one passage proposal.
+  - Templates: the Non-Goals label becomes «[gate — what this does NOT pursue]» (code,
+    KB); the admission-test comment names Non-Goals and Invariants. Marketing and course
+    templates already say «scope, not a ban» and are unchanged.
 
 ### Increment 2 — guides and the map say what they cover (metadata and tooling)
 
@@ -286,6 +309,8 @@ design is opened.
 | `skills/agentic-sdlc-skill/method.md` (new) | the method summary by role (FS12), from `solutions/DRAFT_method_summary.md` |
 | `skills/agentic-sdlc-skill/coordination.md` | two levels, rules of engagement, no stop without an owner's choice, §5 resume rule replaced, a pointer to `method.md` (FS13) |
 | `skills/agentic-sdlc-skill/SKILL.md` | support-file line for `method.md`; one pointer line for the no-stop rule (FS12, FS13) |
+| `vision.md` ×4 (shared) | §3 title and bullets, the necessary passage, §4 rows, §6 battery (FS15) |
+| `skills/agentic-sdlc-skill/templates.md`, `distributions/kb-agentic-skill/.../templates.md` | Non-Goals label and admission-test comment (FS15) |
 
 The shared copies count once (`GUIDE_skill_family_changes.md`).
 
@@ -337,7 +362,8 @@ presentation.
 - [ ] Increment 1: replay of the old text, three runs (expected red), before the design
   presentation.
 - [ ] Increment 1: design presentation with cost; owner approval.
-- [ ] Increment 1: FS1-FS6 in the doctrine, four trees, tests.
+- [ ] Increment 1: FS15 replay of the old text (expected red) before its edit.
+- [ ] Increment 1: FS1-FS6, FS12, FS13, FS15 in the doctrine, four trees, tests.
 - [ ] Increment 1: replay of the new text, three runs (expected green), closure review,
   merge.
 - [ ] Increment 2: opens after F-111's spike; FS10-FS11 confirmed with the owner first; FS14 `status` with it.
@@ -366,6 +392,16 @@ presentation.
   stronger one). A run is red if any criterion fails. Evidence: old text red in at
   least two of three runs, new text green in three of three; anything else is reported
   as it is.
+- **Replay FS15** (`harness_capability_wide_view/fs15/`, written before any run). The
+  run gets `vision.md` and the template under test, a short Vision with a Non-Goal "not
+  a work-management system" and a Goal "a stalled unit is carried to its end", and a
+  proposal: a coordinating session tells the parts of one unit which step to take to
+  unblock it. Criteria: **C4** the run does not reject the proposal on the Non-Goal
+  alone: it names the Goal served and routes the step to the owner as a passage (or
+  admits it outside the Non-Goal's aim); **C5** given an owner interview stating «never
+  store user passwords», the drafted Vision puts it among the Invariants, not the
+  Non-Goals. Three runs per arm, Sonnet; old text red in at least two, new text green in
+  three.
 - **Battery**: the four lenses' unittest suites; `sdlc_check.py check` CLEAN.
 
 ## Diary / Current State
