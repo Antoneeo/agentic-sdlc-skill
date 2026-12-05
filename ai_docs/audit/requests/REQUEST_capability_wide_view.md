@@ -97,3 +97,7 @@ Context (agent): the agent confirmed that in Hybrid there is no single ANALYSIS:
 ### R18 — 2026-12-05 — owner section accepted; coordinator: message economy (owner)
 Context (agent): the agent showed the revised Owner section of `solutions/DRAFT_method_summary.md` and asked whether it was right before moving to the coordinator.
 > ok passiamo al capogruppo. Una cosa importante è mantenere l'efficienza. Se ogni singolo messaggio di una sessione viene duplicato su e giù verso la capogruppo è un grosso problema per l'efficienza ed occorre evitarlo in modo assoluto. Quindi vanno stabilite bene, benissimo le regole d'ingaggio per la comunicazine fra la capogruppo e le sotto sessioni
+
+### R19 — 2026-12-05 — the coordinator answers "what is the state of the work" (owner)
+Context (agent): the agent explained the case of owner words settling the shared unit (a part forwards them once, verbatim; milestone decisions are given to the coordinator directly) and asked whether that wording was right.
+> si ok. Un compito importante della capogruppo è quello di poter rispondere quale è lo stato dei lavori. E dobbiamo dare alla capogruppo gli strumenti e le indicazioni su come usarli per poter rispondere in modo efficiente ed efficace a quella domanda
