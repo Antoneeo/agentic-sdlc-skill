@@ -73,3 +73,11 @@ Context (agent): the agent reported the design review round 1 (FAIL: B1 guides.m
 ### R12 — 2026-12-05 — the doctrine's method and checks, not only its list (owner)
 Context (agent): mid-revision, after round 1 showed that the U4 coordinator dispatched the authoring of an E-ISP although `dispatch.md` forbids it.
 > per essere sicuri di non perdersi qualcosa di fondamentale devi essere in grado di fare un riassunto essenziale con tutto quello che serve di come funziona la parte di dottrina di Eclosion. Intendo che cosa chiede di produrre e la lista generale delle cose va bene. Ma come chiede di lavorare e quali controlli applica evidentemente no.
+
+### R13 — 2026-12-05 — build a second replay fixture (owner)
+Context (agent): the v1 replay of the old text came back green 3/3 (owning session, five files); the agent proposed a v2 reproducing U4 (a dispatched subagent with a brief naming only the workflow guides, more code), declared as built after the v1 results, and asked whether to build it or present without it.
+> Yes, build v2
+
+### R14 — 2026-12-05 — the method summary stays in F-110 (owner)
+Context (agent): the agent asked whether the method summary (R12) should be its own unit F-112 or part of F-110.
+> Il riassunto del metodo lo apro come unità a sé (F-112) o lo metto in F-110? Non dividiamo troppo questo lavoro o ne perdiamo il controllo
