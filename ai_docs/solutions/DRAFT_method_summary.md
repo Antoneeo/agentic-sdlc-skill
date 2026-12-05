@@ -53,7 +53,7 @@ decides what); `coordination.md` §Trigger and roles (naming the coordinator).
 - Not checked: that a decision reserved to the owner was not taken by the agent
   without asking. It rests on `team.md` and on the reviews reading the record.
 
-## 2. Coordinator — under discussion with the owner (R18-R21)
+## 2. Coordinator — agreed with the owner (R18-R25); one ruling open (see below)
 
 **What it does.** Keeps the shared files (the shared unit's request record, `## Team`,
 `.gitattributes`); holds leases on exclusive resources; answers "what is the state of
@@ -74,7 +74,7 @@ message costs both sessions a turn, so only these travel:
   shared unit; (3) to ask for or release a lease; (4) with a question only the
   coordinator can settle (a shared file, a conflict between units). Never progress
   reports, never copies of its conversation with the owner.
-- *The coordinator writes to a part only* (1) to assign a unit, in one brief — unit,
+- *The coordinator writes to a part only* (1) to relay the owner's handing of a unit, in one brief — unit,
   scope, request-record entries, constraints; the part looks up its guides itself;
   (2) to grant a lease; (3) to warn of a conflict with another unit; (4) to relay an
   owner decision the part did not receive directly.
@@ -84,7 +84,7 @@ message costs both sessions a turn, so only these travel:
   record, `REVIEW_LOG.md`) and pastes no content.
 
 **Answering "what is the state of the work" [F-110].**
-1. Run `sdlc_check.py status`: every worktree and branch of the shared unit, read
+1. Run `sdlc_check.py status` **[F-110, increment 2; until then, read each part's HANDOFF row]**: every worktree and branch of the shared unit, read
    without switching checkouts, with what each document declares of itself — the
    HANDOFF row (unit, level, branch, status, next step, updated) and the ANALYSIS
    status — grouped by status, blocked units first. Nothing computed and nothing taken
@@ -122,7 +122,7 @@ stand (owner, R25).
 malformed one shows **[F-110]**. Not checked: that the coordinator does no unit's work, and that
 messages stay within the rules of engagement.
 
-## 3. Session that owns a unit (a part, under coordination) — draft for the owner
+## 3. Session that owns a unit (a part, under coordination) — accepted by the owner, blind-reviewed (R24)
 
 **What it does.** The whole method for its unit: triage with the router verdict,
 guides read whole, questions, analysis and design written by itself, reviews,
@@ -180,7 +180,7 @@ decides what), `vision.md` (the Vision).
   session did not stop without an owner's choice (the coordinator checks it, where
   there is one); that a matched guide was understood.
 
-## 4. Subagent executing an approved task — draft for the owner
+## 4. Subagent executing an approved task — accepted by the owner, blind-reviewed (R24)
 
 **What it does.** One task of a plan derived from an approved design: the files its
 task names, nothing else. Reads every guide its brief names whole and reports, per
@@ -207,7 +207,7 @@ tasks produce, the guides to read); the files its task names; the tests.
   and one broad final pass over the whole plan at closure (`dispatch.md`).
 - Not checked by a hook: its edits, until **[F-111]**.
 
-## 5. Subagent that finds facts or runs probes — draft for the owner
+## 5. Subagent that finds facts or runs probes — accepted by the owner, blind-reviewed (R24)
 
 **What it does.** Locates and verifies facts and returns them with citations
 (`file:line`, a command's output), discarding its exploration; runs probes and test
@@ -220,7 +220,7 @@ batteries and returns the assertion table. Decides nothing and writes no documen
 **Checked.** The session re-checks the citations it relies on. Not checked
 mechanically.
 
-## 6. Reviewer — draft for the owner
+## 6. Reviewer — accepted by the owner, blind-reviewed (R24)
 
 **What it does.** Judges an analysis, a design or a diff with no part in writing it:
 fresh context, read-only, a different model where the client allows, at no less than

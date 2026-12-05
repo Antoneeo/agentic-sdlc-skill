@@ -173,7 +173,9 @@ capability` — NEW (increment 2).
   "not checked" stated where the rule rests on text alone. Each line points to the
   rule it summarizes; the rule binds. Drafted, blind-reviewed (two rounds, PASS) and
   agreed with the owner section by section: `solutions/DRAFT_method_summary.md` is its
-  source until it ships. Named in `SKILL.md`'s support-file list; read by a coordinator
+  source until it ships. It ships in increment 1 without the lines that describe
+  increment 2 (`status`, `capability`) and F-111; until `status` exists, the
+  coordinator answers the state question by reading each part's HANDOFF row. Named in `SKILL.md`'s support-file list; read by a coordinator
   when named and by a session that opens a coordinated unit (increment 2 adds the
   orientation line).
 - **FS13 — Two levels of work, and no stop without an owner's choice** (`coordination.md`;
@@ -183,16 +185,21 @@ capability` — NEW (increment 2).
   - Rules of engagement: the owner talks to each part directly; a part writes to the
     coordinator only on stop, with owner words settling the shared unit (once,
     verbatim), for a lease, or with a question only the coordinator settles; the
-    coordinator writes to a part only to assign (one brief, no guide selection for a
-    design), grant a lease, warn of a conflict, or relay an owner decision the part did
-    not receive; client end-of-turn notices are acted on by no one; state lives in files.
-  - Every session waits only on a choice or clarification only the owner can give (the
-    Vision and what it includes, the product's direction, an approval reserved to the
-    owner); everything else it decides as the method and `team.md` let it and carries
+    coordinator writes to a part only to relay the owner's handing of a unit (one brief,
+    no guide selection for a design), grant a lease, warn of a conflict, or relay an
+    owner decision the part did not receive; client end-of-turn notices are acted on by
+    no one; state lives in files. Which unit a part works on stays the owner's
+    (`coordination.md` line 85, ruling r3).
+  - Every session waits only on a choice or clarification only the owner can give —
+    for example the Vision and what it includes, the product's direction, an approval
+    reserved to the owner; every decision `team.md` reserves and every stop another rule
+    mandates (`elicitation.md` mandated stops, `review.md` gated questions, a push or a
+    branch deletion) is one; everything else it decides as the method and `team.md` let it and carries
     the work to the end. The coordinator enforces it: a stop with nothing for the owner
     gets "continue to the end"; a BLOCKED unit whose next step names no owner choice is
     resumed; a part stopped without a stop message is resumed and the owner told in one
-    line (replaces "whether to resume the part is the owner's call", `coordination.md`
+    line. Each case acts on that unit's own stop message or HANDOFF, never on a choice
+    among units read from a view (replaces "whether to resume the part is the owner's call", `coordination.md`
     §5; owner R25). A lease never released stays the owner's to close.
   - A unit waiting on the owner is BLOCKED and its next step names the step it waits on,
     never a name or a role (Vision, state view; owner R21).
@@ -228,8 +235,9 @@ Sketched; designed, and its cost put to the owner, when it opens.
   Reads, without switching checkouts, every worktree and branch of the repository and
   prints what each document declares of itself — the HANDOFF row (unit, level, branch,
   status, next step, updated) and the ANALYSIS status — grouped by status, blocked
-  units first. Nothing computed and nothing taken from other files' rows (Vision,
-  state view, condition 1). Validates each HANDOFF as the registry check does. The
+  units first, and inside a group the most recently updated first, by the date the
+  HANDOFF declares; the next step shown verbatim, never parsed. Nothing computed and
+  nothing taken from other files' rows (Vision, state view, conditions 1-3). Validates each HANDOFF as the registry check does. The
   coordinator answers "what is the state of the work" from it, as declared state,
   verifying on the diff only what it is about to accept.
 
@@ -276,7 +284,7 @@ design is opened.
 | `CHANGELOG.md` ×4 | one Unreleased line per lens |
 | `ai_docs/solutions/harness_capability_wide_view/` | replay fixture, criteria, prompts, results |
 | `skills/agentic-sdlc-skill/method.md` (new) | the method summary by role (FS12), from `solutions/DRAFT_method_summary.md` |
-| `skills/agentic-sdlc-skill/coordination.md` | two levels, rules of engagement, no stop without an owner's choice, §5 resume rule replaced (FS13) |
+| `skills/agentic-sdlc-skill/coordination.md` | two levels, rules of engagement, no stop without an owner's choice, §5 resume rule replaced, a pointer to `method.md` (FS13) |
 | `skills/agentic-sdlc-skill/SKILL.md` | support-file line for `method.md`; one pointer line for the no-stop rule (FS12, FS13) |
 
 The shared copies count once (`GUIDE_skill_family_changes.md`).
@@ -316,7 +324,7 @@ only (checked by the round-1 reviewer). Added above L1, for the owner to accept:
 | L3 authoring, FS4 | one text search per enumerated symbol, and one line of delta | small |
 | L3 execution, FS5 | one guide read whole, only when a task rules a capability a router line names and the brief missed | zero when the brief was right |
 | L3 review, FS6 | one owner search per INADEQUATE row and rejected reuse, code lens only | a few searches per row, beside a deep round of 130-250k tokens |
-| Every session (FS13) | one pointer line in `SKILL.md`, loaded at every session | about 250 bytes |
+| Every session (FS12, FS13) | two lines in `SKILL.md`, loaded at every session: the `method.md` support-file line and the no-stop pointer | about 400 bytes |
 | Coordinated work (FS12, FS13) | `method.md` (one page) read by a coordinator and by a part opening a coordinated unit; rules of engagement in `coordination.md` | about 15 KB (the draft measures 15,331 bytes), only under coordination |
 | Doctrine read | text added to the files above | measured before the design presentation; only `SKILL.md` is loaded at every session |
 
