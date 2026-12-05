@@ -117,3 +117,7 @@ Context (agent): the agent wrote the coordinator section (rules of engagement, `
 ### R23 — 2026-12-05 — the no-stop rule binds every session (owner)
 Context (agent): the agent wrote R22 into the coordinator section (a unit waits only on an owner's choice; anything else is resumed) and asked whether to move to the session that owns a unit.
 > diciamo che questa cosa vale anche per le sessioni da sole.. la coordinatrice controlla che non la violino
+
+### R24 — 2026-12-05 — a blind review of the method summary (owner)
+Context (agent): the agent showed sections 3-6 of `solutions/DRAFT_method_summary.md` and asked whether they were right.
+> mi sembra vadano bene ma vorrei una review blind
