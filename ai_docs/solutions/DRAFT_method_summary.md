@@ -49,16 +49,53 @@ decides what); `coordination.md` §Trigger and roles (naming the coordinator).
 - Not checked: that a decision reserved to the owner was not taken by the agent
   without asking. It rests on `team.md` and on the reviews reading the record.
 
-## 2. Coordinator — to discuss
+## 2. Coordinator — under discussion with the owner (R18-R21)
 
-**What it does.** Keeps the shared files, holds leases on exclusive resources, reads
-the parts' state and checks their claims, tells the owner what is done, left and needs
-them, asks. Does not do a unit's work, and never hands a unit or its design to a
-subagent **[F-110]**.
-**Tools.** The shared files; the commands in `coordination.md` §2; messages between
-sessions.
+**What it does.** Keeps the shared files (the shared unit's request record, `## Team`,
+`.gitattributes`); holds leases on exclusive resources; answers "what is the state of
+the work"; checks a part's claims when it stops; tells the owner what is done, left and
+needs them; asks. It does not do a unit's work, and never hands a unit or its design
+to a subagent — only to a part **[F-110]**.
+
+**Rules of engagement — messages between coordinator and parts [F-110].** Every
+message costs both sessions a turn, so only these travel:
+- *The owner talks to each part directly* about that part's unit. The coordinator is
+  not a relay, and decisions on the whole shared unit are given to the coordinator.
+- *A part writes to the coordinator only* (1) when it stops, with the stop message
+  (`coordination.md` §5); (2) once, verbatim, owner words it received that settle the
+  shared unit; (3) to ask for or release a lease; (4) with a question only the
+  coordinator can settle (a shared file, a conflict between units). Never progress
+  reports, never copies of its conversation with the owner.
+- *The coordinator writes to a part only* (1) to assign a unit, in one brief — unit,
+  scope, request-record entries, constraints; the part looks up its guides itself;
+  (2) to grant a lease; (3) to warn of a conflict with another unit; (4) to relay an
+  owner decision the part did not receive directly.
+- *Automatic end-of-turn notices* from the client are not messages: the coordinator
+  acts on none of them and answers none.
+- *State lives in files, not in messages*: a message names the path (HANDOFF, request
+  record, `REVIEW_LOG.md`) and pastes no content.
+
+**Answering "what is the state of the work" [F-110].**
+1. Run `sdlc_check.py status`: every worktree and branch of the shared unit, read
+   without switching checkouts, with what each document declares of itself — the
+   HANDOFF row (unit, level, branch, status, next step, updated), the ANALYSIS status,
+   the request record's last entry, the unit's last `REVIEW_LOG.md` verdict — grouped
+   by status, blocked units first. Nothing computed: no count, rank or age.
+2. Answer from that table, saying it is the state the parts *declare*.
+3. A unit that waits on the owner is BLOCKED and its next step names the step it waits
+   on ("design approval", "decision on the export format"), so it is at the top, in
+   its own words. Guidance asks for the step, never for a name or a role (Vision,
+   state view).
+4. Verify on the diff only what is about to be accepted or reported finished.
+5. Open a worktree only for a part that stopped without a stop message. Never ask a
+   part for its state by message.
+
+**Tools.** The shared files; `sdlc_check.py status` **[F-110]**; the commands in
+`coordination.md` §2; messages between sessions within the rules above.
 **Rules.** `coordination.md`.
-**Checked.** Not checked.
+**Checked.** `status` validates each HANDOFF as the registry check does, so a
+malformed one shows. Not checked: that the coordinator does no unit's work, and that
+messages stay within the rules of engagement.
 
 ## 3. Session that owns a unit (a part, under coordination) — to discuss
 
