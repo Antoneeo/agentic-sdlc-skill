@@ -4,7 +4,7 @@ level: L3
 branch: feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view)
 status: PROGRESS
 since: 2026-12-05
-next: Add FS15 (Non-Goals are not prohibitions in vision.md and the templates) to the ANALYSIS, then present the design to the owner for approval (B1 closed by Vision v11 and r80).
+next: Merge of increment 1 waits on the owner (and the SKILL.md cost, 714 bytes against about 400 accepted); then increment 2.
 details: ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md
 updated: 2026-12-05
 ---

@@ -359,14 +359,14 @@ presentation.
 
 ## Action Plan
 
-- [ ] Increment 1: replay fixture and criteria written before any run.
-- [ ] Increment 1: replay of the old text, three runs (expected red), before the design
+- [x] Increment 1: replay fixture and criteria written before any run.
+- [x] Increment 1: replay of the old text, three runs (expected red), before the design
   presentation.
-- [ ] Increment 1: design presentation with cost; owner approval.
-- [ ] Increment 1: FS15 replay of the old text (expected red) before its edit.
-- [ ] Increment 1: FS1-FS6, FS12, FS13, FS15 in the doctrine, four trees, tests.
-- [ ] Increment 1: replay of the new text, three runs (expected green), closure review,
-  merge.
+- [x] Increment 1: design presentation with cost; owner approval.
+- [x] Increment 1: FS15 replay of the old text (expected red) before its edit.
+- [x] Increment 1: FS1-FS6, FS12, FS13, FS15 in the doctrine, four trees, tests.
+- [x] Increment 1: replay of the new text, three runs (expected green), closure review.
+- [ ] Increment 1: merge (owner).
 - [ ] Increment 2: opens after F-111's spike; FS10-FS11 confirmed with the owner first; FS14 `status` with it.
 
 ## Test Strategy
@@ -432,3 +432,5 @@ the same reviewer; old-text replay.
 **2026-12-05 — method summary and coordination (R12-R25).** With the owner, section by section: the method summary by role (FS12), two levels of work, rules of engagement and no stop without an owner's choice (FS13), the coordinator's `status` (FS14, increment 2). A "needs the owner" field was dropped as an owner field the state-view rule forbids (R21); resuming started units stands (R25). The summary passed a blind review in two rounds (REVIEW_LOG). Next: scoped re-review of FS12-FS14, cost measured, design presentation.
 
 **2026-12-05 — round-3 B1 closed at the Vision: v11 and r80 (R26-R32).** The owner read a Non-Goal as what the product does not pursue, never a ban for every reason (R26). The Vision now says so (v11, "What a Non-Goal does"): a step inside a Non-Goal's territory is a necessary passage when it is the best way to a named Goal, minimal, and ruled first by the owner's own words in a rulings row; a Non-Goal that keeps needing passages is amended instead. Ruled apart from this unit, three blind rounds (PASS-conditional, PASS, PASS), approved R32. r80 admits FS13's coordinator directing the parts of one unit the owner opened; r3 stands for choosing among units. The doctrine taught the error: `vision.md` §3-§4 and the code and KB Non-Goals template label call Non-Goals the prohibition side (R28) - added to increment 1 as FS15, with a replay before the edit.
+
+**2026-12-05 — increment 1 implemented and closed (R33).** FS1-FS6, FS12, FS13, FS15 in the doctrine across the four trees; `method.md` shipped from the agreed draft without increment-2 and F-111 lines. Replays on the new text: v2 green 3/3 (old 1 red of 3: weak contrast, reported as it is), FS15 green 3/3 (old green too: shows no harm, not need). Suites 823/1342/806/784 pass. Closure review round 1 FAIL (1 BLOCK, 12 WARN), round 2 PASS; W9 open: `SKILL.md` grows 714 bytes against the ~400 the owner accepted, the FS1 and FS4 restatements not counted at the presentation - to the owner with the merge question. Next: merge (owner), then increment 2.
