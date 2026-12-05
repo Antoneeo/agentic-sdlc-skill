@@ -1,5 +1,5 @@
 ---
-description: Draft for the owner (F-110, R12/R14-R17) of the method summary by role - what each role does, its tools, where its rules are written, how their application is checked; not yet shipped, not yet placed.
+description: Draft for the owner (F-110, R12-R23) of the method summary by role - what each role does, its tools, where its rules are written, how their application is checked; not yet shipped, not yet placed.
 status: DRAFT
 ---
 # How this method works, by role
@@ -108,7 +108,7 @@ rule binds every session (§3); the coordinator enforces it:
 malformed one shows. Not checked: that the coordinator does no unit's work, and that
 messages stay within the rules of engagement.
 
-## 3. Session that owns a unit (a part, under coordination) — to discuss
+## 3. Session that owns a unit (a part, under coordination) — draft for the owner
 
 **What it does.** The whole method for its unit: triage with the router verdict,
 guides read whole, questions, analysis and design written by itself, reviews,
@@ -120,36 +120,92 @@ includes, the product's direction, an approval reserved to the owner (an L3 desi
 ceremony cost, merge, publication). Once the Vision is approved and closed, those are
 the doubts that remain. Everything else it decides as the method and `team.md` let it,
 and it carries the work to the end. Alone or under a coordinator, the same rule.
-**Tools.** The guide router and guides; `sdlc_check.py` (`recall`, `constraints`,
-`plan`, `check`); devPNT's tools where present; subagents.
-**Rules.** `SKILL.md` and its support files.
-**Checked.** Hooks: session orientation, per-turn reminder, verdict check before an
-edit, constraint recall before an edit; the design and closure reviews; the owner's
-approval; `check` at closure.
 
-## 4. Subagent executing an approved task — to discuss
+**How it works, in order.** Triage with the router verdict; a request record from the
+owner's first words (L3); the Vision Gate; questions only when the Vision admits them
+(F-108); the analysis written by itself — the capability pass per capability, every
+consumer of a changed symbol enumerated and cross-checked **[F-110]**, what must stay
+true, the threats, the ceremony cost; an independent design review; the owner's design
+approval; implementation with tests, and a replay when the change is text that governs
+behaviour; closure with an end-to-end script, a closure review of the diff, a merge
+brief, documents in the same commit as the code, `check` clean. Subagents only for
+what `dispatch.md` lets it delegate.
 
-**What it does.** The task in its brief; reads every guide the brief names whole and
-reports the lines read; reads a guide its brief missed when its task reaches a
-capability that guide treats **[F-110]**.
-**Tools.** The brief (`plan brief`) and the guides it names.
-**Rules.** `dispatch.md`, `guides.md` §0.
-**Checked.** The session checks the lines-read report (F-100); the closure review
-reads the work. No hook until **[F-111]**.
+**Tools.** The guide router (`reference/INDEX.md`) and the guides; `sdlc_check.py` —
+`orient`, `recall` (project memory), `constraints` (what must stay true), `plan` (a
+plan and its briefs), `review-map`, `mark`, `index`, `check`, and `capability`
+**[F-110]**; devPNT's summaries and symbol graph where present; subagents.
 
-## 5. Subagent that finds facts or runs probes — to discuss
+**Rules.** `SKILL.md` and its support files: `elicitation.md` (questions), `architect.md`
+(capability pass), `templates.md` (documents), `review.md` (reviews), `dispatch.md`
+(subagents), `guides.md` (guides), `memory.md` (project memory), `team.md` (who
+decides what), `vision.md` (the Vision).
 
-**What it does.** Locates and verifies facts, runs probes and test batteries, reports
-with citations.
-**Tools.** Read-only access, plus running probes.
+**Checked.**
+- Hooks: session orientation (session start: router and open work in view); per-turn
+  reminder (triage asked for); verdict check before an edit (refuses an edit without a
+  level and router verdict, or with a named guide not read whole); constraint recall
+  before an edit (shows what must stay true in a file an open L3 unit binds).
+- `validate` advisories: an L3 with no capability ledger, no guide check, no
+  design-review row, no `design approved` entry.
+- The two independent reviews, and the owner's approval.
+- `check` clean at closure.
+- Not checked: that a question was admitted by the Vision before it was asked; that the
+  session did not stop without an owner's choice (the coordinator checks it, where
+  there is one); that a matched guide was understood.
+
+## 4. Subagent executing an approved task — draft for the owner
+
+**What it does.** One task of a plan derived from an approved design: the files its
+task names, nothing else. Reads every guide its brief names whole and reports, per
+guide, the total lines and the last line read (F-100). When its task reaches a
+capability that a guide treats and its brief missed, it reads that guide whole and
+names it in its report **[F-110]**. Runs no triage and declares no level. Never writes
+a design.
+
+**Tools.** Its brief (`sdlc_check.py plan brief`: the task, the interfaces earlier
+tasks produce, the guides to read); the files its task names; the tests.
+
+**Rules.** `dispatch.md`; `guides.md` §0.
+
+**Checked.**
+- `plan validate`: the plan's schema, and that each task's files stay inside the
+  project (confinement).
+- The session checks the lines-read report before testing or reviewing the work; a
+  correction goes back to the same subagent (F-100).
+- The closure review reads its diff against the design.
+- Not checked by a hook: its edits, until **[F-111]**.
+
+## 5. Subagent that finds facts or runs probes — draft for the owner
+
+**What it does.** Locates and verifies facts and returns them with citations
+(`file:line`, a command's output), discarding its exploration; runs probes and test
+batteries and returns the assertion table. Decides nothing and writes no document.
+
+**Tools.** Read access to the project; running the probes or tests it was given.
+
 **Rules.** `dispatch.md` §What may be delegated at all.
-**Checked.** The session verifies the citations. Not checked mechanically.
 
-## 6. Reviewer — to discuss
+**Checked.** The session re-checks the citations it relies on. Not checked
+mechanically.
 
-**What it does.** Judges a design or a diff independently: fresh context, read-only.
-**Tools.** Read-only access and the analysis tools.
+## 6. Reviewer — draft for the owner
+
+**What it does.** Judges an analysis, a design or a diff with no part in writing it:
+fresh context, read-only, a different model where the client allows. Returns PASS or
+FAIL, findings marked BLOCK, WARN or CANNOT VERIFY with evidence, and a statement of
+where each requirement is met. Later rounds go to the same reviewer, resumed (F-105).
+A defect the product already had becomes a known-defects line, not new scope (F-106).
+After three rounds with findings standing, the work goes to the owner with them.
+
+**Tools.** Read-only access to the project and the analysis tools (devPNT where
+present); the documents and diff it was given.
+
 **Rules.** `review.md`.
-**Checked.** Its verdict must state where each requirement is met (a PASS on "found
-nothing" is not valid); every review logs a `REVIEW_LOG.md` row; `validate` notes an
-L3 with no design-review row.
+
+**Checked.**
+- A PASS on "found nothing" is not valid: the conformance statement must map every
+  requirement.
+- Every review logs a row in `audit/reviews/REVIEW_LOG.md`; `validate` notes an L3
+  with no design-review row.
+- Not checked: that the reviewer was independent (stated in its row, by the session).
