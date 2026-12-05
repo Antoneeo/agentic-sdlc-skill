@@ -42,6 +42,7 @@ absent), `transcript_path` (nullable), `cwd`, `hook_event_name`, `model`,
   ~323-357, "persist the item immediately, and queue the tool execution") and flushed
   per item (`rollout/src/recorder.rs` ~1938-1941). A residual async-channel race is not
   excluded.
+- **Fork spawns:** v1 `spawn_agent` takes `fork_context` (`core/src/tools/handlers/multi_agents/spawn.rs` ~103-224). A full-history fork copies the parent's user, developer and system messages into the child's rollout (`core/src/agent/control/spawn.rs` ~86-91), but drops its function calls (~99-108): the parent's reads are not inherited.
 
 ## Not established
 

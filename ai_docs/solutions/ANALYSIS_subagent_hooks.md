@@ -36,8 +36,8 @@ failure, and the F-100 field case measured it (a mid tier read part of the inter
 guides in three tasks of four). Goal *Keep understanding durable across sessions*: the
 guides reach the work the subagent does. Success Signal 4, *Guides actually reach the
 work*: baseline today, no mechanical check on any subagent edit; after, every Claude
-Code subagent edit in a project with guides is checked against the guides its
-orchestrator named. Precedent: rulings r34 (the edit check, ADMIT, cost owner-accepted)
+Code subagent edit and every Codex subagent `apply_patch` in a project with guides is
+checked against the guides its orchestrator named. Precedent: rulings r34 (the edit check, ADMIT, cost owner-accepted)
 and r39 (the constraint recall); this unit removes the subagent residual both rows
 declared. Non-Goal "No ceremony ratchet": the cost is stated below for the owner.
 Non-Goal 1 is not reached: the check names no unit, order or assignee.
@@ -103,7 +103,10 @@ session dispatches subagents; the **subagent** is the one the refusal speaks to.
   sections drop the subagent residual and state the subagent check and its limits; the
   method summary's session and subagent roles say which edits are checked; the
   repository's hooks guide and Component Map name the subagent path; a ruling extends
-  r34/r39 to subagents (as r43 extended them to Codex).
+  r34/r39 to subagents (as r43 extended them to Codex). Limits stated there: on Codex
+  the recall stays silent for a subagent (FS4); a Codex subagent started as a fork of
+  its parent's history also inherits the parent's user messages, so a guide named
+  there is demanded too (CODEX_SOURCE.md, fork).
 
 Not in scope: a subagent reading a guide its brief missed (F-110 FS5) is not checked —
 no mechanical source names that guide; writes made with Bash (residual unchanged).
@@ -116,7 +119,7 @@ no recall reach a subagent; the session's own refusals and recall are unchanged.
 | Surface | Actor | Flow | Feedback |
 |---|---|---|---|
 | Edit refusal | subagent | the client calls the PreToolUse edit hook → the hook reads the subagent's transcript and the orchestrator's messages → refuses → the subagent reads the rest → retries → the hook is silent → the edit proceeds | one line, ≤ 250 characters, naming the unread guides and how to unblock |
-| Constraint recall | subagent | the client calls the PreToolUse recall hook → the hook reads the orchestrating session's transcript and the open units → adds context → the edit proceeds | the same ≤ 15 lines the session gets |
+| Constraint recall | subagent (Claude Code; on Codex none, FS4) | the client calls the PreToolUse recall hook → the hook reads the orchestrating session's transcript and the open units → adds context → the edit proceeds | the same ≤ 15 lines the session gets |
 
 ## Capability Ledger
 
@@ -141,7 +144,7 @@ surface beyond T1), not units of their own (`architect.md` §4).
 
 | File | Change |
 |---|---|
-| `skills/agentic-sdlc-skill/scripts/sdlc_core.py` ×4 (shared) | new `subagent_transcript(payload)` (FS1: subagent and session paths, id check) and `brief_guides(path, guides)` (FS2: names from the orchestrator's messages, bounded by `VERDICT_MAX_BYTES` / `VERDICT_LINE_MAX`, `_GUIDE_NAME_RE`); `verdict_reason` subagent branch (FS3, reusing `transcript_facts` and `_read_whole`; message capped); `constraints_hook_context` subagent branch (FS4) |
+| `skills/agentic-sdlc-skill/scripts/sdlc_core.py` ×4 (shared) | new `subagent_transcript(payload)` (FS1: subagent and session paths, id check; the client is told apart by the payload — `tool_name == "apply_patch"` or a `rollout-*.jsonl` transcript is Codex, whose `transcript_path` is used as is; resolved in `verdict_reason` **before** its `apply_patch` → `Edit` recursion, so the marker is not lost) and `brief_guides(path, guides)` (FS2: names from the orchestrator's messages — Claude Code user records, Codex user-role `response_item` messages; it shares with `transcript_events` one bounded raw-line reader `_transcript_lines` (`VERDICT_MAX_BYTES` / `VERDICT_LINE_MAX`) and stays a separate function so `transcript_facts` never reads user records (P2); `_GUIDE_NAME_RE`); `verdict_reason` subagent branch (FS3, reusing `transcript_facts` and `_read_whole`; message capped); `constraints_hook_context` subagent branch (FS4) |
 | `scripts/test_verdict.py` ×4 (shared) | `test_subagent_is_silent` and `test_subagent_transcript_is_silent_without_agent_id` replaced by the FS1-FS3 cases |
 | `scripts/test_constraints.py` ×4 (shared) | `test_silent_for_a_subagent` replaced: recall for a subagent of an L3 session, silent for an L2 session and for a sidechain transcript without an id |
 | `ENFORCEMENT.md` ×4 | §3 and the recall section: subagent residual replaced |
@@ -161,7 +164,7 @@ Consumers enumerated by text search over the four trees and the repository's har
 
 | id | bound to | callers | must stay true | evidence |
 |---|---|---|---|---|
-| P1 | `sdlc_core.py::verdict_reason` | `cmd_verdict`; its own `apply_patch` recursion; `test_verdict.py`; `test_agent_home.py:645` (×4); `solutions/harness_codex_hooks/probe_events.py`; `solutions/harness_whole_guide_read/probe.py` | the session's behaviour unchanged: same refusals, same silences, `apply_patch` handling unchanged | text search `verdict_reason`; the two probes use neither `agent_id` nor sidechain |
+| P1 | `sdlc_core.py::verdict_reason` | `cmd_verdict`; its own `apply_patch` recursion; `test_verdict.py`; `test_agent_home.py:645` (×4); `solutions/harness_codex_hooks/probe_events.py`; `solutions/harness_whole_guide_read/probe.py` | the session's behaviour unchanged: same refusals, same silences, `apply_patch` handling unchanged for the session (no `agent_id`) | text search `verdict_reason`; the two probes use neither `agent_id` nor sidechain |
 | P2 | `sdlc_core.py::transcript_facts` | `verdict_reason`; `test_verdict.py:454`; `harness_whole_guide_read/probe.py` | Claude records keep their behaviour; user and tool output never become assistant declarations (GUIDE_hooks P4) | text search `transcript_facts` |
 | P3 | `sdlc_core.py::constraints_hook_context`, `transcript_work` | `cmd_constraints` hook path; `test_constraints.py`; `harness_codex_hooks/probe_events.py` | context only, never a permission decision; same budget and silences for the session | text search |
 | P4 | `sdlc_core.py` and its shared copies | software, KB, marketing and Course entry points | copies identical; no new runtime file (GUIDE_hooks P6) | `shared_files.py` |
@@ -184,7 +187,8 @@ orchestrator's messages).
 
 | Where | What is added | Size |
 |---|---|---|
-| Every subagent edit, Claude Code, project with guides | one more bounded transcript read | ~0.2–0.5 s, zero tokens when compliant |
+| Every subagent edit (Claude Code) or `apply_patch` (Codex), project with guides | one more bounded transcript read | ~0.2–0.5 s, zero tokens when compliant |
+| A Codex subagent spawned as a fork of its parent's history | guides named in the inherited user messages are demanded too | each such guide read whole once; avoided by spawning without the fork |
 | A subagent that skipped part of a named guide | one refusal and one retry, after reading the rest | ≤ 250 characters; the read is a duty `dispatch.md` already sets |
 | A guide named to a subagent in passing (not meant to be read) | that guide read whole before the first edit | its length in tokens; avoided by naming in a brief only the guides to read |
 | A subagent editing a bound file of an L3 unit | up to 15 lines of context | as for the session (r39) |
@@ -202,7 +206,9 @@ The owner is asked to accept the cost at the design presentation.
 - [ ] FS5 documents; r81.
 - [ ] Live check: one real subagent edit refused, then accepted after the read (E2E),
   on Claude Code and on Codex; settles whether a subagent's reads are in its transcript
-  when the hook fires (CV1) and which user-role messages Codex adds itself (CV2).
+  when the hook fires (CV1) and which user-role messages Codex adds itself (CV2). If
+  the E2E cannot tell Codex's own messages from the orchestrator's, the Codex leg ships
+  silent (today's behaviour) and the residual is stated in FS5's documents.
 - [ ] Closure review, merge brief, merge.
 
 ## Test Strategy
@@ -218,7 +224,8 @@ The owner is asked to accept the cost at the design presentation.
   an id keeps today's silence; a user record saying "router: …" never declares; the
   refusal capped at 250 characters with many guides; a Codex `apply_patch` with an id
   checked against its rollout's user-role brief, Codex-added context not counted,
-  silent without an id; session tests unchanged (P1); recall reaches a subagent of an L3 session, not
+  silent without an id; a forked Codex rollout demands the inherited guides (stated cost);
+  the Codex marker survives the `apply_patch` recursion; session tests unchanged (P1); recall reaches a subagent of an L3 session, not
   of an L2 one, and not a sidechain transcript without an id.
 - **Live** (E2E, Claude Code and Codex): a subagent briefed with a real guide edits
   before reading it — refused; reads it — accepted.
@@ -246,3 +253,12 @@ Codex 0.159.2 marks a subagent's edit with `agent_id` and points `transcript_pat
 subagent's own rollout, whose brief is a user-role message (`CODEX_SOURCE.md`). Codex
 `apply_patch` enters FS1-FS3; its recall stays silent (FS4). The capture probe is
 removed. Next: scoped re-review, design presentation.
+
+**2026-12-05 — design review round 2 (scoped, Opus fresh): PASS with 4 WARN, 1
+CANNOT_VERIFY.** Revised: Codex fork spawns inherit the parent's user messages — stated
+as a cost and a limit, tested; the Impact names how the code tells Codex from Claude
+Code and resolves the transcript before the `apply_patch` recursion; Codex added to the
+success signal, cost and contract rows, its recall residual stated in FS5;
+`brief_guides` shares one bounded line reader with `transcript_events`; the Codex leg
+ships silent if the E2E cannot separate Codex's own messages (CV2). Next: design
+presentation to the owner.
