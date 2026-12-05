@@ -1,5 +1,5 @@
 # Project Vision
-Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17, **v10 amendment 2026-11-21**)
+Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17**, **v10 amendment 2026-11-21**, **v11 amendment 2026-12-05**)
 
 *Binding authority for the Vision Gate. Provenance and revision history at the end of this document.*
 
@@ -208,7 +208,31 @@ future, and anything the devPNT layer adds**. Shipping a forbidden thing in the
 paid layer does not put it out of reach of these rules, and neither does shipping
 it in a sibling skill: earning a trigger admits a sibling to the admission test,
 it never exempts it from a Non-Goal. The commercial rules are in `## The user's guarantee` above and
-bind the same way.
+bind the same way, and admit no passage.
+
+**What a Non-Goal does** (v11). A Non-Goal names what the product does not pursue: it
+turns away a proposal whose aim is what it names. It is not a ban for every reason: a step
+inside its territory may be needed to reach something the product does pursue.
+
+**A necessary passage** is such a step; necessary means the best way, not the only one.
+It is admitted only when all three hold:
+1. **Best way** — it is the best way to reach a Goal, an Actor commitment or a Success
+   Signal, which the proposal names, with the alternatives it weighed and why they are worse.
+2. **Minimal** — the step does no more than that Goal needs.
+3. **Ruled by the owner first** — a row in `vision/rulings.md`, written before anything
+   ships, generates or instructs the step, quoting the owner's own words on that step.
+   Approving this Vision, or a design in bulk, is not that ruling.
+
+If any one is missing, the step is out. Example (non-binding): r80 — a coordinating session tells the
+parts of one unit the owner opened which step to take to unblock it; it never chooses among
+units.
+
+A passage changes no Non-Goal's text. The user's guarantee admits no passage. When a
+passage keeps being needed through the same Non-Goal, or what it names turns out to be part
+of the benefit sought, the Non-Goal is wrong, not crossed: the owner amends the Vision
+instead of ruling another passage. So the proposal states whether what the step produces is
+what the Non-Goal names; if it is, or a passage through the same Non-Goal is already ruled,
+it puts the amendment question to the owner first.
 
 - **Not a work-management system.** No issue tracker, work-item ledger, board,
   assignment, sprint, velocity or burndown — in any form, under any name, however
@@ -425,7 +449,8 @@ fail, on the exempt path as much as the admitted one.
 
 **One default, scoped to the prohibitions.** A capability operating in territory a
 Non-Goal or the user's guarantee reaches is out unless **that rule itself** admits
-it — a rule's territory is what its own text reaches, and an admission found
+it, or, for a Non-Goal, the owner has ruled it a necessary passage (`## Non-Goals`,
+What a Non-Goal does) — a rule's territory is what its own text reaches, and an admission found
 elsewhere in this document never beats a Non-Goal. Silence in forbidden territory is
 a NO. Everything else is ruled by the admission test below: silence outside
 forbidden territory is not a veto, it is the question the test answers. (An earlier
@@ -446,7 +471,8 @@ owner's decision, taken at the Vision, never a rider.
 
 A new or changed capability is admitted only if it **advances at least one Goal,
 Actor commitment or Success Signal above, and violates neither a Non-Goal nor the
-user's guarantee**. The Actors' `Good UX =` clauses count: what this document
+user's guarantee** (a step the owner ruled a necessary passage does not violate a Non-Goal:
+`## Non-Goals`, What a Non-Goal does). The Actors' `Good UX =` clauses count: what this document
 promises an Actor is admissible work, not merely aspiration.
 
 Two clarifications, because both halves have been read wrong:
@@ -526,6 +552,16 @@ superseded drafts inside the entries below describe text **not in the current
 document** — a cold reader applies what the sections above state, never a rule an
 entry says was once drafted.
 
+- **v11 — 2026-12-05, APPROVED by Antonio Pinto («Approvo»,
+  `audit/requests/REQUEST_capability_wide_view.md` R32; the owner's reading of a Non-Goal:
+  R26, R30, R31; a first text approved in R27 and reworded after the blind rounds). States what a Non-Goal does:
+  it names what the product does not pursue and is not a ban for every reason; a step inside
+  a Non-Goal's territory is admitted as a necessary passage when it is the best way to reach
+  a named Goal (alternatives weighed), no larger than that Goal needs, and ruled first by the
+  owner's own words in a rulings row; a Non-Goal that keeps needing passages, or names part
+  of the benefit, is amended instead (R30, R31). The "One default" paragraph names that ruling. It aligns this Vision with
+  what the skill teaches its users: a Non-Goal bounds scope, not behaviour (non-binding note). Ruled apart
+  from F-110, which needs it (r80). Blind rounds 1-3 (round 14 of `audit/reviews/BLIND_VISION_REVIEW_2026-07-27.md`): PASS-conditional, PASS, PASS; every finding reworded.
 - **v10 — 2026-11-21, APPROVED by Antonio Pinto ("Approvo").** Amends Non-Goal 1: admits
   the known-defects register under six conditions, with one advisory check (an entry
   whose path no longer exists). It advances the Goal "keep understanding durable across

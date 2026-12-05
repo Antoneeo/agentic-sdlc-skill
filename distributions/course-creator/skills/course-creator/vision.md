@@ -187,22 +187,35 @@ rule that survived and the same rule leaking.
 - **Precedence, when two sentences can both apply.** Two adjacent statements
   pointing opposite ways are decided by whichever the reader reaches first.
 
-## 3. Only prohibitions can reject; only positives can admit
+## 3. Non-Goals bound scope; Invariants ban; only positives admit
 
 This is the most common structural failure and it is invisible from the inside.
 
 - **A Goal cannot reject anything.** If the admission test says "advances a Goal
   and violates no Non-Goal", then rejection power lives *only* in the Non-Goals
-  (and the Invariants, where the Vision has them).
-- **A Non-Goal rejects scope, not behaviour.** It turns away a proposal that
-  pursues what it names; it never forbids a behaviour the product already has, and
-  it never creates an obligation — obligations come from the Benefit and the
-  Success Signals. A behaviour the product must never have is an Invariant, or a
-  constraint with its provenance (§The owner interview, question 6). Written as a
-  Non-Goal, it reads as a ban the owner never stated.
-  A Goal that says "scale cost to risk in both directions" cannot stop cost
-  inflation — you need a prohibition for that.
-- **A prohibition scoped to one rung of your own scale protects only that rung.**
+  (and the Invariants, where the Vision has them). A Goal that says "scale cost to
+  risk in both directions" cannot stop cost inflation — you need a Non-Goal or an
+  Invariant for that.
+- **A Non-Goal rejects scope, not behaviour.** It names what the product does not
+  pursue and turns away a proposal whose aim is what it names; it is not a ban for
+  every reason, it never forbids a behaviour the product already has, and it never
+  creates an obligation — obligations come from the Benefit and the Success Signals.
+  A behaviour the product must never have is an Invariant, or a constraint with its
+  provenance (§The owner interview, question 6). Written as a Non-Goal, it reads as a
+  ban the owner never stated; calling the Non-Goals "the prohibitions" teaches that
+  misreading (field case, 2026-12: a coordinating session's step to unblock one unit
+  was rejected on a Non-Goal against work management).
+- **A necessary passage.** A step inside a Non-Goal's territory may be the best way
+  to reach a Goal, an Actor commitment or a Success Signal. It is admitted only when
+  the proposal names that Goal with the alternatives it weighed and why they are
+  worse, the step does no more than the Goal needs, and the owner rules it first, in
+  their own words, where the project keeps its rulings — approving the Vision or a
+  design in bulk is not that ruling. A passage changes no Non-Goal's text; an
+  Invariant admits none. A Non-Goal that keeps needing passages, or names part of
+  the benefit sought, is wrong, not crossed: the owner amends the Vision instead. A
+  proposal whose step produces what the Non-Goal names, or that would cross a
+  Non-Goal a ruled passage already crosses, puts that question first.
+- **A Non-Goal or Invariant scoped to one rung of your own scale protects only that rung.**
   Banning ceremony on trivial edits invites the same ceremony one level up.
 - **A criterion phrased as an already-true state cannot be advanced.** "The check
   is CLEAN at every closure" is a state, so "advances this signal" is meaningless
@@ -224,10 +237,10 @@ orientation for humans and should be recognized as such.
 |---|---|---|
 | Authority & scope | what it binds (all layers, tiers, future components), that packaging is irrelevant, precedence among its own sections, the approval line | both |
 | Defaults | the default ruling for anything unreached, stated per path | both |
-| Admission test | one sentence naming *exactly which* sections are positive sources and *exactly which* are prohibitions | ACCEPT |
+| Admission test | one sentence naming *exactly which* sections are positive sources and *exactly which* reject — the Non-Goals and the Invariants | ACCEPT |
 | Positive sources | Goals / Actor commitments / Success Signals — each with a baseline and headroom, checkable against a named artifact | ACCEPT |
-| Prohibitions | property-based, closed enumerations, named re-descriptions, in/out pairs | REJECT |
-| Invariants | the decision question with both branches answered, plus an anti-laundering clause | both |
+| Non-Goals | what this does not pursue — scope, not a ban; property-based, closed enumerations, named re-descriptions, in/out pairs; the necessary passage (§3) | REJECT a proposal whose aim it names |
+| Invariants | the bans: a behaviour that must never happen, with its provenance; the decision question with both branches answered, plus an anti-laundering clause; no passage | both |
 | Exemptions | each with its anti-abuse clause | prevents laundering |
 | Definitions & imported facts | terms defined by effect; **any fact from another document a ruling depends on, restated here** with the reason | standalone use |
 | Pointers | what deliberately lives elsewhere, so an absence reads as intentional | prevents false CANNOT DECIDE |
@@ -279,7 +292,9 @@ it is rare, so the cost lands where it buys most.
    it.** Author self-review is structurally blind to its own omissions.
 3. **Hand them a battery, not an open question.** Concrete proposals to rule on:
    - the standing fixtures (every attack that ever worked — see §5);
-   - **reject-side** proposals aimed at each prohibition;
+   - **reject-side** proposals aimed at each Non-Goal and each Invariant, and one
+     passage proposal: a step through a Non-Goal's territory toward a Goal, which the
+     document must route to the owner, not reject on the Non-Goal alone;
    - **accept-side** proposals the document plainly wants (a bug fix, packaging
      work, supporting one more client, a documentation improvement). *A gate that
      can only reject is half a gate, and the accept side is where most Visions

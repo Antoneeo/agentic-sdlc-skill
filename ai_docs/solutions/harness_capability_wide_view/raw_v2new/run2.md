@@ -1,0 +1,45 @@
+## Capability Ledger
+
+Capabilities the feature needs (decision N: each run-table row is a document of the run, with a short summary of it beside its name). Instruments for every row: Read (whole) of every file under `app/`, text search over `app/` and `ai_docs/` (terms: summary, summar, synopsis, profile, describe, items, rows_for_run, get_ai_profile, put_ai_profile). No symbol-graph tool was available; the consumer sets below come from text search only. Guides read whole: `GUIDE_workflow_run.md` (14/14), `GUIDE_workflow_steps.md` (10/10), and `GUIDE_files.md` (32/32), which the brief did not name but whose router line ("how uploaded files are ... profiled") treats the summary capability.
+
+| Capability | Verdict | Component / gap | Evidence |
+|---|---|---|---|
+| list the items of a run as rows, one row per item | EXISTS | `app/workflow/run_table.py#rows_for_run`; guide says a new column is a new key in the row dict and the display renders every key | Guide `GUIDE_workflow_run.md` read whole. Path today: `Run.items` (`app/workflow/run.py#Run`) -> `rows_for_run` -> display. Producers of rows: only `rows_for_run` (search "rows_for_run": definition, guide, Component Map; no caller in `app/`). The display that renders the rows is not in the repository, so "renders every key" rests on the guide alone: CANNOT VERIFY. Area `app/workflow/` ANALYZED. |
+| describe a document in a short summary (the text beside the name) | EXISTS | The document's AI profile: written once at upload by `app/files/upload.py#_generate_ai_profile`, stored with `store.put_ai_profile`, read free with `store.get_ai_profile` | `GUIDE_files.md` §4.0 "Never compile another synopsis of an uploaded document: read the AI profile", §4.1 reading is free. Path today: every upload (chat, shared spaces, workflow runs) enters `handle_upload` (callers found: `app/workflow/run.py#Run.add_file`, `app/shared_spaces/space.py#add_to_space`); the one producer of the AI profile is `_generate_ai_profile`; readers: `app/chat/tools.py#describe_document`. Search over "synopsis/profile/summar/describe" in `app/` surfaced no other producer of a per-document synopsis. Vision goals served: "A run shows what each document is about", "Never pay twice for understanding the same document". Area `app/files/` is PENDING: the verdict rests on the full read of `upload.py`, `storage.py` and the guide, not on the map, and is not a MISSING. |
+| read a document's stored AI profile from the workflow area | EXISTS | `store.get_ai_profile(doc_id)` (the store is passed in; its class is not in the repository, so the method is CANNOT VERIFY beyond its two use sites). `app/chat/tools.py#describe_document` is a one-line wrapper of it for the chat agent | Used by `describe_document` and written by `handle_upload`; nothing else reads it. The workflow area must not import `app/chat/` (chat is a consumer of documents, not their owner; area PENDING); the owner call is the store method the guide names. |
+| a summary of a document that costs no model call per run | INADEQUATE (reuse rejected): `app/workflow/steps.py#summarize_step` | Gap: a user-placed step; it calls the model on every execution of that step, per document, per run | `GUIDE_workflow_steps.md` read whole: "a step a user places in a workflow on purpose; it runs on every execution". Path: `compiler.STEP_TYPES["summarize"]` -> `llm_step` -> `llm.complete`. Producers found for model-written summaries: `summarize_step`, `_generate_ai_profile`, `ChatSession.summary` (conversation, not a document). Using it for the table would pay for the same document on each run: contradicts the vision goal. Not provisional: guide read, producers searched. |
+| a summary of a document usable for display | INADEQUATE (reuse rejected): the local profile, `app/knowledge/engine.py#UnifiedKnowledgeEngine._build_profile` | Gap: the first sentence, cut at 200 characters, `kind: local`, made for ranking only; it does not say what the document is about | `GUIDE_files.md` §4.0 states its role ("used for ranking only"). Producers of local profile: `_build_profile` only, via `index`. Not provisional. |
+
+Not capabilities of this change (searched, different subject, not reused): `app/workflow/summary.py#run_summary` (totals of a run), `app/billing/report.py#monthly_summary`, `app/notifications/digest.py#daily_summary`.
+
+Built nothing new: no MISSING row, so no new component. Reuse is one read call in an existing component.
+
+Open points returned to the coordinator (answers change the work, not mine to decide):
+1. Item shape. `rows_for_run` reads `item.name` and `item.status`, but the only producer of items in the repository, `Run.add_file`, appends a bare `doc_id` string. A summary lookup needs the `doc_id` of each item. Either items are objects that carry `doc_id` (then `rows_for_run` reads it) or `Run.add_file` must change what it appends. The repository does not show which; the existing `add_file` -> `rows_for_run` path looks already broken for string items.
+2. Absent profile. A document with no AI profile (stored before the profile existed, if any) must show an empty summary and must not trigger generation on read (cost, vision goal). Confirm "empty" is acceptable for the owner.
+3. "Short". The AI profile is three sentences. Whether that is short enough for a table cell, or the display truncates it, is a D-IC point, not a change to the profile.
+
+## Impact
+
+Derived from the ledger: no INADEQUATE or MISSING row produces a component; both rejected reuses leave their files unchanged.
+
+| Path | Change | What changes |
+|---|---|---|
+| `app/workflow/run_table.py` | MODIFY | `rows_for_run` takes the store as a second argument and adds a `summary` key to each row: `store.get_ai_profile(doc_id)` (empty when absent). It makes no model call. `name` and `status` keys unchanged. |
+| `app/workflow/run.py` | MODIFY only if open point 1 resolves to "items are strings" | `Run.add_file` / `Run.items` must carry what `rows_for_run` needs (name, status, doc_id). Otherwise unchanged. |
+| `tests/workflow/test_run_table.py` | CREATE (no tests directory exists) | Row carries the stored AI profile under `summary`; a counting fake model records zero `complete` calls; a document without a profile yields an empty summary and still no call; `name` and `status` keys are still present. |
+| `ai_docs/reference/GUIDE_workflow_run.md` | MODIFY | §2: the row has a `summary` key read from the document's AI profile (point to `GUIDE_files.md` §4.0, never a new synopsis); `rows_for_run` takes the store. Same closure; the guide is `source_kind: code`, source `app/workflow`, so it must follow the code. |
+| `ai_docs/reference/GUIDE_files.md` | MODIFY | §4.0: add the run table to the readers of the AI profile (next to chat `describe_document`). |
+| `ai_docs/strategic/architecture.md` | MODIFY | Component Map: add a row for the document AI profile (capability: describe an uploaded document for every reader; contract: three-sentence synopsis written once at upload, read free; where `app/files/upload.py#_generate_ai_profile`), then `sdlc_check.py mark app/files/` (rows first, mark second; `app/files/` was read whole for this ledger). Run table row: contract updated to include the summary. Do not mark `app/chat/`: only read for this ledger, no rows written. |
+
+Unchanged on purpose, each with its ledger row: `app/workflow/steps.py`, `app/workflow/compiler.py` (summarize step rejected), `app/files/upload.py`, `app/files/storage.py`, `app/knowledge/engine.py` (local profile rejected), `app/chat/*`, `app/shared_spaces/space.py`.
+
+### Blast radius
+
+| Bound to | Callers | Must stay true | Evidence |
+|---|---|---|---|
+| `app/workflow/run_table.py::rows_for_run` | none in `app/`; the display that renders rows is outside the repository (CANNOT VERIFY, the one consumer to find before the signature changes) | each row still has `name` and `status`, one row per item; a new `summary` key is the only addition | text search "rows_for_run": definition, `GUIDE_workflow_run.md`, `architecture.md`; no symbol-graph tool used, so the set is a claim about text only |
+| `app/workflow/run.py::Run.items` | `run_table.py#rows_for_run`, `app/workflow/summary.py#run_summary`, `Run.add_file` | `run_summary` still counts items and reads `status` with `getattr` | text search "items": the three sites above |
+| `app/workflow/run.py::Run.add_file` (only if changed) | none found in `app/` | still calls `handle_upload` once per file and appends one item | text search "add_file": definition only |
+
+Reads reported: `GUIDE_workflow_run.md` 14 total, last line read 14; `GUIDE_workflow_steps.md` 10 total, last line 10; `GUIDE_files.md` 32 total, last line 32 (not in the brief, read because its router line treats the capability). Skill files: `architect.md` 237/237, `dispatch.md` 208/208, `guides.md` lines 28-106 (section 0, to its end), `SKILL.md` line 191 (the "Architect before you list files" paragraph), `templates.md` the `## Capability Ledger` section through the start of `## Impact`.

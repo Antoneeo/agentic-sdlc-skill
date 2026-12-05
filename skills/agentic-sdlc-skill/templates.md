@@ -168,11 +168,13 @@ Status: DRAFT
      with BOTH branches answered, plus an anti-laundering clause naming the
      re-descriptions you expect. Omit the section if the product has none. -->
 ## Non-Goals
-<!-- [gate — the REJECT side, with the Invariants]
-     A Non-Goal bounds SCOPE: it rejects a proposal that pursues what it names; it
-     never bans a behaviour the product already has and never creates an
-     obligation (obligations come from the North Star and the Success Signals). A
-     behaviour that must never happen is an Invariant, with its provenance.
+<!-- [gate — what this does NOT pursue; bans go in the Invariants]
+     A Non-Goal bounds SCOPE: it rejects a proposal whose aim is what it names; it
+     is not a ban for every reason, never bans a behaviour the product already has
+     and never creates an obligation (obligations come from the North Star and the
+     Success Signals). A behaviour that must never happen is an Invariant, with its
+     provenance. A step inside a Non-Goal's territory that is the best way to a
+     Goal is a necessary passage the owner rules (`vision.md` §3).
      PROVENANCE on every rule, at the end of its bullet: (source: owner
      REQUEST_[unit].md#R<n> | higher Vision: "quoted line" | inference confirmed
      REQUEST_[unit].md#R<n>). An unconfirmed author inference is not a rule.
@@ -190,7 +192,7 @@ Status: DRAFT
      document's own prose can never fire, and wastes a slot. -->
 ## The admission test
 <!-- [gate] One sentence naming EXACTLY which sections are positive sources and
-     EXACTLY which are prohibitions. State what the test does NOT govern (defect
+     EXACTLY which reject: the Non-Goals (scope) and the Invariants (bans). State what the test does NOT govern (defect
      fixes, performance, maintenance) and give that exemption its own anti-abuse
      clause. State the default for anything unreached, per path. -->
 ## Success Signals
@@ -392,9 +394,13 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
      INADEQUATE (same, plus the gap) / MISSING (say what you searched). Every
      INADEQUATE or MISSING row becomes a component with its own contract, stated
      without naming this feature, and lands in the Impact below. Evidence is what
-     makes a verdict falsifiable: for EXISTS/INADEQUATE the one guarantee you
-     re-read to confirm it; for MISSING the terms, the tool and the areas searched
-     (and say "provisional" when the area is still PENDING in the audit plan).
+     makes a verdict falsifiable: for EXISTS/INADEQUATE the guides that treat the
+     capability, each read whole (or "none covers it" and the lookup), the path it
+     takes today (where it enters, every producer found, who uses it) and the
+     instruments used; for MISSING the terms, the instruments and the areas searched.
+     Say "provisional" when an area is still PENDING in the audit plan, or when an
+     INADEQUATE left a guide unread or searched for one producer only. A reuse
+     rejected anywhere in the design is an INADEQUATE row here, never prose elsewhere.
      A question, not a form: when every capability plainly exists, one line under
      this heading answers it — still naming the component and where it lives. -->
 

@@ -167,11 +167,13 @@ Status: DRAFT
      with BOTH branches answered, plus an anti-laundering clause naming the
      re-descriptions you expect. Omit the section if the product has none. -->
 ## Non-Goals
-<!-- [gate — the REJECT side, with the Invariants]
-     A Non-Goal bounds SCOPE: it rejects a proposal that pursues what it names; it
-     never bans a behaviour the product already has and never creates an
-     obligation (obligations come from the North Star and the Success Signals). A
-     behaviour that must never happen is an Invariant, with its provenance.
+<!-- [gate — what this does NOT pursue; bans go in the Invariants]
+     A Non-Goal bounds SCOPE: it rejects a proposal whose aim is what it names; it
+     is not a ban for every reason, never bans a behaviour the product already has
+     and never creates an obligation (obligations come from the North Star and the
+     Success Signals). A behaviour that must never happen is an Invariant, with its
+     provenance. A step inside a Non-Goal's territory that is the best way to a
+     Goal is a necessary passage the owner rules (`vision.md` §3).
      PROVENANCE on every rule, at the end of its bullet: (source: owner
      REQUEST_[topic].md#R<n> | higher Vision: "quoted line" | inference confirmed
      REQUEST_[topic].md#R<n>). An unconfirmed author inference is not a rule.
@@ -189,7 +191,7 @@ Status: DRAFT
      document's own prose can never fire, and wastes a slot. -->
 ## The admission test
 <!-- [gate] One sentence naming EXACTLY which sections are positive sources and
-     EXACTLY which are prohibitions. State what the test does NOT govern (defect
+     EXACTLY which reject: the Non-Goals (scope) and the Invariants (bans). State what the test does NOT govern (defect
      fixes, performance, maintenance) and give that exemption its own anti-abuse
      clause. State the default for anything unreached, per path. -->
 ## Success Signals
