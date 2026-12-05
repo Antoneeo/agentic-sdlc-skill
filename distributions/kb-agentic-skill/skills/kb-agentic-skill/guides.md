@@ -269,7 +269,7 @@ the component from partial understanding.
    `source_version`; optional `capabilities: [ids]` — every capability the guide
    treats, even in part, named by the Component Map's `Id` — and `covers: [paths or
    globs]` — the code it describes, relative to the project root (`validate` checks
-   both). A guide declaring `capabilities:` and longer than 150 lines opens with
+   both; write them as inline lists). A guide declaring `capabilities:` and longer than 150 lines opens with
    `## Contents`: one line per `##` section, `- <heading> — what it holds [ids]`,
    rewritten whenever the guide is; body sections chosen from the repertoire (a `code` guide uses the
    comprehension repertoire — how it works / control & data flow / invariants / where

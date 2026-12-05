@@ -699,3 +699,17 @@ repository's map gained ids, `GUIDE_hooks.md` and `GUIDE_shared_project_memory.m
 their tags (the two document guides untagged: a document guide changes only with the
 owner). `status` on this repository reads 15 locations in about 8 s. Next: closure
 review.
+
+**2026-12-05 — closure review round 1 FAIL (1 BLOCK, 7 WARN), fixed.** F1 (BLOCK): on
+Windows the note missed every `covers:` entry with an uppercase letter (the edited path
+is case-folded, the entry was not): both sides now go through `_norm_rel`. F2: one glob
+meaning for the note and the validator (`*` within a segment, `**/` across them). F3:
+an unreadable editor's transcript leaves the note silent, as the edit check is. F6:
+tests for the `updated:` order, the missing-key and twice-declared findings, the
+branches-not-read note, and an `apply_patch` noted in the session. F8: an empty
+`capabilities:`/`covers:` (a block list) is an advisory; `guides.md` asks for inline
+lists. Declared narrowings (F4, F5): a worktree path comes from `git worktree list`, not
+from a document, and is read without `confine_under` (T3's sentence was wider than
+needed); `ENFORCEMENT.md` changed in the code lens only, the three others never
+describe the recall hook; the note tests live in `test_capability.py`, not
+`test_constraints.py`. F7: areas marked after the fixes.

@@ -248,6 +248,12 @@ class Validator(Project):
         code, out = self.validate()
         self.assertRegex(out, r"\[note\].*GUIDE_files\.md.*no ## Contents")
 
+    def test_block_list_form_is_an_advisory(self):
+        self.guide(GUIDE.replace("capabilities: [document-summary, file-intake]\n",
+                                 "capabilities:\n  - document-summary\n"))
+        _, out = self.validate()
+        self.assertRegex(out, r"\[note\].*GUIDE_files\.md.*'capabilities:' is empty")
+
     def test_untagged_guide_with_its_own_contents_is_untouched(self):
         own = PLAIN_GUIDE.replace("# Guide: release\n", "# Guide: release\n\n## Contents\n"
                                   "free text\n") + "".join("l%d\n" % i for i in range(160))
@@ -437,6 +443,29 @@ class Status(unittest.TestCase):
         block = out[out.index("- F-005"):]
         self.assertIn("should have been deleted", block.split("\n- ")[0])
 
+    def test_updated_order_inside_a_group(self):
+        write(self.root, "ai_docs/audit/HANDOFF_e.md",
+              handoff("F-005 Eps", "IN_PROGRESS", "x", "2026-12-04"))
+        write(self.root, "ai_docs/audit/HANDOFF_f.md", "---\nworkstream: F-006 Phi\n"
+              "status: IN_PROGRESS\nnext: y\n---\n")
+        out = self.status()
+        block = out[out.index("## IN_PROGRESS"):].split("\n## ")[0]
+        order = re.findall(r"^- (F-\d{3})", block, re.M)
+        self.assertEqual(order, ["F-005", "F-001", "F-006"])
+        f6 = block[block.index("- F-006"):]
+        self.assertIn("missing registry key 'level'", f6)
+
+    def test_same_workstream_twice_in_one_location(self):
+        write(self.root, "ai_docs/audit/HANDOFF_z.md",
+              handoff("F-001 Alpha", "IN_PROGRESS", "other", "2026-11-01"))
+        out = self.status()
+        self.assertIn("the same workstream is declared by HANDOFF_a.md here too", out)
+
+    def test_branches_not_read_are_said(self):
+        with mock.patch.object(sdlc_core, "_ref_unit_frontmatter", return_value=None):
+            out = self.status()
+        self.assertIn("[note] branches not read", out)
+
     def test_other_status_in_one_group(self):
         write(self.root, "ai_docs/audit/HANDOFF_e.md", handoff("F-005 Eps", "READY", "x"))
         write(self.root, "ai_docs/audit/HANDOFF_f.md", handoff("F-006 Phi", "Doing it", "x"))
@@ -563,6 +592,34 @@ class Note(Project):
         self.assertEqual(lines[:2], ["[sdlc note] a", "[sdlc note] b"])
         self.assertEqual(lines[2:], ["c%d" % i for i in range(20)] + ["closing"],
                          "the constraints keep their own budget: a note never trims them")
+
+    def test_uppercase_covered_path(self):
+        write(self.root, "src/Components/Card.py", "x\n")
+        self.guide(GUIDE.replace("covers: [src/files.py, src/intake.py]",
+                                 "covers: [src/Components/]"), "GUIDE_ui.md")
+        ctx = self.hook([say("Level: L2 · router: no match")], target="src/Components/Card.py")
+        self.assertIn("GUIDE_ui.md covers", ctx or "")
+
+    def test_one_glob_meaning_for_note_and_validator(self):
+        write(self.root, "src/a/b.py", "x\n")
+        self.assertFalse(sdlc_core._covers_path(self.root, "src/*.py", "src/a/b.py"))
+        self.assertTrue(sdlc_core._covers_path(self.root, "src/*.py", "src/files.py"))
+        self.assertTrue(sdlc_core._covers_path(self.root, "src/**/*.py", "src/a/b.py"))
+        self.assertTrue(sdlc_core._covers_path(self.root, "src/**/*.py", "src/files.py"))
+        self.assertEqual({m.relative_to(self.root).as_posix()
+                          for m in sdlc_core.covers_matches(self.root, "src/**/*.py")}
+                         >= {"src/a/b.py", "src/files.py"}, True)
+
+    def test_unreadable_reads_transcript_is_silent(self):
+        with mock.patch.object(sdlc_core, "transcript_facts", return_value=None):
+            self.assertIsNone(self.hook([say("Level: L2 · router: no match")]))
+
+    def test_apply_patch_in_the_session_is_noted(self):
+        ctx = self.hook([say("Level: L2 · router: no match")], tool_name="apply_patch",
+                        tool_input={"command": (
+                            "*** Begin Patch\n*** Update File: src/files.py\n@@\n-a\n+b\n"
+                            "*** End Patch\n")})
+        self.assertIn("[sdlc note] GUIDE_files.md covers src/files.py", ctx or "")
 
     def test_at_most_three_notes(self):
         many = GUIDE.replace("covers: [src/files.py, src/intake.py]", "covers: [src/files.py]")

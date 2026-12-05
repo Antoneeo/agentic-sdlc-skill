@@ -38,7 +38,6 @@ import argparse
 import base64
 import codecs
 import contextlib
-import fnmatch
 import hashlib
 import json
 import os
@@ -2160,6 +2159,10 @@ def check_guide_coverage(root, guides, errors, warnings, advisories):
     vocab = {r["id"] for r in rows} if rows is not None else None
     for rel, p, meta, text in guides:
         ids = fm_list(meta.get("capabilities"))
+        for key in ("capabilities", "covers"):
+            if key in meta and not fm_list(meta.get(key)):
+                advisories.append(f"{rel}: '{key}:' is empty -- write it inline, "
+                                  f"`{key}: [a, b]`; a block list is not read")
         if vocab is not None:
             for cid in ids:
                 if cid not in vocab:
@@ -4365,7 +4368,39 @@ def _covers_path(root, entry, rel):
     e = str(entry).replace("\\", "/").strip().strip("/")
     if not e or confine_under(root, re.sub(r"[*?\[\]]", "x", e)) is None:
         return False
-    return rel == e or rel.startswith(e + "/") or fnmatch.fnmatchcase(rel, e)
+    # Both sides as `project_relative` gives `rel`: case-folded where the filesystem
+    # is (closure F1), and one glob meaning with the validator's `Path.glob` (F2):
+    # `*` and `?` stay inside one path segment, `**/` spans zero or more of them.
+    e, rel = _norm_rel(e), _norm_rel(rel)
+    if rel == e or rel.startswith(e + "/"):
+        return True
+    return re.fullmatch(_glob_regex(e), rel) is not None
+
+
+def _glob_regex(pattern):
+    """A `Path.glob`-shaped pattern as a regex over a forward-slash path."""
+    out, i = [], 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out.append("(?:[^/]*/)*")
+            i += 3
+        elif pattern.startswith("**", i):
+            out.append(".*")
+            i += 2
+        elif pattern[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif pattern[i] == "?":
+            out.append("[^/]")
+            i += 1
+        elif pattern[i] == "[" and "]" in pattern[i + 1:]:
+            j = pattern.index("]", i + 1)
+            out.append("[" + pattern[i + 1:j].replace("\\", "\\\\") + "]")
+            i = j + 1
+        else:
+            out.append(re.escape(pattern[i]))
+            i += 1
+    return "".join(out)
 
 
 def _print_vocabulary(rows):
@@ -4634,7 +4669,9 @@ def guide_note_lines(payload, root=None, docs_name=None):
             work = transcript_work(level_from) or {}
             if work.get("level") not in ("2", "3"):
                 return []
-            facts = transcript_facts(reads_from) or {"read": {}}
+            facts = transcript_facts(reads_from)
+            if facts is None:
+                return []   # cannot tell what was read: silent, as the edit check is
         for gp, _meta in covering:
             if _read_whole(facts["read"].get(gp.name), _guide_lines(gp)):
                 continue
