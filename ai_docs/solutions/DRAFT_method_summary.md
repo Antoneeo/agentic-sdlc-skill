@@ -111,11 +111,9 @@ rule binds every session (§3); the coordinator enforces it:
   line (this would replace "whether to resume the part is the owner's call",
   `coordination.md` §5).
 
-**Owner's ruling pending** on all three cases above (the "continue" reply, a resumed
-BLOCKED unit, a resumed part with no stop message): whether carrying a unit the owner
-already started to its end stays outside Non-Goal 1 ("which documents or units of
-work should be worked on next, in what order, or by whom"), given that
-`coordination.md` §Trigger and roles gives the owner which part runs next.
+Carrying a unit the owner already started to its end is not a work-management
+answer about which unit comes next: the owner chose the unit; the three cases above
+stand (owner, R25).
 
 **Tools.** The shared files; `sdlc_check.py status` **[F-110]**; the commands in
 `coordination.md` §2; messages between sessions within the rules above.

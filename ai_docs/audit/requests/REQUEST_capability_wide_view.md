@@ -121,3 +121,7 @@ Context (agent): the agent wrote R22 into the coordinator section (a unit waits 
 ### R24 — 2026-12-05 — a blind review of the method summary (owner)
 Context (agent): the agent showed sections 3-6 of `solutions/DRAFT_method_summary.md` and asked whether they were right.
 > mi sembra vadano bene ma vorrei una review blind
+
+### R25 — 2026-12-05 — on Non-Goal 1 and resuming a started unit (owner)
+Context (agent): the agent asked whether carrying a unit the owner already started to its end (the "continue" reply, a resumed BLOCKED unit, a resumed part with no stop message) stays outside Non-Goal 1, which it described as forbidding to indicate which units to work on next, in what order or by whom.
+> un non goal NON vieta nulla.
