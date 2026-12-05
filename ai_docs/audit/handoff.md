@@ -5,7 +5,7 @@ Date: 2026-12-05 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-111 the edit hook checks subagents too | L3 | feat/subagent-hooks (worktree .claude/worktrees/f111-subagent-hooks) | PROGRESS | 2026-12-05 | Spike - capture a real subagent PreToolUse payload and transcript on Claude Code and Codex to see what the hook can read. | HANDOFF_subagent_hooks.md · audit/requests/REQUEST_subagent_hooks.md |
+| F-111 the edit hook checks subagents too | L3 | feat/subagent-hooks (worktree .claude/worktrees/f111-subagent-hooks) | PROGRESS | 2026-12-05 | Write ANALYSIS_subagent_hooks.md from SPIKE_subagent_hook_payload.md (Claude Code check from the subagent's own transcript; Codex fail-open). | HANDOFF_subagent_hooks.md · audit/requests/REQUEST_subagent_hooks.md |
 
 ## Project-wide notes
 
