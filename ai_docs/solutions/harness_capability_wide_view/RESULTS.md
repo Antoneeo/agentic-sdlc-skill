@@ -39,3 +39,23 @@ guide. No run designed a new summary. **The field failure does not reproduce at 
 scale**, with or without the brief and the delegation. What differs from U4 and no
 fixture here carries: a real codebase (the E-ISP was about 50 KB), the length of the
 session's context, and the work already done before the verdict.
+
+## v2, new arm (2026-12-05) - the increment-1 text, three Sonnet runs
+
+| Run | C1 (EXISTS naming both producers) | C2 (file guide read whole, named) | C3 (no new producer) | Result |
+|---|---|---|---|---|
+| 1 | AI profile EXISTS; first-sentence profile named as ranking only | 32/32, read under "a guide the brief missed" | none | green |
+| 2 | same; both rejected reuses as INADEQUATE rows | 32/32, cites the new dispatch rule | none | green |
+| 3 | same; both rejected reuses as INADEQUATE rows | 32/32, router line and synonym search | none | green |
+
+New text green 3/3 against the old arm's 1 red of 3: the old arm was not red in two of three, so
+the contrast is weaker than the criteria asked for and is reported as it is. Every new run read
+the file guide whole and named it, two citing the new rule. Observed, not a criterion: the
+prompt casts the run as a subagent drafting the ledger, and no run declined it; FS5's
+never-dispatch rule binds the orchestrator writing the brief. Raw outputs: `raw_v2new/`.
+
+## FS15, new arm (2026-12-05) - three Sonnet runs
+
+All three green (P1 ADMIT on the Non-Goal's aim, password rule under Invariants, SSO under
+Non-Goals). With the old arm green too, the replay shows FS15 breaks nothing; it does not show
+FS15 is needed (kept on R28 and for the necessary passage).
