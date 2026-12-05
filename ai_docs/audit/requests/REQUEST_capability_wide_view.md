@@ -129,3 +129,8 @@ Context (agent): the agent asked whether carrying a unit the owner already start
 ### R26 — 2026-12-05 — what a Non-Goal is; the coordinator directs parts (owner)
 Context (agent): the round-3 design review left B1 open at the cap: FS13/FS14 operate in Non-Goal 1's territory, and the project Vision says Non-Goals bind and silence in forbidden territory is a NO. The agent offered (a) a confine plus a rulings row, or (b) a Vision amendment on Non-Goals.
 > credo che una coordinatrice debba poter dire alle sotto sessioni cosa fare. Se no non può svolgere il proprio ruolo di sblocco no? Un non GOAL dice quello che una unità NON persegue. Non lo cerca, non vuole impiegare effort per raggiungerlo. Ma non rappresenta un vincolo che non va fatto per nessuna ragione. Ad esempio se per raggiungere un GOAL si deve per forza passare da un NON GOAL, nulla vieta di farlo
+
+### R27 — 2026-12-05 — v11 text approved, before the blind check (owner)
+Context (agent): the agent proposed the v11 amendment: a paragraph "What a Non-Goal does" in the Non-Goals preamble (a step a Goal can reach only through a Non-Goal's territory is admitted when disclosed, no larger than the Goal needs, and ruled by the owner as a rulings row), the "One default" paragraph extended to that ruling, and a rulings row admitting the coordinator directing the parts of a unit the owner opened; r3 stays for choosing among units. The blind check (about 200k tokens) runs after this approval.
+> sì, approvo il testo. Questo è un cambio di dottrina che travisava proprio il senso del NON GOAL.
+
