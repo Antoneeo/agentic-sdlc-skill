@@ -1,6 +1,8 @@
 Repo is CRLF (edit as content-delta). devPNT off — Standalone. Standing Vision
 battery: `audit/reviews/BLIND_VISION_REVIEW_2026-07-27.md`, re-run on every Vision edit.
 
+**2026-12-05 — F-110 increment 2 closure (round 2 PASS).**
+
 **2026-12-04 — release 1.59.0 / kb 1.41.0 / mkt 0.36.0 / course 0.1.0-beta.26: a module of knowledge carries a feature, explains itself, lands without loss, can be sealed, updated and removed (F-109).**
 
 **2026-12-02 — release 1.58.1 / kb 1.40.1 / mkt 0.35.1 / course 0.1.0-beta.25: the packages label themselves AI-assisted, spec-driven, human-approved.**

@@ -5,12 +5,14 @@ Date: 2026-12-05 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Closure review of increment 2, then the E2E script and the merge brief for the owner. | HANDOFF_capability_wide_view.md · ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md |
+| F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Merge of increment 2 into main waits on the owner. | HANDOFF_capability_wide_view.md · ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md |
 
 ## Project-wide notes
 
 Repo is CRLF (edit as content-delta). devPNT off — Standalone. Standing Vision
 battery: `audit/reviews/BLIND_VISION_REVIEW_2026-07-27.md`, re-run on every Vision edit.
+
+**2026-12-05 — F-110 increment 2 closure (round 2 PASS).**
 
 **2026-12-04 — release 1.59.0 / kb 1.41.0 / mkt 0.36.0 / course 0.1.0-beta.26: a module of knowledge carries a feature, explains itself, lands without loss, can be sealed, updated and removed (F-109).**
 
