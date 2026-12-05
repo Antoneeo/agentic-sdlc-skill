@@ -86,11 +86,10 @@ whenever it cannot tell (no or oversized transcript, unknown format, ambiguous d
 any error). It never approves an edit: compliance leaves the user's normal permission
 flow in place.
 
-A subagent's edit (F-111) — one the client marks with `agent_id`, or one whose transcript
-is in a session's `subagents/` folder; on Codex an `apply_patch` with `agent_id` — is
-checked against the guides its orchestrator named to it, in the brief or in a later
-message (not in a file it read, a tool's output or a system note; on Codex not in the
-context Codex adds itself), each read whole by that subagent in its own transcript. No
+A subagent's edit on Claude Code (F-111) — one the client marks with `agent_id`, or one
+whose transcript is in a session's `subagents/` folder — is checked against the guides
+its orchestrator named to it, in the brief or in a later message (not in a file it read,
+a tool's output or a system note), each read whole by that subagent in its own transcript. No
 level or router verdict is asked of it. The refusal names the unread guides (beyond
 three, "and N more"), at most 250 characters. Silent when its transcript cannot be found
 or read, or no project guide is named; a transcript that merely holds subagent records,
@@ -101,8 +100,8 @@ Non-Goal on r19's precedent): ~0.2–0.5 s per edit and zero tokens when complia
 refusal of at most 250 characters and one retry when not. L1 pays nothing beyond writing
 `Level: L1`, which Rule Zero already asks for. Residuals: writes made with Bash are not
 checked; a guide a subagent's brief missed is not checked (no mechanical source names it);
-a Codex subagent spawned as a fork of its parent's history is also asked for the guides
-named in the parent's user messages it inherits; a verdict anywhere earlier in the session counts; a quote
+a Codex subagent's edit is not checked (Codex Desktop stores the brief encrypted, so the
+guides it names cannot be read); a verdict anywhere earlier in the session counts; a quote
 that itself opens a line (a blockquote, a backticked form, a line in a code fence) still
 counts as a declaration.
 

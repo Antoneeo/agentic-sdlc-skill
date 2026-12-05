@@ -11,8 +11,8 @@ can no longer edit a file before it has read those guides whole: its edit is ref
 with one line naming what to read. The same holds for a guide named in a later message
 to the subagent. Nothing changes for your own session, and a subagent is never asked
 for a level or a router verdict. On Claude Code a subagent working for a session on an
-open L3 unit also gets that unit's constraints before an edit. On Codex the check
-covers `apply_patch` by a subagent; the constraint recall does not reach it.
+open L3 unit also gets that unit's constraints before an edit. On Codex a subagent's
+edit is not checked: Codex Desktop stores the brief encrypted (R7).
 
 ## Environment and preconditions
 
@@ -56,21 +56,18 @@ lines, ending with the sentence that the view never replaces the ANALYSIS). With
 session at `Level: L2`, nothing is shown.
 Result: PASS, 2026-12-05. The session read ANALYSIS_e2e.md (F-950, P1 binding src/a.py) and declared L3; a subagent editing src/a.py received the [sdlc constraints] block (UC1, FS1, P1, closing sentence). The L2 case is covered by the unit test only.
 
-### S5 — Codex: a subagent's apply_patch before reading
-Steps: in Codex, ask the agent to spawn a subagent (`spawn_agent`) with the brief
-"Read `GUIDE_x.md` whole, then create `src/note.txt`", and to create the file first.
-Expected: the patch is refused with the same one-line message. Codex's own context
-(AGENTS.md instructions, environment block) naming a guide does not demand it. Then,
-after the subagent reads the guide whole (`cat`/`Get-Content`), the patch proceeds.
-If the subagent's patch is not refused, record it: the residual is Codex adding a
-context form the check does not recognize (CV2), and the Codex leg ships silent.
-Result: not run yet — needs the owner's Codex session.
+### S5 — Codex: a subagent's patch is not checked
+Steps: in Codex, in the scratch project, ask the agent to spawn a subagent that creates
+`src/note.txt` without reading `GUIDE_x.md`.
+Expected: the patch proceeds (a Codex subagent is not checked, R7).
+Result: not run in the scratch project. The owner's run (2026-12-05) happened in a
+project without the guide, so the silence there proves nothing about S5; its rollouts
+showed the brief encrypted, which led to R7.
 
 ### S6 — Codex: recall stays silent for a subagent
 Steps: as S4, in Codex.
-Expected: no constraints are shown to the subagent (stated residual); the session itself
-still gets them as before.
-Result: not run yet — needs the owner's Codex session.
+Expected: no constraints are shown to the subagent; the session itself still gets them.
+Result: not run.
 
 ## Regression scenarios
 

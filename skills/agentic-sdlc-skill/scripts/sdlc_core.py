@@ -3520,9 +3520,6 @@ def _read_whole(spans, lines):
 
 
 _AGENT_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,128}")
-# Context Codex adds to a rollout itself, as user-role messages (observed in Codex
-# 0.159-0.162 rollouts): project instructions and the environment block.
-_CODEX_OWN_RE = re.compile(r"\s*(?:# AGENTS\.md instructions|<environment_context>)")
 _SYSTEM_NOTE_RE = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
 SUBAGENT_REFUSAL_MAX = 250
 
@@ -3534,10 +3531,10 @@ def subagent_transcript(payload):
 
     Claude Code: marked by `agent_id`, or by a transcript in a session's `subagents/`
     folder (`<session>/subagents/agent-<id>.jsonl`, the session file beside the
-    folder). Codex (`apply_patch`, or a `rollout-*.jsonl` transcript): marked by
-    `agent_id` only; `transcript_path` is already the subagent's own rollout and the
-    session's is not beside it. An id that is not a plain identifier never builds a
-    path (T1)."""
+    folder). Codex (`apply_patch`, or a `rollout-*.jsonl` transcript): a subagent
+    (marked by `agent_id`) is silent -- Codex Desktop stores the brief encrypted and
+    forks the parent's messages, so the guides it names cannot be read (R7). An id
+    that is not a plain identifier never builds a path (T1)."""
     transcript = payload.get("transcript_path")
     if not isinstance(transcript, str) or not transcript:
         return None
@@ -3547,7 +3544,7 @@ def subagent_transcript(payload):
         return {"own": None, "session": None}
     if payload.get("_codex") or payload.get("tool_name") == "apply_patch" \
             or path.name.startswith("rollout-"):
-        return {"own": path, "session": None} if agent else None
+        return {"own": None, "session": None} if agent else None
     if path.parent.name == "subagents":
         session = path.parent.parent.with_name(path.parent.parent.name + ".jsonl")
         return {"own": path, "session": session if agent else None}
@@ -3562,7 +3559,7 @@ def _message_texts(content):
         return [content]
     if isinstance(content, list):
         return [b.get("text") for b in content if isinstance(b, dict)
-                and b.get("type") in ("text", "input_text", "output_text")
+                and b.get("type") == "text"
                 and isinstance(b.get("text"), str)]
     return []
 
@@ -3572,37 +3569,23 @@ def brief_guides(path, guides):
     subagent (its brief and later corrections), or None when the transcript cannot be
     read within the bounds. Claude Code: user records with text, and meta records of
     origin "coordinator"; not tool results, system notes, other meta records or
-    messages from peer agents. Codex: user-role messages that Codex did not add
-    itself, and inter-agent messages. Kept apart from transcript_facts so a user
-    record never declares anything there (P2)."""
+    messages from peer agents. Kept apart from transcript_facts so a user record never
+    declares anything there (P2)."""
     named = set()
     try:
         p = Path(path)
         if not p.is_file() or p.stat().st_size > VERDICT_MAX_BYTES:
             return None
-        inter_agent = False
         for entry in _transcript_lines(p):
-            kind, texts = entry.get("type"), []
-            if kind == "user":
+            if entry.get("type") == "user":
                 # a message the orchestrator sends while the subagent runs is a meta
                 # record of origin "coordinator" (Claude Code, observed 2026-12-05)
                 origin = entry.get("origin") if isinstance(entry.get("origin"), dict) else {}
                 if "toolUseResult" in entry or (
                         entry.get("isMeta") and origin.get("kind") != "coordinator"):
                     continue
-                texts = _message_texts((entry.get("message") or {}).get("content"))
-            elif kind == "inter_agent_communication_metadata":
-                inter_agent = True
-                continue
-            elif kind == "response_item":
-                data = entry.get("payload")
-                if isinstance(data, dict) and data.get("type") == "message":
-                    if data.get("role") == "user" or inter_agent:
-                        texts = [t for t in _message_texts(data.get("content"))
-                                 if inter_agent or not _CODEX_OWN_RE.match(t)]
-                inter_agent = False
-            for text in texts:
-                named.update(_GUIDE_NAME_RE.findall(_SYSTEM_NOTE_RE.sub("", text)))
+                for text in _message_texts((entry.get("message") or {}).get("content")):
+                    named.update(_GUIDE_NAME_RE.findall(_SYSTEM_NOTE_RE.sub("", text)))
     except (OSError, ValueError, TypeError, AttributeError):
         return None
     return named & set(guides)

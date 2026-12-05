@@ -44,3 +44,7 @@ Context (agent): the agent presented F-111's design after review round 2 (PASS):
 ### R6 — 2026-12-05 — merge into main (owner)
 Context (agent): after the closure review PASS and the merge brief (MERGE_REVIEW_subagent_hooks.md), the agent asked whether to merge feat/subagent-hooks into main.
 > Yes, merge
+
+### R7 — 2026-12-05 — Codex subagents back to silent (owner)
+Context (agent): the owner's Codex run (Codex Desktop 0.173, in chatPNT) produced real subagent rollouts: the spawn_agent brief is stored encrypted, the child is a fork inheriting the parent's user messages, and its apply_patch went through an `exec` wrapper; so on Codex the check would demand guides named in the owner's prompt and miss those in the brief. The agent recommended the design's fallback (Codex subagents silent, residual stated) and asked.
+> Yes, make it silent

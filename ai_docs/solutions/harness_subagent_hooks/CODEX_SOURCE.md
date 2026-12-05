@@ -55,3 +55,15 @@ absent), `transcript_path` (nullable), `cwd`, `hook_event_name`, `model`,
   `exec_command` / `exec` / `apply_patch` records.
 
 The live E2E settles both on one real Codex subagent.
+
+## Observed in Codex Desktop 0.173 (2026-12-05, the owner's run)
+
+- The subagent rollout's `session_meta` has `forked_from_id` and `source.subagent.thread_spawn`
+  (`parent_thread_id`, `depth`, `agent_path`): the child is a fork and carries the
+  parent's developer and user messages.
+- The brief is not in plaintext: the parent's `spawn_agent` `message` argument is
+  encrypted, and in the child an `inter_agent_communication_metadata` line is followed by
+  no readable message.
+- The child's patch ran as `exec` → `tools.apply_patch(...)`.
+- Consequence (R7): the Codex subagent check could read only the inherited prompt, not
+  the brief; it is silent.

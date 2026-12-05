@@ -192,7 +192,7 @@ tasks produce, the guides to read); the files its task names; the tests.
 **Rules.** `dispatch.md`; `guides.md` §0.
 
 **Checked.**
-- The edit hook (Claude Code; Codex `apply_patch`): an edit is refused while a guide
+- The edit hook (Claude Code): an edit is refused while a guide
   its brief or a later message from the session names is not read whole by it.
 - `plan validate`: the plan's schema, its ledger, and that each task's files stay
   inside the project (confinement).

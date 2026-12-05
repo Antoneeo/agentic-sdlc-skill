@@ -6,7 +6,6 @@ Date: 2026-12-05 (UTC)
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
 | F-110 capability verdict with the wide view | L3 | feat/capability-wide-view (worktree .claude/worktrees/f110-capability-wide-view) | PROGRESS | 2026-12-05 | Merge of increment 1 waits on the owner; then increment 2. | HANDOFF_capability_wide_view.md · ANALYSIS_capability_wide_view.md, audit/requests/REQUEST_capability_wide_view.md |
-| F-111 the edit hook checks subagents too | L3 | feat/subagent-hooks (worktree .claude/worktrees/f111-subagent-hooks) | PROGRESS | 2026-12-05 | Claude Code E2E passed; the owner runs Codex S5-S6 (E2E_TEST_subagent_hooks.md), then closure. | HANDOFF_subagent_hooks.md · audit/requests/REQUEST_subagent_hooks.md |
 
 ## Project-wide notes
 

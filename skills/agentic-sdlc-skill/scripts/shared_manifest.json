@@ -17,7 +17,7 @@
     "scripts/docs_site.py": "bfc7a521142251b85b229e1873ccf2e375bb5c7f1990cef574e1a78ef14f0091",
     "scripts/entry_point.py": "4a560d4d41db989d3426182f1b24270cbb934b3db0f3246c700578a4ed93089b",
     "scripts/knowledge.py": "d3390e5038d416b5700a868669f588bf66c86116009ef39da8266628c94be35a",
-    "scripts/sdlc_core.py": "6d8e52d39c9885a8c14ca0d9c6377b21125f52004a158dc1e6dbb327cb778b8d",
+    "scripts/sdlc_core.py": "b10e70211f1d6ce4fa5d2a422296e4f565b78ab65194638c58b8101e1a0b8a6d",
     "scripts/shared_files.py": "9aba451fb2e796f41c82e102a5c49971a7e83b4db328786f6e008ba417de1b04",
     "scripts/test_agent_home.py": "ffa91d97495546f9f15d3090a29035912417de6e147e3b6440e29f2935173bf0",
     "scripts/test_audit_refs.py": "5c207be46da566db47069b08373195e748fca19c047418f09cc2f78841dfd9a5",
@@ -35,7 +35,7 @@
     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
     "scripts/test_skill_invariants.py": "72c7179509a8340acd0f3ccb931f8a90e6d0e423aa0870ec96b24fa1da7f0583",
-    "scripts/test_verdict.py": "a23e9c6f15018a329692193356bd14d8ec1bca896145edeb71f8ca1a89d323eb",
+    "scripts/test_verdict.py": "eb18a1ca2d50d283be17dc3dcd3fd09662a8d2017a67738244ed26325ab40333",
     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
     "vision.md": "f0bb8546d492b3811ea6bc2c93b91630382ff284291832ed30b895f6561e473e"
   }

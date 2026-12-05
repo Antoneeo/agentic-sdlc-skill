@@ -70,9 +70,10 @@ Only the bounded literal exec wrapper grammar is recognized; no JavaScript or sh
 input is executed. Unknown carriers stay fail-open and retain written duties.
 
 A subagent's edit (F-111) is located by `subagent_transcript` — Claude Code
-`agent_id` or a `subagents/` transcript; Codex `apply_patch` with `agent_id`, whose
-`transcript_path` is its own rollout, marker kept through the patch recursion — and
-checked against the guides `brief_guides` reads from its orchestrator's messages.
+`agent_id` or a `subagents/` transcript — and checked against the guides `brief_guides`
+reads from its orchestrator's messages. A Codex subagent (`apply_patch`, or a
+`rollout-*` transcript, with `agent_id`; the `_codex` marker survives the patch
+recursion) stays silent: Codex Desktop stores the brief encrypted (R7).
 `brief_guides` shares `_transcript_lines` with `transcript_events` but stays apart from
 `transcript_facts`, so a user record never declares (P4). Recall for a Claude Code
 subagent judges the orchestrating session's file beside the `subagents/` folder.

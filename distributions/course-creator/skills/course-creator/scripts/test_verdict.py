@@ -650,51 +650,23 @@ class SubagentVerdict(unittest.TestCase):
                            tool_input={"command": patch}, transcript_path=str(path),
                            agent_id=agent_id)
 
-    def test_codex_subagent_brief_names_an_unread_guide_is_refused(self):
-        reason = self.codex(("user", "Read %s whole." % GUIDE))
-        self.assertIsNotNone(reason)
-        self.assertIn(GUIDE, reason)
-
-    def test_codex_subagent_after_reading_whole_is_silent(self):
-        self.assertIsNone(self.codex(("user", "Read %s whole." % GUIDE), ("read", "")))
-
-    def test_codex_added_context_is_not_the_orchestrators(self):
-        self.assertIsNone(self.codex(
-            ("user", "# AGENTS.md instructions\n\n<INSTRUCTIONS>see %s</INSTRUCTIONS>" % GUIDE),
-            ("user", "<environment_context>%s</environment_context>" % GUIDE),
-            ("developer", "hook context naming %s" % GUIDE),
-            ("user", "Fix src/b.py.")))
-
-    def test_codex_fork_demands_guides_in_inherited_user_messages(self):
-        # stated cost: a fork copies the parent's user messages, not its reads
-        self.assertIsNotNone(self.codex(("user", "parent prompt: follow %s" % GUIDE),
-                                        ("user", "Fix src/b.py.")))
-
-    def test_codex_brief_opening_with_a_tag_is_still_the_orchestrators(self):
-        self.assertIsNotNone(self.codex(("user", "<task>Read %s whole.</task>" % GUIDE)))
-
-    def test_codex_inter_agent_message_counts(self):
-        path, lines = self.rollout(("user", "Fix src/b.py."))
-        lines.append(json.dumps({"timestamp": "t", "type": "inter_agent_communication_metadata",
-                                 "payload": {"trigger_turn": True}}))
-        lines.append(json.dumps({"timestamp": "t", "type": "response_item", "payload": {
-            "type": "message", "role": "assistant",
-            "content": [{"type": "output_text", "text": "new task: read %s" % GUIDE}]}}))
-        patch = "*** Begin Patch\n*** Add File: src/b.py\n+x\n*** End Patch"
-        self.assertIsNotNone(self.reason(lines, transcript=path, tool="apply_patch",
-                                         tool_input={"command": patch},
-                                         transcript_path=str(path), agent_id="019a-child"))
+    def test_codex_subagent_is_silent(self):
+        # R7: Codex Desktop stores the brief encrypted and forks the parent's
+        # messages, so the guides a brief names cannot be read: silent, as before F-111
+        self.assertIsNone(self.codex(("user", "Read %s whole." % GUIDE), ("user", "Fix it.")))
 
     def test_codex_marker_survives_the_patch_recursion(self):
-        # a Codex transcript not named rollout-*: without the marker an id would build
-        # the Claude subagents/ path; with it the transcript is used as is
+        # a Codex transcript not named rollout-*: without the marker the id would build
+        # the Claude subagents/ path, where a brief names an unread guide
         path = self.root / "codex-thread.jsonl"
-        _, lines = self.rollout(("user", "Read %s whole." % GUIDE))
+        claude_like = path.with_suffix("") / "subagents" / "agent-019a-child.jsonl"
+        claude_like.parent.mkdir(parents=True)
+        claude_like.write_text(self.brief() + "\n" + say("x") + "\n", encoding="utf-8")
+        _, lines = self.rollout(("user", "Fix it."))
         patch = "*** Begin Patch\n*** Add File: src/b.py\n+x\n*** End Patch"
-        reason = self.reason(lines, transcript=path, tool="apply_patch",
-                             tool_input={"command": patch}, transcript_path=str(path),
-                             agent_id="019a-child")
-        self.assertIn("brief", reason or "")
+        self.assertIsNone(self.reason(lines, transcript=path, tool="apply_patch",
+                                      tool_input={"command": patch}, transcript_path=str(path),
+                                      agent_id="019a-child"))
 
     def test_codex_without_an_id_is_not_a_subagent(self):
         reason = self.codex(("user", "Read %s whole." % GUIDE), agent_id=None)
