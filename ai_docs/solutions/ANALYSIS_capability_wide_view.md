@@ -334,3 +334,5 @@ table added; replay criteria made falsifiable, the router line uses a synonym, t
 runs per arm; FS10-FS11 marked as agent proposals; P1 callers completed. The owner's
 global model rule is named as a probable cause and left to the owner. Next: round 2 to
 the same reviewer; old-text replay.
+
+**2026-12-05 — design review round 2 PASS; old-text replay v1 green 3/3.** The fixture (owning session, five files) does not reproduce the field case: every run found the existing producer and read the file guide whole (`harness_capability_wide_view/RESULTS.md`). The failure depends on delegated authoring and guide selection by brief (mechanism 1-2). Next: owner's decision on a v2 fixture with U4's brief and delegation, and on the method summary (R12).
