@@ -57,3 +57,7 @@ Context (agent): the agent answered R6 with a section index at the head of long 
 ### R8 — 2026-12-05 — is the dispatch rule wrong? (owner)
 Context (agent): mid-analysis, the agent reported that `dispatch.md` says a dispatched subagent does not run its own router consult and reads only the guides of its brief, which made the coordinator's misreading final.
 > forse quella regola nel dispatch.md è sbagliata? Forse la coordinatrice fa una parte che non dovrebbe fare e la toglie a chi la dovrebbe fare?
+
+### R9 — 2026-12-05 — subagents outside the hooks (owner)
+Context (agent): the agent reported that the edit hook does not run its check for subagents (`verdict_reason` returns early on `agent_id` and on a sidechain transcript).
+> il fatto che gli hook non funzionino per i subagenti credo sia un baco critico!
