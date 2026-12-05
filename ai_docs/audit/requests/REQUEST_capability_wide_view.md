@@ -61,3 +61,7 @@ Context (agent): mid-analysis, the agent reported that `dispatch.md` says a disp
 ### R9 — 2026-12-05 — subagents outside the hooks (owner)
 Context (agent): the agent reported that the edit hook does not run its check for subagents (`verdict_reason` returns early on `agent_id` and on a sidechain transcript).
 > il fatto che gli hook non funzionino per i subagenti credo sia un baco critico!
+
+### R10 — 2026-12-05 — open F-111, start the review (owner)
+Context (agent): the agent proposed a separate unit F-111 for subagents in the hooks, shippable before F-110 (`architect.md` §4), and asked whether to open it and start F-110's design review.
+> sì, apri F-111 e avvia la review
