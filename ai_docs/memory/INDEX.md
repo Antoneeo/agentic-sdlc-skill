@@ -205,6 +205,7 @@ Regenerate with the installed validator's index command. Paths are relative to t
 | solutions/MERGE_REVIEW_spec_code_divergence.md | code |  | Merge review: Spec/code divergence state shared by the two skills | 1a6c7906c578213a468a608032a9be5041ce4d4875a02058d79d5488a329e530 |
 | solutions/MERGE_REVIEW_spec_code_divergence_hybrid.md | code |  | Merge review: Spec/code divergence marker in Hybrid projects | 5619277dea5f619ffb54825728535146bbb0c733eb6c69e840bd51553fb222c8 |
 | solutions/MERGE_REVIEW_subagent_economy.md | code |  | Merge review brief for F-100 - what the integrator reviews, what each gate already verified, and what only a person can judge. | ea9af95bcd1255a93a6a80b8546bc7f99569073e72b0cc1408077f6a990f3f30 |
+| solutions/MERGE_REVIEW_subagent_hooks.md | code |  | Merge review: the edit hook checks subagents too | c1676b7f4a7fabdd31b8b65fb27e79c21f12e9312f6d666018f8b111892c89d2 |
 | solutions/MERGE_REVIEW_team_definition.md | code |  | Merge review: team definition (F-098) | 98bf413aac6c0c330755161adda6744be342836f9faa39c1045302da4927fed4 |
 | solutions/MERGE_REVIEW_vision_anchored.md | code |  | Merge review brief for F-099 - what the integrator reviews, what each gate already verified, and what only a person can judge. | 8cfb9e7f93c3feae4cbb3d8e15daac019f195654bc7edf2280af30cfeaa2c091 |
 | solutions/MERGE_REVIEW_vision_interview.md | code |  | Merge review: Vision born from an owner interview | d30d84d634648e587917dfb648a188c265578c082cd4ad240c4bb81a926d98d0 |
