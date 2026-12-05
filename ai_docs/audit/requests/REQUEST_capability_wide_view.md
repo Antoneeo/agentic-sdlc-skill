@@ -183,3 +183,7 @@ Context (agent): after the deep design review (round 1 FAIL, round 2 PASS, re-ch
 ### R38 — 2026-12-05 — merge increment 2 (owner)
 Context (agent): design review PASS, closure review round 2 PASS, suites green, `check` CLEAN at b0ed0993; the agent asked whether to merge increment 2 into main.
 > Yes, merge
+
+### R39 — 2026-12-05 — install from main and run the E2E (owner)
+Context (agent): increment 2 merged into main at 1ab17c6e; the agent asked whether to reinstall the package from main and run E2E S6-S9 and R3.
+> Yes, install and test
