@@ -65,3 +65,7 @@ Context (agent): the agent reported that the edit hook does not run its check fo
 ### R10 — 2026-12-05 — open F-111, start the review (owner)
 Context (agent): the agent proposed a separate unit F-111 for subagents in the hooks, shippable before F-110 (`architect.md` §4), and asked whether to open it and start F-110's design review.
 > sì, apri F-111 e avvia la review
+
+### R11 — 2026-12-05 — revise on the round-1 findings (owner)
+Context (agent): the agent reported the design review round 1 (FAIL: B1 guides.md §0 missing, B2 the field case broke `dispatch.md`'s never-delegate-authoring rule; W1-W7), noted that the owner's global model rule reads as licence to delegate authoring to an Opus subagent, and asked whether to revise and return to the same reviewer.
+> Yes, revise

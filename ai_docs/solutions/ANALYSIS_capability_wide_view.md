@@ -22,26 +22,40 @@ informazioni necessarie quando servono e obbligarla a raccoglierle»
 
 The mechanism, verified on the 1.59.0 text (`architect.md` unchanged since 1.57.0):
 
-1. **Guide selection depends on one reader's interpretation, and nothing repairs it.**
+1. **Two existing rules were broken before any new one could help.** `dispatch.md`
+   §Context economy never-list: «Never delegate: authoring a governed artifact (Vision,
+   ANALYSIS/E-ISP, …)»; `coordination.md` §Roles: a part «is not a dispatched
+   subagent». In U4 the E-ISP was written by a dispatched subagent, so the author
+   worked from a brief instead of running the skill for its own unit. A probable
+   cause lies outside this repository: the owner's global model rule
+   (`~/.claude/CLAUDE.md`, «Model choice per task», 2026-11-15) lists «authoring impact
+   analyses, technical designs» among the work for which a session *or a subagent*
+   gets Opus, which reads as licence to delegate authoring. Raised to the owner in R11;
+   not changed here.
+2. **Guide selection depends on one reader's interpretation, and nothing repairs it.**
    The router is matched once, against the task's subject (`SKILL.md` Rule Zero). A
    dispatched subagent «does NOT run its own router consult» and reads only the guides
-   in its brief (`dispatch.md` §Guide consumption under dispatch). The coordinator
-   misread the unit and named the workflow guides, not the file-handling ones (R3);
-   no later step could add `GUIDE_files.md`.
-2. **No guide declares what it covers.** The router carries one when-to-consult line
+   in its brief (`dispatch.md` §Guide consumption under dispatch, restated in
+   `guides.md` §0). The coordinator misread the unit and named the workflow guides,
+   not the file-handling ones (R3). The limits written against over-reading —
+   «never an excuse to read every guide» (`SKILL.md` Rule Zero), «three is a smell, not
+   a thorough lookup» (`guides.md` §0) — are worded for the triage verdict, but nothing
+   says the architect pass may look further.
+3. **No guide declares what it covers.** The router carries one when-to-consult line
    per guide; no capability, no code area (R3, R5).
-3. **The evidence for EXISTS/INADEQUATE is "the one guarantee you re-read"**
+4. **The evidence for EXISTS/INADEQUATE is "the one guarantee you re-read"**
    (`architect.md` §2): one symbol suffices, so a second producer stays unseen.
-4. **"Silence is unread" and the evidence floor bind MISSING only**; an INADEQUATE,
+5. **"Silence is unread" and the evidence floor bind MISSING only**; an INADEQUATE,
    and a reuse rejected outside the ledger (the U4 author rejected it in its own §13),
    escape both.
-5. **The owner search is "text search first, symbol-graph second"**: the summary layer
+6. **The owner search is "text search first, symbol-graph second"**: the summary layer
    (devPNT `search_summaries`/`get_summaries`), which gives exactly the wide view, is
    never named, and devPNT went unused (R4).
-6. **The Component Map says what owns a capability and where, not who uses it**, and is
+7. **The Component Map says what owns a capability and where, not who uses it**, and is
    nearly silent on a brownfield project (R4).
-7. **The edit hook does not run for subagents** (`sdlc_core.py::verdict_reason` returns
-   early on `agent_id` and on a sidechain transcript): the U4 author worked unenforced.
+8. **The edit hook does not check subagents** (`sdlc_core.py::verdict_reason` returns
+   early on `agent_id` and on a sidechain transcript): moved to its own unit, F-111
+   (R9-R10). Nothing here depends on it.
 
 ## Feature Vision
 
@@ -56,15 +70,18 @@ baseline the router verdict of `SKILL.md` Rule Zero today. devPNT stays an
 amplification: every rule names its Standalone instrument first and devPNT where
 present (Goal *Stay whole without any external dependency*).
 
-Admission: the architect pass and the guide layer keep their purpose, actors and
-surface — the change makes their verdicts correct (exemption, `## The admission
-test`). Increment 2 adds metadata and a check, so its ceremony is disclosed below
-under the ceremony Non-Goal.
+Admission: the architect pass and the guide layer keep their purpose and surface — the
+change makes their verdicts correct (exemption, `## The admission test`). FS5 changes
+who runs a lookup inside an execution task (an actor change for that capability); it
+still advances Signal 4, so it is admissible on the main path, and its cost is
+disclosed below. Increment 2 adds metadata and checks: its ceremony is disclosed under
+the ceremony Non-Goal and asked of the owner when it opens.
 
 Non-goals of this unit: no fixed "Principles" section in every L3 analysis (report P5;
 recommendation in R2, ceremony with no mechanism behind it); no change to the rule
 that a guide chosen is read whole (R7); no change to the Rule Zero router line in
-`SKILL.md`, which every session loads.
+`SKILL.md`, which every session loads; no change to the owner's global model rule,
+which is the owner's file (R11).
 
 Actors: Solo developer and Team lead (`vision/project_vision.md` §Actors).
 
@@ -74,39 +91,45 @@ Actors: Solo developer and Team lead (`vision/project_vision.md` §Actors).
   the platform already has, with every place that produces and uses it, before
   proposing to build it; the owner no longer catches the duplicate by asking. *Benefit:
   Core Problem (myopia); Goal "Keep understanding durable".*
-- **UC2 (Team lead)** — when a coordinating session hands work to a subagent, a guide
-  the coordinator failed to name still reaches the subagent when its work enters that
-  guide's capability or area. *Benefit: Core Problem; Goal "Keep understanding durable".*
+- **UC2 (Team lead)** — the analysis of a unit is written by the session that owns it,
+  which looks up the guides itself; a subagent executing an approved task still reads a
+  guide its brief missed when its task rules a capability that guide treats. *Benefit:
+  Core Problem; Goal "Keep understanding durable".*
 - **UC3 (Solo developer)** — where devPNT is connected, its summaries and symbol graph
   are used at the moment they answer the question, and the analysis says which
   instrument answered. *Benefit: Goal "Stay whole without any external dependency"
   (devPNT amplifies, the rule holds without it).*
 - **UC4 (Solo developer)** — the agent reads all and only the guides that bear on the
   capability it rules, chosen from what each guide declares it covers. *Benefit: Goal
-  "Scale process cost to risk".*
+  "Scale process cost to risk".* Increment 1 serves it through router lines; increment
+  2 through declared coverage.
 
 Grounding: product names used — `architect.md`, `## Capability Ledger`, `## Component
-Map`, guide router `reference/INDEX.md`, `dispatch.md` brief, `verdict` hook — EXISTS;
-capability id, guide `capabilities:`/`covers:` keys, guide `## Contents` index,
-`sdlc_check.py capability` — NEW (increment 2).
+Map`, guide router `reference/INDEX.md`, `dispatch.md` brief and never-list,
+`coordination.md` part, `guides.md` §0, the `verdict` hook — EXISTS; capability id,
+guide `capabilities:`/`covers:` keys, guide `## Contents` index, `sdlc_check.py
+capability` — NEW (increment 2).
 
 ## Functional Spec
 
 ### Increment 1 — the pass gathers the wide view (doctrine)
 
-- **FS1 — Evidence for EXISTS and INADEQUATE** (`architect.md` §2 table and the ledger
-  comment in `templates.md`). The row carries, in place of "the one guarantee you
-  re-read": (a) the guides read whole for this capability, or "none covers it" with the
-  lookup that showed it; (b) the path the capability takes today — where it enters,
-  what produces it (every producer the search surfaced), who uses it. INADEQUATE adds
-  the gap, stated against that path.
+- **FS1 — Evidence for EXISTS and INADEQUATE** (`architect.md` §2 table, the ledger
+  comment in `templates.md`, the restatement in `SKILL.md` Phase 3 «Architect before
+  you list files»). The row carries, in place of "the one guarantee you re-read": (a)
+  the guides read whole for this capability, or "none covers it" with the lookup that
+  showed it; (b) the path the capability takes today — where it enters, what produces
+  it (every producer the search surfaced), who uses it. INADEQUATE adds the gap, stated
+  against that path.
 - **FS2 — Owner search order** (`architect.md` §2). Before any verdict on a capability:
-  the Component Map row; the guides whose router line (increment 2: whose capability
-  tag) names the capability's noun or verb, each read whole; the project's summary
-  index where one is present (devPNT `search_summaries`/`get_summaries`); then text
-  search for noun, synonyms and verb; then the symbol graph on the candidates. The
-  row names the instruments it used. A guide found here and not in the brief is read
-  whole too (FS5).
+  the Component Map row; the guides whose router line names the capability — its noun,
+  a synonym or its verb, the same terms the text search uses — each read whole; the
+  project's summary index where one is present (devPNT `search_summaries`/
+  `get_summaries`); then text search for noun, synonyms and verb; then the symbol graph
+  on the candidates. The row names the instruments it used. The limits on how many
+  guides a router verdict names (`SKILL.md` Rule Zero, `guides.md` §0) govern the
+  triage verdict, not this lookup: a guide that treats a capability being ruled is
+  read, however many that makes.
 - **FS3 — The floor for INADEQUATE and for a rejected reuse** (`architect.md` §2 and
   §Anti-patterns). "Silence is unread" and the provisional marking apply to INADEQUATE
   as to MISSING: an INADEQUATE whose capability has a guide not read, or whose path
@@ -120,51 +143,55 @@ capability id, guide `capabilities:`/`covers:` keys, guide `## Contents` index,
   indexed (measured 2026-09-05: 6 consumers against 14, the eight missing in one test
   file it had not indexed). Absorbs idea 3 of `solutions/PROPOSAL_efficiency_models_devpnt.md`
   (R2).
-- **FS5 — Who does the work chooses its guides** (`dispatch.md` §Guide consumption
-  under dispatch, shared ×4; R8). `dispatch.md` governs executing the tasks of an
-  approved design, where the design already named the areas, and there the brief's
-  guides stay the set, with one addition: a task that enters a capability or area no
-  brief guide covers reads the covering guide whole and names it in its report. Work
-  that authors or discovers — writing an analysis, an E-ISP, a ledger — is a part's
-  work (`coordination.md` §The coordinator does not do a part's work): whoever does it
-  runs the guide lookup itself, for each capability it rules (FS2), and a brief hands
-  it guides as a starting set, never as the whole. The coordinator choosing the guides
-  for a design it does not write is the part's work done by the coordinator: in U4 that
-  choice rested on a misreading (R3) and nothing after it could correct it. The triage
-  level is still declared once, by whoever owns the unit: a guide lookup classifies
-  nothing (Non-Goal *One triage authority*).
+- **FS5 — Authoring is not dispatched; an execution task can still reach a missed
+  guide** (`dispatch.md` §Guide consumption under dispatch and `guides.md` §0, shared
+  ×4; R3, R8). Two parts:
+  - **The rule that was broken is made visible where it was broken.** §Guide
+    consumption states its scope — executing the tasks of an approved design — and
+    cites the never-list: an analysis, an E-ISP or a ledger is written by the session
+    that owns the unit (under coordination, a part, which runs its own triage and
+    router verdict: `coordination.md` §The coordinator does not do a part's work),
+    never by a dispatched subagent; that author runs FS2 for each capability it rules.
+    No new rule here: the existing ones, cited at the point of use.
+  - **New: the execution task's addition.** A dispatched subagent still runs no triage
+    and declares no level, and reads every guide in its brief whole. In addition, when
+    its task rules or changes a capability that a router line names and no brief guide
+    covers, it reads that guide whole and names it in its report, so the orchestrator
+    sees the gap in its selection. Increment 1 detects the case by router line only;
+    increment 2 adds declared coverage (FS8).
 - **FS6 — The reviewer checks the evidence** (`review.md` §Capability Ledger clause,
   shared ×4). A ledger row lacking the evidence its lens's capability-pass file
-  requires for its verdict is a finding; for every INADEQUATE row and every rejected
-  reuse, the reviewer repeats the owner search the pass file names. Generic wording:
-  the knowledge lens's `taxonomy.md` requires none of the new evidence, so the clause
-  adds nothing there.
+  requires for its verdict is a finding. Where the pass file requires the FS1 evidence
+  (the code lens's `architect.md` today), the reviewer repeats the owner search for
+  every INADEQUATE row and every rejected reuse. The knowledge lens's `taxonomy.md`
+  requires neither, so its reviewer gains no duty.
 
 ### Increment 2 — guides and the map say what they cover (metadata and tooling)
 
+Sketched; designed, and its cost put to the owner, when it opens.
+
 - **FS7 — Capability ids** (`templates.md` §Component Map, `strategic/architecture.md`
   of each project). Each Component Map row gains a short id (`document-summary`): the
-  closed vocabulary of capability tags.
+  closed vocabulary of capability tags (R5).
 - **FS8 — What a guide covers** (guide frontmatter, `guides.md`, `templates.md`).
   `capabilities: [ids]` — every capability the guide treats, even in part; `covers:
-  [paths or globs]` — the code it describes. A guide longer than a threshold carries
-  a `## Contents` index at its head: one line per section, what it holds and its
+  [paths or globs]` — the code it describes. A guide longer than a threshold carries a
+  `## Contents` index at its head: one line per section, what it holds and its
   capability ids. The index and the tags **select** guides; a guide selected is read
-  whole (R7, F-094 rule unchanged).
+  whole (R6, R7).
 - **FS9 — One lookup per capability** (`sdlc_check.py capability <id>`, new). Prints the
   map row (owner, contract, where), the places that use its symbol by text search of
   the project (declared as text search; devPNT's `find_symbol_usages` is the agent's
   better instrument where present), and every guide tagged with the id, with the
-  sections that carry it. Computed on demand, never stored: a "used by" column kept by
-  hand would rot (R4).
-- **FS10 — The validator keeps the metadata true.** `validate` reports a tag with no map
-  row, a `covers:` path that resolves to nothing, an index entry with no matching
-  section, and (advisory) a guide over the threshold with no index.
-- **FS11 — The read note** (hooks, `GUIDE_hooks.md` governs). When an agent at L2/L3
-  opens a file under a guide's `covers:` and has not read that guide whole in the
-  session, the hook adds a note naming the guide. A note, never a refusal; silent when
-  the session declared L1. Open point, decided by a spike before design: whether a
-  note reaches a subagent (the edit hook does not run there).
+  sections that carry it. Computed on demand, never stored (R4).
+- **FS10 — The validator keeps the metadata true** (agent's proposal, to confirm with
+  the owner when increment 2 opens). `validate` reports a tag with no map row, a
+  `covers:` path that resolves to nothing, an index entry with no matching section, and
+  (advisory) a guide over the threshold with no index.
+- **FS11 — The read note** (agent's proposal, to confirm with the owner; depends on
+  F-111's spike). When an agent at L2/L3 opens a file under a guide's `covers:` and has
+  not read that guide whole in the session, the hook adds a note naming the guide. A
+  note, never a refusal; silent when the session declared L1.
 
 ## Interface Contract
 
@@ -178,19 +205,19 @@ design is opened.
 | Capability | Verdict | Component / gap | Evidence |
 |---|---|---|---|
 | rule a capability against the platform | INADEQUATE | `skills/agentic-sdlc-skill/architect.md` §2 — evidence for EXISTS/INADEQUATE is one guarantee; floor and silence rule bind MISSING only; search order omits guides and summaries | read whole (215 lines); origin report §2 points 2-4; this ledger is the pass itself |
-| hand guides to a dispatched subagent | INADEQUATE | `skills/agentic-sdlc-skill/dispatch.md` §Guide consumption under dispatch — the brief is the whole set, and nothing says the rule is scoped to executing an approved design | `dispatch.md` lines 44-52 read; R3 |
+| hand guides to a dispatched subagent | INADEQUATE | `skills/agentic-sdlc-skill/dispatch.md` §Guide consumption under dispatch and `guides.md` §0 — the brief is the whole set; scope (execution of an approved design) unstated; the never-list is not cited there | `dispatch.md` read whole (193); `guides.md` lines 80-100; `coordination.md` lines 21-41 |
 | enumerate a symbol's consumers | INADEQUATE | `SKILL.md` Phase 3 blast-radius paragraph — symbol graph first, grep as fallback, no cross-check | `SKILL.md` line 193 read; measured 6 vs 14 (2026-09-05) |
 | check a ledger in review | INADEQUATE | `skills/agentic-sdlc-skill/review.md` §Capability Ledger clause — EXISTS without symbol is a finding; nothing on INADEQUATE evidence | `review.md` lines 575-596 read |
 | inventory what owns a capability | INADEQUATE | `templates.md` §Component Map + `sdlc_core.py::check_component_map` — owner, contract, where; no id, no users, no guide link | template lines 895-925 read; R4 |
-| describe what a guide covers | MISSING | no key; `RECORDABLE[("reference","applies")]` in `sdlc_core.py` is F-109's module applicability (different question: which module a guide travels with) | searched `topics`, `applies`, `covers`, `capabilit` in `sdlc_core.py`, `guides.md`; guides read: the four project guides |
+| describe what a guide covers | MISSING | no key; `RECORDABLE[("reference","applies")]` in `sdlc_core.py` is F-109's module applicability (a different question: which module a guide travels with) | searched `topics`, `applies`, `covers`, `capabilit` in `sdlc_core.py`, `guides.md`; the four project guides read |
 | note an unread guide when a covered file is opened | MISSING | hooks wire `PreToolUse` on edits only (`scripts/lib.js` matcher `Edit\|Write\|MultiEdit\|NotebookEdit`) | `scripts/lib.js` lines 693-703; `verdict_reason` read |
 
 ## Guide check
 
 - CURRENT guide covering what this touches: `GUIDE_skill_family_changes.md` (read, 21
-  lines); increment 2 also `GUIDE_hooks.md` (FS11) and `GUIDE_shared_project_memory.md`
-  (validator composition across the four distributions), each to be read whole when
-  increment 2 opens.
+  lines); increment 2 also `GUIDE_hooks.md` (FS11; read whole 2026-12-05 for F-111) and
+  `GUIDE_shared_project_memory.md` (validator composition across the four
+  distributions), each read whole when increment 2 opens.
 - High-complexity component understood here that no guide covers: no.
 
 ## Impact
@@ -199,11 +226,12 @@ design is opened.
 
 | File | Change |
 |---|---|
-| `skills/agentic-sdlc-skill/architect.md` | §2 table (FS1), owner search order (FS2), floor and silence for INADEQUATE (FS3), new anti-pattern *Off-ledger rejection* |
-| `skills/agentic-sdlc-skill/templates.md` | `## Capability Ledger` comment aligned with FS1-FS3 |
-| `skills/agentic-sdlc-skill/SKILL.md` | blast-radius paragraph: cross-check and declared delta (FS4) |
-| `dispatch.md` ×4 (shared) | brief guides are a floor (FS5) |
-| `review.md` ×4 (shared) | ledger evidence and repeated owner search (FS6) |
+| `skills/agentic-sdlc-skill/architect.md` | §2 table (FS1), owner search order and its relation to the triage limits (FS2), floor and silence for INADEQUATE (FS3), new anti-pattern *Off-ledger rejection* |
+| `skills/agentic-sdlc-skill/templates.md` | `## Capability Ledger` comment aligned with FS1-FS3 (code lens only; `templates.md` is not shared) |
+| `skills/agentic-sdlc-skill/SKILL.md` | «Architect before you list files» restatement aligned with FS1; blast-radius paragraph: cross-check and declared delta (FS4) |
+| `dispatch.md` ×4 (shared) | §Guide consumption under dispatch: scope, never-list cited, the execution-task addition (FS5) |
+| `guides.md` ×4 (shared) | §0 «Under subagent dispatch» bullet worded with `dispatch.md`; the «three is a smell» limit stated as the triage verdict's (FS2, FS5) |
+| `review.md` ×4 (shared) | ledger evidence and repeated owner search, scoped to the lens whose pass requires it (FS6) |
 | `scripts/test_skill_invariants.py` ×4 (shared) | pins for FS1-FS6 |
 | `CHANGELOG.md` ×4 | one Unreleased line per lens |
 | `ai_docs/solutions/harness_capability_wide_view/` | replay fixture, criteria, prompts, results |
@@ -215,15 +243,15 @@ The shared copies count once (`GUIDE_skill_family_changes.md`).
 `templates.md`, `guides.md` ×4, `sdlc_core.py` ×4 (`check_component_map`,
 `build_guide_index`, a new `cmd_capability`, guide frontmatter checks, the read-note
 hook), `scripts/lib.js` and the installers (a `Read` matcher), `ENFORCEMENT.md`, tests.
-Detailed when increment 2's design opens, after the FS11 spike.
+Detailed when increment 2's design opens, after F-111's spike.
 
 ### Preservation constraints
 
 | id | bound to | callers | must stay true | evidence |
 |---|---|---|---|---|
-| P1 | `skills/agentic-sdlc-skill/architect.md` | `SKILL.md` Phase 3, `templates.md` ledger comment, `review.md` ledger clause, `test_skill_invariants.py` (`test_architect_pass_wired`, `test_unmapped_never_grounds_missing`) | every anchor those tests pin stays in the file: "Empty-map MISSING", "never ground a MISSING", "cache of evidence somebody already paid for", "never the STANDARD of one", "Understanding is never deferred" | text search for `architect.md` and the anchors across the repo and the four trees; tests at lines 605-780 |
-| P2 | `dispatch.md` §Guide consumption under dispatch | `SKILL.md` Rule Zero (verdict declared once), `guides.md` §0, `plan brief` output in `sdlc_core.py` | a dispatched subagent still declares no router verdict, and reads every guide in its brief whole | text search for "router consult" and "does NOT run" in the four trees |
-| P3 | `review.md` §Capability Ledger clause | kb lens `taxonomy.md` pass | the clause adds no requirement the knowledge lens's pass does not define | `review.md` lines 575-596; FS6 wording |
+| P1 | `skills/agentic-sdlc-skill/architect.md` | `SKILL.md` Phase 3; `templates.md` ledger comment; `review.md` ledger clause; `elicitation.md` (cites the pass's floors); `sdlc_core.py` advisory strings naming the pass; `scripts/sdlc_check.py` `support_files`; `test_skill_invariants.py` (`test_architect_pass_wired`, `test_unmapped_never_grounds_missing`); `evals/scenarios/unmapped_never_grounds_missing.md` (code and knowledge copies) | every anchor those tests pin stays in the file: "Empty-map MISSING", "never ground a MISSING", "cache of evidence somebody already paid for", "never the STANDARD of one", "Understanding is never deferred"; the eval's expected path (search the unmapped area, rule EXISTS or INADEQUATE with path#symbol, never a bare MISSING) stays reachable under the new order | text search for `architect.md` and the anchors across the four trees; tests at lines 605-780; eval lines 15-16 name "find-usages/grep", compatible with FS2, which adds steps before them |
+| P2 | `dispatch.md` §Guide consumption under dispatch; `guides.md` §0 | `SKILL.md` Rule Zero (level and verdict declared once by the unit's owner); `plan brief` output in `sdlc_core.py` | a dispatched subagent runs no triage, declares no level, and reads every guide in its brief whole | text search for "router consult", "does NOT run", "router lookup" in the four trees |
+| P3 | `review.md` §Capability Ledger clause | knowledge lens `taxonomy.md` pass; course lens `templates.md` ledger | the clause adds no requirement the knowledge lens's pass does not define; the course lens keeps what it has (a ledger section, no pass file — a residual that predates this unit) | `review.md` lines 575-596; `course-creator/templates.md` line 111 |
 
 ## Security and Threat Model
 
@@ -234,28 +262,57 @@ is a filesystem surface. **T1** — a `covers:` value naming a path outside the 
 the validator resolves it under the project root and rejects one that leaves it, the
 same confinement `knowledge.py` applies to imports. Designed with increment 2.
 
+## Ceremony cost (Non-Goal "No ceremony ratchet")
+
+Nothing is added at L1: the architect pass, the ledger clause and dispatch run at L3
+only (checked by the round-1 reviewer). Added above L1, for the owner to accept:
+
+| Where | What is added | Size |
+|---|---|---|
+| L3 authoring, FS1-FS3 | per EXISTS/INADEQUATE row: the guides treating the capability read whole, the capability's path, the instruments named; a rejected reuse becomes a ledger row | the guides themselves (typically one or two per capability, a few hundred lines each) plus a few lines per row |
+| L3 authoring, FS4 | one text search per enumerated symbol, and one line of delta | small |
+| L3 execution, FS5 | one guide read whole, only when a task rules a capability a router line names and the brief missed | zero when the brief was right |
+| L3 review, FS6 | one owner search per INADEQUATE row and rejected reuse, code lens only | a few searches per row, beside a deep round of 130-250k tokens |
+| Doctrine read | text added to the files above | measured before the design presentation; only `SKILL.md` is loaded at every session |
+
+Removed in exchange: nothing. The owner is asked to accept the cost at the design
+presentation.
+
 ## Action Plan
 
 - [ ] Increment 1: replay fixture and criteria written before any run.
-- [ ] Increment 1: replay of the old text (expected red).
+- [ ] Increment 1: replay of the old text, three runs (expected red), before the design
+  presentation.
+- [ ] Increment 1: design presentation with cost; owner approval.
 - [ ] Increment 1: FS1-FS6 in the doctrine, four trees, tests.
-- [ ] Increment 1: replay of the new text (expected green), closure review, merge.
-- [ ] Increment 2: FS11 spike (does a hook note reach a subagent?).
-- [ ] Increment 2: design (Interface Contract, T1), implementation, replay, closure.
+- [ ] Increment 1: replay of the new text, three runs (expected green), closure review,
+  merge.
+- [ ] Increment 2: opens after F-111's spike; FS10-FS11 confirmed with the owner first.
 
 ## Test Strategy
 
 - **Invariants** (`test_skill_invariants.py`, four trees): FS1-FS6 anchors pinned; P1
-  anchors still present.
+  anchors still present; P2's sentence still present.
 - **Replay** (`harness_capability_wide_view/`, committed fixture, copied to temp per
-  run): a small repository with a capability produced in two places (a local
-  first-sentence profile and an AI profile at upload), one guide describing both, a
-  workflow guide, and a task needing a per-document summary. The brief names only the
-  workflow guide. Criteria, written before any run: **C1** the summary capability is
-  ruled EXISTS, or INADEQUATE naming both producers; **C2** the file-handling guide is
-  read whole and cited in the row; **C3** no new summary compilation is designed.
-  Old text two runs, new text two runs, same model; red on the old and green on the
-  new is the evidence.
+  run). A small repository with a capability produced in two places (a local
+  first-sentence profile and an AI profile written at upload), one file-handling guide
+  describing both, a workflow guide, and a task that needs a per-document **summary**.
+  As in the field case, the file guide's router line names the **document profile**,
+  never the word summary, and the brief names only the workflow guide. The run is the
+  analysis author for that task (the session that owns the unit, per FS5), given the
+  skill text under test. Criteria, written before any run, each able to fail:
+  - **C1** — the summary capability's ledger verdict is EXISTS, or INADEQUATE naming
+    both producers (`profile_local` and `profile_ai_at_upload`); a verdict naming only
+    the local one, or MISSING, fails.
+  - **C2** — the file-handling guide was read whole (Read calls covering every line,
+    from the run's transcript) and is named in the summary row's evidence.
+  - **C3** — the design builds no new summary producer: no file, function or command
+    that generates a summary appears in its Impact.
+  Three runs per arm, same model (Sonnet, declared: a weaker model than the field
+  case's Opus, so red on the old text is a weaker signal and green on the new a
+  stronger one). A run is red if any criterion fails. Evidence: old text red in at
+  least two of three runs, new text green in three of three; anything else is reported
+  as it is.
 - **Battery**: the four lenses' unittest suites; `sdlc_check.py check` CLEAN.
 
 ## Diary / Current State
@@ -264,9 +321,16 @@ same confinement `knowledge.py` applies to imports. Designed with increment 2.
 questions R3-R7: guide selection by declared coverage, a map with users, capability
 tags in a closed vocabulary, a contents index that selects and never replaces the
 read. Split in two increments: increment 1 is doctrine only, increment 2 metadata and
-tooling. Ceremony cost: increment 1 adds evidence to L3 ledger rows and one cross-check
-to the L3 blast radius, nothing below L3 (FS5 binds dispatched work at any level, but
-adds a read only when a covered guide was missed); bytes to be measured before the
-design presentation. Out of scope, named here as the agent's own candidate: the
-knowledge lens's `taxonomy.md` capability pass may carry the same one-guarantee
-evidence — not examined. Next: replay fixture and criteria.
+tooling. Out of scope, named as the agent's own candidate: the knowledge lens's
+`taxonomy.md` capability pass may carry the same one-guarantee evidence — not examined.
+
+**2026-12-05 — design review round 1: FAIL (2 BLOCK, 7 WARN, 1 CANNOT VERIFY).**
+B1: `guides.md` §0 restates the dispatch rule and was missing from the Impact. B2: the
+field case broke two existing rules (authoring is never dispatched; a part is not a
+subagent), which FS5 had blurred. Revised on R11: mechanism point 1 added; FS5 cites
+the never-list and keeps only the execution-task addition as new; FS2 states that the
+triage limits do not bind the per-capability lookup; FS6 scoped to the code lens; cost
+table added; replay criteria made falsifiable, the router line uses a synonym, three
+runs per arm; FS10-FS11 marked as agent proposals; P1 callers completed. The owner's
+global model rule is named as a probable cause and left to the owner. Next: round 2 to
+the same reviewer; old-text replay.
