@@ -14,8 +14,7 @@ updated: 2026-12-05
 Analysis written (IN_PROGRESS), two increments; request record R1-R8. Branch base includes the unpushed efficiency proposal commit 94763c58.
 
 ## Next command
-Read `ai_docs/vision/project_vision.md` (Status, admission test), then
-`skills/agentic-sdlc-skill/architect.md` whole, then draft the ANALYSIS.
+Design review of the ANALYSIS (Opus, fresh context, review.md moment 1), then the owner's design approval, then the replay fixture.
 
 ## Watch out
 Repo is CRLF: edit through content-delta scripts. Shared files are byte-identical
