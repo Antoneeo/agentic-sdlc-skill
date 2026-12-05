@@ -125,3 +125,7 @@ Context (agent): the agent showed sections 3-6 of `solutions/DRAFT_method_summar
 ### R25 — 2026-12-05 — on Non-Goal 1 and resuming a started unit (owner)
 Context (agent): the agent asked whether carrying a unit the owner already started to its end (the "continue" reply, a resumed BLOCKED unit, a resumed part with no stop message) stays outside Non-Goal 1, which it described as forbidding to indicate which units to work on next, in what order or by whom.
 > un non goal NON vieta nulla.
+
+### R26 — 2026-12-05 — what a Non-Goal is; the coordinator directs parts (owner)
+Context (agent): the round-3 design review left B1 open at the cap: FS13/FS14 operate in Non-Goal 1's territory, and the project Vision says Non-Goals bind and silence in forbidden territory is a NO. The agent offered (a) a confine plus a rulings row, or (b) a Vision amendment on Non-Goals.
+> credo che una coordinatrice debba poter dire alle sotto sessioni cosa fare. Se no non può svolgere il proprio ruolo di sblocco no? Un non GOAL dice quello che una unità NON persegue. Non lo cerca, non vuole impiegare effort per raggiungerlo. Ma non rappresenta un vincolo che non va fatto per nessuna ragione. Ad esempio se per raggiungere un GOAL si deve per forza passare da un NON GOAL, nulla vieta di farlo
