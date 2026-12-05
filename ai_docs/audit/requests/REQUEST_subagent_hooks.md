@@ -32,3 +32,7 @@ read whole; quoted from `REQUEST_capability_wide_view.md` R10.
 ### R3 — 2026-12-05 — F-111 before F-110 increment 2 (owner, in F-110)
 Context (agent): after merging F-110 increment 1, the agent asked which unit next, F-111 or F-110 increment 2, noting that F-110's read note (FS11) depends on F-111, so the natural sequence is F-111 first.
 > sequenza naturale
+
+### R4 — 2026-12-05 — Codex facts from its source, not a capture (owner)
+Context (agent): Codex's approval review refused the capture hook three times over its privacy filter; the agent proposed to stop the probe and read Codex's source for the hook payload instead, and asked whether to proceed.
+> procedi

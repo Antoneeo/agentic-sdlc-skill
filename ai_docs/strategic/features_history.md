@@ -98,4 +98,4 @@
 | F-108 | Question admission - at L3 under an approved Vision a question is asked only when the Vision admits its answer; recommendations accepted in bulk are a source only that far | code | L3 | COMPLETED | 2026-11-22 | 2026-11-22 | solutions/ANALYSIS_question_admission.md |
 | F-109 | A module of knowledge - what it carries, how it explains itself, how it lands, is sealed and is updated | code | L3 | COMPLETED | 2026-11-30 | 2026-12-03 | solutions/ANALYSIS_module_export.md |
 | F-110 | A capability verdict taken with the wide view | code | L3 | IN_PROGRESS | 2026-12-05 |  | solutions/ANALYSIS_capability_wide_view.md |
-| F-111 | The edit hook checks subagents too | code | L3 | IN_PROGRESS | 2026-12-05 |  | solutions/ANALYSIS_subagent_hooks.md |
+| F-111 | The edit hook checks subagents too | code | L3 | PLANNED | 2026-12-05 |  | solutions/ANALYSIS_subagent_hooks.md |
