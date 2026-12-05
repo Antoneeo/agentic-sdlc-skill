@@ -166,6 +166,37 @@ capability` — NEW (increment 2).
   every INADEQUATE row and every rejected reuse. The knowledge lens's `taxonomy.md`
   requires neither, so its reviewer gains no duty.
 
+- **FS12 — The method summary** (`skills/agentic-sdlc-skill/method.md`, new, code
+  lens; R12, R14, R16). One page by role — owner, coordinator, session that owns a
+  unit, executing subagent, fact-finding subagent, reviewer — each with what it does,
+  its tools, where its rules are written, and how their application is checked,
+  "not checked" stated where the rule rests on text alone. Each line points to the
+  rule it summarizes; the rule binds. Drafted, blind-reviewed (two rounds, PASS) and
+  agreed with the owner section by section: `solutions/DRAFT_method_summary.md` is its
+  source until it ships. Named in `SKILL.md`'s support-file list; read by a coordinator
+  when named and by a session that opens a coordinated unit (increment 2 adds the
+  orientation line).
+- **FS13 — Two levels of work, and no stop without an owner's choice** (`coordination.md`;
+  `SKILL.md` one pointer line; R15, R18-R23, R25).
+  - The coordinator hands a unit only to a part, never to a subagent; the writing of a
+    design is never delegated (the existing never-list, cited).
+  - Rules of engagement: the owner talks to each part directly; a part writes to the
+    coordinator only on stop, with owner words settling the shared unit (once,
+    verbatim), for a lease, or with a question only the coordinator settles; the
+    coordinator writes to a part only to assign (one brief, no guide selection for a
+    design), grant a lease, warn of a conflict, or relay an owner decision the part did
+    not receive; client end-of-turn notices are acted on by no one; state lives in files.
+  - Every session waits only on a choice or clarification only the owner can give (the
+    Vision and what it includes, the product's direction, an approval reserved to the
+    owner); everything else it decides as the method and `team.md` let it and carries
+    the work to the end. The coordinator enforces it: a stop with nothing for the owner
+    gets "continue to the end"; a BLOCKED unit whose next step names no owner choice is
+    resumed; a part stopped without a stop message is resumed and the owner told in one
+    line (replaces "whether to resume the part is the owner's call", `coordination.md`
+    §5; owner R25). A lease never released stays the owner's to close.
+  - A unit waiting on the owner is BLOCKED and its next step names the step it waits on,
+    never a name or a role (Vision, state view; owner R21).
+
 ### Increment 2 — guides and the map say what they cover (metadata and tooling)
 
 Sketched; designed, and its cost put to the owner, when it opens.
@@ -192,6 +223,15 @@ Sketched; designed, and its cost put to the owner, when it opens.
   F-111's spike). When an agent at L2/L3 opens a file under a guide's `covers:` and has
   not read that guide whole in the session, the hook adds a note naming the guide. A
   note, never a refusal; silent when the session declared L1.
+
+- **FS14 — The coordinator's state answer** (`sdlc_check.py status`, new; R19-R21).
+  Reads, without switching checkouts, every worktree and branch of the repository and
+  prints what each document declares of itself — the HANDOFF row (unit, level, branch,
+  status, next step, updated) and the ANALYSIS status — grouped by status, blocked
+  units first. Nothing computed and nothing taken from other files' rows (Vision,
+  state view, condition 1). Validates each HANDOFF as the registry check does. The
+  coordinator answers "what is the state of the work" from it, as declared state,
+  verifying on the diff only what it is about to accept.
 
 ## Interface Contract
 
@@ -235,6 +275,9 @@ design is opened.
 | `scripts/test_skill_invariants.py` ×4 (shared) | pins for FS1-FS6 |
 | `CHANGELOG.md` ×4 | one Unreleased line per lens |
 | `ai_docs/solutions/harness_capability_wide_view/` | replay fixture, criteria, prompts, results |
+| `skills/agentic-sdlc-skill/method.md` (new) | the method summary by role (FS12), from `solutions/DRAFT_method_summary.md` |
+| `skills/agentic-sdlc-skill/coordination.md` | two levels, rules of engagement, no stop without an owner's choice, §5 resume rule replaced (FS13) |
+| `skills/agentic-sdlc-skill/SKILL.md` | support-file line for `method.md`; one pointer line for the no-stop rule (FS12, FS13) |
 
 The shared copies count once (`GUIDE_skill_family_changes.md`).
 
@@ -273,6 +316,8 @@ only (checked by the round-1 reviewer). Added above L1, for the owner to accept:
 | L3 authoring, FS4 | one text search per enumerated symbol, and one line of delta | small |
 | L3 execution, FS5 | one guide read whole, only when a task rules a capability a router line names and the brief missed | zero when the brief was right |
 | L3 review, FS6 | one owner search per INADEQUATE row and rejected reuse, code lens only | a few searches per row, beside a deep round of 130-250k tokens |
+| Every session (FS13) | one pointer line in `SKILL.md`, loaded at every session | about 250 bytes |
+| Coordinated work (FS12, FS13) | `method.md` (one page) read by a coordinator and by a part opening a coordinated unit; rules of engagement in `coordination.md` | about 12 KB, only under coordination |
 | Doctrine read | text added to the files above | measured before the design presentation; only `SKILL.md` is loaded at every session |
 
 Removed in exchange: nothing. The owner is asked to accept the cost at the design
@@ -287,7 +332,7 @@ presentation.
 - [ ] Increment 1: FS1-FS6 in the doctrine, four trees, tests.
 - [ ] Increment 1: replay of the new text, three runs (expected green), closure review,
   merge.
-- [ ] Increment 2: opens after F-111's spike; FS10-FS11 confirmed with the owner first.
+- [ ] Increment 2: opens after F-111's spike; FS10-FS11 confirmed with the owner first; FS14 `status` with it.
 
 ## Test Strategy
 
@@ -338,3 +383,5 @@ the same reviewer; old-text replay.
 **2026-12-05 — design review round 2 PASS; old-text replay v1 green 3/3.** The fixture (owning session, five files) does not reproduce the field case: every run found the existing producer and read the file guide whole (`harness_capability_wide_view/RESULTS.md`). The failure depends on delegated authoring and guide selection by brief (mechanism 1-2). Next: owner's decision on a v2 fixture with U4's brief and delegation, and on the method summary (R12).
 
 **2026-12-05 — replay v2 (post-hoc, R13) old arm red 1/3.** One run reached the right verdict without opening the file guide (C2); two read it unasked. The field failure does not reproduce at fixture scale (`harness_capability_wide_view/RESULTS.md`). Owner rulings R14 (method summary inside F-110) and R15 (coordinator and sessions apart from subagents) to be written into the FS. Next: owner's decision on the evidence.
+
+**2026-12-05 — method summary and coordination (R12-R25).** With the owner, section by section: the method summary by role (FS12), two levels of work, rules of engagement and no stop without an owner's choice (FS13), the coordinator's `status` (FS14, increment 2). A "needs the owner" field was dropped as an owner field the state-view rule forbids (R21); resuming started units stands (R25). The summary passed a blind review in two rounds (REVIEW_LOG). Next: scoped re-review of FS12-FS14, cost measured, design presentation.
