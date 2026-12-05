@@ -4,22 +4,29 @@ changes a tool call. Install with matcher ^apply_patch$ only.
 
 What is kept (allowlist), per call:
 - every top-level payload key name, and its value type;
-- the value only for identifier-like keys (session/thread/agent/parent ids,
-  transcript path, cwd, event and tool name, turn id);
+- the value only for a key ending in "id"/"ids" (session_id, agent_id...) or one of
+  transcript_path, cwd, hook_event_name, tool_name, source, kind, role, depth;
 - from tool_input: only the file paths in the patch headers, never the patch body;
-- CODEX* environment variable NAMES; a value only when the name is identifier-like.
+- CODEX* environment variable NAMES; a value only when the name ends in "_ID".
 Appends one JSON line to %USERPROFILE%/codex_hook_capture/payloads.jsonl."""
 import json, os, re, sys, time
 from pathlib import Path
 
-ID_KEY = re.compile(r"(^|_)(id|ids|session|thread|agent|parent|transcript|path|cwd|"
-                    r"event|name|turn|model|source|kind|role|depth)($|_)", re.I)
+# Exact rule: a value is kept only for a key that ends in "id"/"ids" or is one of
+# NAMED; for an env var only when its name ends in "_ID". Nothing else is kept.
+NAMED = {"transcript_path", "cwd", "hook_event_name", "tool_name",
+         "source", "kind", "role", "depth"}
+ID_KEY = re.compile(r"(^|_)ids?$", re.I)
 SECRET = re.compile(r"key|token|secret|password|auth|cookie|credential", re.I)
 PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$", re.M)
 
 
 def keep(key):
-    return bool(ID_KEY.search(key)) and not SECRET.search(key)
+    return (key in NAMED or bool(ID_KEY.search(key))) and not SECRET.search(key)
+
+
+def keep_env(name):
+    return name.upper().endswith("_ID") and not SECRET.search(name)
 
 
 def shape(obj, depth=0):
@@ -35,7 +42,7 @@ def shape(obj, depth=0):
                               text.encode().decode("unicode_escape", errors="ignore"))}
             elif isinstance(v, (dict, list)) and depth < 3:
                 out[k] = shape(v, depth + 1)
-            elif keep(k) and isinstance(v, (str, int, float, bool)) or v is None:
+            elif v is None or keep(k) and isinstance(v, (str, int, float, bool)):
                 out[k] = v
             else:
                 out[k] = "<" + type(v).__name__ + ">"
@@ -54,7 +61,7 @@ try:
         payload = shape(json.loads(raw))
     except ValueError:
         payload = {"unparsed_len": len(raw)}
-    env = {k: (v if keep(k) else "<set>")
+    env = {k: (v if keep_env(k) else "<set>")
            for k, v in os.environ.items() if k.upper().startswith("CODEX")}
     rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "env": env, "payload": payload}
     with (out / "payloads.jsonl").open("a", encoding="utf-8") as fh:
