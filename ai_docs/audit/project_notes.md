@@ -2,6 +2,7 @@ Repo is CRLF (edit as content-delta). devPNT off — Standalone. Standing Vision
 battery: `audit/reviews/BLIND_VISION_REVIEW_2026-07-27.md`, re-run on every Vision edit.
 
 **2026-12-06 — release 1.61.0 / kb 1.43.0 / mkt 0.38.0 / course 0.1.0-beta.28: every case of a screen designed before the work, late capabilities ruled, failing review rounds split sooner (F-112).**
+Published from release commit `b38346eb`, on origin/main, and verified on npm, each on latest: code 1.61.0, KB 1.43.0, marketing 0.38.0, Course 0.1.0-beta.28. Tags v1.61.0 / kb-v1.43.0 / mkt-v0.38.0 / course-v0.1.0-beta.28.
 
 **2026-12-06 — F-112 (opened as F-083) closure: surface variants and review-driven fixes (round 1 PASS with 3 WARN, corrected).**
 
