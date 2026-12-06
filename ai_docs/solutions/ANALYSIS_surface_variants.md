@@ -276,3 +276,4 @@ data or filesystem code).
   `ANALYSIS_kb_import_ruling.md` while this unit was parked; branch
   `claude/f112-surface-variants`. Doctrine applied; replay GREEN on the tree.
 - 2026-12-06 — Closed. Closure review PASS (round 1 with 3 WARN, corrected; round 2 PASS). Replay GREEN, four batteries green, `check` CLEAN. E2E script `E2E_TEST_surface_variants.md`, merge brief `MERGE_REVIEW_surface_variants.md`. Residual: devPNT's D-IC checklist (R3, separate unit).
+- 2026-12-06 — E2E on published 1.61.0 / kb 1.43.0: S1–S6 and R1–R3 PASS (fresh mid-tier agents, fixture `harness_surface_variants/e2e_project/`).
