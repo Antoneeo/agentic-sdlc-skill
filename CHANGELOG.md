@@ -3,6 +3,28 @@
 Tutte le modifiche significative a questa skill saranno documentate in questo file.
 
 
+## [1.61.0] - 2026-12-06
+
+### What's new
+
+**A screen or command is designed for every case before the work starts.** When a design touches something a person or a program uses, the agent now reads from the code the conditions that decide what each one sees or can do (role, context, screen width, flags) for the parts the change touches, and writes what each combination gets; alike cases are grouped, impossible ones struck. Every kind of data shown is one the system already holds or is declared new. The design review reports a case left without an answer, so it no longer turns up after the design was approved (F-112).
+
+**What a design gains later is ruled before it is absorbed.** A capability added after the design's capability list was written, in review or during the work, gets its own row and is ruled again; if it should be its own piece of work, you are asked first (F-112).
+
+**Review rounds that keep failing in one place stop sooner, and fixes land in the right place.** When two review rounds in a row fail in the same part of a design, you are asked whether to split that part off instead of running another round. A fix answering a review finding that changes behaviour other parts rely on now comes with the list of what relies on it, and the re-review checks it (F-112).
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/agentic-sdlc-skill@latest`, then `agentic-sdlc-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/agentic-sdlc-skill` and look for 1.61.0.
+
+Nothing changes in your projects: existing documents stay valid, and the new duties apply to designs and reviews from now on.
+
+### Added
+
+- **The Interface Contract states every case.** It carries the variant set: the conditions the code uses on the elements the change adds, alters or moves, and what the actor gets in each combination, alike cells grouped and impossible ones struck; every kind of datum it shows is EXISTS or NEW by the use-case grounding buckets. The design review reports a cell with no stated behaviour and a kind of datum in no bucket.
+- **A capability added after the Capability Ledger is ruled again.** `architect.md` §4 runs for it before it is absorbed; a split is a scope change owed to the owner, and the review reports a late capability with no row.
+- **Dependants before a review-driven fix, and a split question when rounds keep failing in one area.** `review.md`: a correction that changes behaviour others rely on lists them for the re-reviewer; two consecutive rounds failing in one area lead to a question to the owner about separating it, after the re-anchor check.
+
 ## [1.60.0] - 2026-12-06
 
 ### What's new

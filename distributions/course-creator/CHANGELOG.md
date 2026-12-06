@@ -1,6 +1,22 @@
 # Changelog
 
 
+## [0.1.0-beta.28] - 2026-12-06
+
+### What's new
+
+**Review rounds that keep failing in one place stop sooner, and fixes land in the right place.** When two review rounds in a row fail in the same part of a work product, you are asked whether to split that part off instead of running another round. A fix answering a review finding that changes something other parts rely on now comes with the list of what relies on it, and the re-review checks it (F-112).
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/course-creator@latest`, then `course-creator-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/course-creator` and look for 0.1.0-beta.28.
+
+Nothing changes in your projects: existing documents stay valid, and the new duties apply to designs and reviews from now on.
+
+### Added
+
+- **Dependants before a review-driven fix, and a split question when rounds keep failing in one area.** `review.md`: a correction that changes something others rely on lists them for the re-reviewer; two consecutive rounds failing in one area lead to a question to the owner about separating it, after the re-anchor check.
+
 ## [0.1.0-beta.27] - 2026-12-06
 
 ### What's new
