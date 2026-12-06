@@ -126,6 +126,8 @@ Qualunque lente sia attiva, l'agente:
    superiore è utilizzabile; un piolo presente ma dietro un permesso non è assente
    — il gate si ferma e chiede, una domanda per gate a contesto integro, e il log
    distingue absent / gated, declined / gated, unattended / gated, pre-empted),
+   due round di fila con i bloccanti nella stessa area → ti chiede se separarla
+   in un'unità sua invece di un altro giro (F-112);
    cap a 3 round poi i findings aperti arrivano a te (revisionare = convergere:
    la forma lean è quella della PRIMA stesura — la richiesta di review dichiara
    il conteggio righe dell'artefatto contro un budget fissato prima di scrivere,

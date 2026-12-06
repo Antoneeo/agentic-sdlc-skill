@@ -63,7 +63,8 @@ Amended clause (first paragraph): "ONLY the correction (the fix diff/range for c
 the amended sections for a document)" becomes:
 
 > ONLY the correction (the fix diff/range for code, the amended sections for a
-> document, and its dependants where the paragraph below requires them)
+> document, and its dependants where the last paragraph of this section requires
+> them)
 
 New last paragraph of the section:
 

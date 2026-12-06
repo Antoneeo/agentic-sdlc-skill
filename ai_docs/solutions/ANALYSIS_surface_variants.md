@@ -1,10 +1,11 @@
 ---
 id: F-112
 feature: Surface variants and review-driven fixes
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-10-25
 domain: code
+end_date: 2026-12-06
 updated: 2026-12-06
 ---
 # Feature Analysis: Surface variants and review-driven fixes
@@ -274,3 +275,4 @@ data or filesystem code).
 - 2026-12-06 — Design approved (R6). Unit renumbered F-112: F-083 was taken by
   `ANALYSIS_kb_import_ruling.md` while this unit was parked; branch
   `claude/f112-surface-variants`. Doctrine applied; replay GREEN on the tree.
+- 2026-12-06 — Closed. Closure review PASS (round 1 with 3 WARN, corrected; round 2 PASS). Replay GREEN, four batteries green, `check` CLEAN. E2E script `E2E_TEST_surface_variants.md`, merge brief `MERGE_REVIEW_surface_variants.md`. Residual: devPNT's D-IC checklist (R3, separate unit).
