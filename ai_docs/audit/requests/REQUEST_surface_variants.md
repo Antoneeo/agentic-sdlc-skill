@@ -58,3 +58,7 @@ the split proposal still missing; the late-capability case only partly covered.
 ### R6 — 2026-12-06 — design approved
 Context (agent): presented the F-083 design (four changes, replay GREEN on the applied text, BC2 direction-only, Hybrid D-IC gap until the devPNT unit) and the re-measured cost, ~2.7-2.8 KB against R4's ~1.5 KB; asked to approve the design and the cost.
 > Approve, go ahead
+
+### R7 — 2026-12-06 — merge approved
+Context (agent): F-112 closed (closure review PASS, batteries green, check CLEAN, E2E not yet run); asked whether to merge into main.
+> Yes, merge
