@@ -144,6 +144,12 @@ feature consumes it — and it is still a component: own contract, own tests, ne
 inlined into the feature's code path. **The split rule decides the paperwork; it
 never decides whether the component exists.**
 
+The rule runs again for a capability that enters the unit after the Ledger was
+written — a decision taken in design, review or implementation that adds something
+the system must be able to do: add its Ledger row and rule it here before absorbing
+it. When a split condition holds, it leaves this unit, and that is a scope change
+owed to the user.
+
 When it does become its own unit, each document names the other: the feature's
 ANALYSIS points at the component's, and the component's lists its consumers.
 

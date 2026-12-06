@@ -2508,5 +2508,67 @@ class F110_CapabilityWideView(unittest.TestCase):
         self.assertIn("**Adding a tag is not an amendment.**", g)
 
 
+class F112_SurfaceVariants(unittest.TestCase):
+    """F-112 -- surface variants and review-driven fixes (M155, chatPNT): the variant
+    set and data grounding in the Interface Contract, a late capability re-ruled by
+    architect.md section 4, dependants before a behaviour-changing correction, and a
+    split question when two consecutive rounds fail in one area.
+    review.md is shared: its pins run in every lens; the others skip where the lens
+    has no such section."""
+
+    def _flat(self, text, start, end):
+        i = text.index(start)
+        j = text.find(end, i + len(start))
+        return " ".join((text[i:] if j == -1 else text[i:j]).split())
+
+    def test_template_carries_variant_set_and_data_buckets(self):
+        tpl = read("templates.md")
+        if "1. Actors + surfaces" not in tpl:
+            self.skipTest("not the code lens: no owning Interface Contract comment")
+        ic = self._flat(tpl, "## Interface Contract", "-->")
+        for anchor in ("The variant set", "read from the code, not memory",
+                       "elements this change adds, alters or moves",
+                       "Every kind of datum shown", "sample values are illustrative"):
+            self.assertIn(anchor, ic)
+        gate = self._flat(tpl, "## Use Cases / User Needs", "-->")
+        self.assertIn("The Interface Contract also applies check 1's EXISTS / NEW buckets", gate)
+
+    def test_review_reports_cells_data_and_late_capabilities(self):
+        rev = read("review.md")
+        ic = self._flat(rev, "- **Interface Contract (same reviews", "- **Behavioural-claim probes")
+        self.assertIn("a cell with no stated behaviour", ic)
+        self.assertIn("a kind of datum in no bucket", ic)
+        led = self._flat(rev, "- **Capability Ledger (same reviews", "- **Interface Contract (same reviews")
+        self.assertIn("after the Ledger was written, with no row of its own, is a finding", led)
+
+    def test_review_split_question_after_the_re_anchor(self):
+        rev = read("review.md")
+        para = self._flat(rev, "**Propose a split when one area keeps failing.**", "**The owner approves")
+        for anchor in ("two consecutive rounds", "its own unit", "a question to the owner",
+                       "before the design-approval question"):
+            self.assertIn(anchor, para)
+        self.assertLess(rev.index("**Re-anchor at the second FAIL"),
+                        rev.index("**Propose a split when one area keeps failing.**"))
+
+    def test_correction_lists_its_dependants(self):
+        sec = self._flat(read("review.md"), "### Review-driven corrections", NEXT_H2)
+        self.assertIn("and its dependants where the last paragraph of this section requires them", sec)
+        self.assertIn("list what relies on it", sec)
+        self.assertIn("handed over without it is a finding of the scoped re-review", sec)
+
+    def test_architect_reruns_unit_rule_for_late_capability(self):
+        if not (SKILL_DIR / "architect.md").exists():
+            self.skipTest("not the code lens: no architect.md")
+        unit = self._flat(read("architect.md"), "## 4. Decide the unit of change", "## 5. Order")
+        self.assertIn("a capability that enters the unit after the Ledger was written", unit)
+
+    def test_skill_cites_the_variant_set(self):
+        if "1. Actors + surfaces" not in read("templates.md"):
+            self.skipTest("not the code lens: no owning Interface Contract comment")
+        hits = [ln for ln in read("SKILL.md").splitlines() if "Interface Contract before the Impact" in ln]
+        self.assertEqual(len(hits), 1)
+        self.assertIn("variant set (owning definition: the template's item 1)", hits[0])
+
+
 if __name__ == "__main__":
     unittest.main()

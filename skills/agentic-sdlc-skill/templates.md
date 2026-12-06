@@ -310,6 +310,8 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
         invents system reality that is not there.
      2. Every use-case traces to a benefit named in the Vision (Standalone) /
         M-VISION (Hybrid). A use-case serving no stated benefit is drift, not a need.
+        The Interface Contract also applies check 1's EXISTS / NEW buckets, to the
+        kinds of data it shows an actor (its item 4).
      Both read the use-case TEXT — the author self-applies at drafting, then an
      independent design review (review.md, moment 1) verifies them BEFORE, and
      without replacing, the owner's own review. They keep the top of the funnel
@@ -364,6 +366,12 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
         through which surface, AND the interaction idioms already in use for this
         job (how the product already does selection, confirmation, errors,
         navigation).
+        The variant set — every condition the code uses to decide what an actor sees
+        or can do of the elements this change adds, alters or moves, or of anything
+        containing them (role, context, breakpoint class, flag), read from the code,
+        not memory. Each combination is a cell: state what the actor gets; group
+        alike cells naming the condition that does not matter; strike impossible
+        ones naming what excludes them. None → one line.
      2. The information & processing flow — THE HEART. Walk it: the actor acts
         here → the flow it triggers, NAMING the components it traverses as
         responsibility-holders ("the auth component validates and responds") →
@@ -374,6 +382,9 @@ checks: [marketing.funnel]      # optional — extra portable checks to run on t
      4. Required feedback — UNIVERSAL: what must come back, including error and
         intermediate states, and the return status a software actor receives
         (feedback is not human-only). Left implicit, the interface breaks.
+        Every kind of datum shown — here or in a mockup in the contract — is EXISTS
+        or NEW by the ## Use Cases gate's buckets; a mockup's sample values are
+        illustrative, its kinds of data are not.
      5. Architectural constraints touched — the existing components/flows the
         surface must coexist with, named as constraints (read, not redesigned).
      6. Surfaced feasibility flags / risks — problems the walk revealed; these

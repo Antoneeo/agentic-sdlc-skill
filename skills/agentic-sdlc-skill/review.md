@@ -208,6 +208,14 @@ the requirement (the owner, for a reading of the Vision), not another round of
 mechanism. Write the answer in the REVIEW_LOG row's notes, either way. The cap
 above is unchanged: this is a question inside it, never a fourth round.
 
+**Propose a split when one area keeps failing.** When the blocking findings of two
+consecutive rounds sit in one area of the artifact — one section, surface or
+requirement — and the re-anchor above did not find the requirement itself wrong,
+the next step is a question to the owner: separate that area as its own unit (code
+lens: `architect.md` §4 rules whether it can stand alone), instead of another
+round on it. At the cap it follows the cap's hand-over as its own question, before
+the design-approval question.
+
 **The owner approves the design before the work starts (L3).** The reviewer judges
 whether the design holds and serves the Vision; only the owner can say whether it is
 what they meant beyond what the Vision wrote, and an intent error costs least before
@@ -438,7 +446,8 @@ A fix made in response to a finding is new, unreviewed work — stopping after
 "I fixed it" ships the one version nobody reviewed. Every review-driven change
 therefore gets a **scoped re-review** before the review can PASS: hand the
 re-reviewer the original findings and ONLY the correction (the fix diff/range
-for code, the amended sections for a document), and require a per-finding
+for code, the amended sections for a document, and its dependants where the
+last paragraph of this section requires them), and require a per-finding
 verdict — `ADDRESSED`, `NOT ADDRESSED`, or `CONTESTED` with evidence. **The
 round goes to the reviewer that ran the round before.** Where the client lets the
 session send a further message to a subagent it started, the scoped re-review is
@@ -465,6 +474,13 @@ rounds narrated in the row's notes and **the verdict column carrying the
 round-1 verdict and the final one (`FAIL → PASS`), never the final one alone**:
 a first-round FAIL is the highest-value evidence the gate produces (§When a
 review is due), and collapsing it into a bare `PASS` erases exactly that.
+
+A correction that changes behaviour other parts rely on — a function's result, a
+shared section's rule, a contracted surface — is new design: before writing it,
+list what relies on it, by the lens's enumeration duty where it defines one (code
+lens: `SKILL.md`'s blast-radius paragraph and the Impact's `### Preservation
+constraints`). The list goes to the re-reviewer with the correction; such a
+correction handed over without it is a finding of the scoped re-review.
 
 ## Reviewing
 
@@ -594,6 +610,9 @@ When you are the reviewer:
   mark ANALYZED, with no searches named**, is the finding that matters most on a
   project the methodology arrived in recently — an unread map reported as an empty
   one is how a duplicate of the existing codebase gets designed.
+  A capability the design's revisions, its review rounds or the diff add after the
+  Ledger was written, with no row of its own, is a finding (code lens:
+  `architect.md` §4).
   **A ledger row lacking the evidence its lens's capability-pass file requires for
   its verdict is a finding.** Where that file requires the guides read whole and the
   capability's path with every producer (`architect.md` §2 in the code lens), the
@@ -618,7 +637,11 @@ When you are the reviewer:
   is universal, not human-only); a design or diff element that alters a
   contracted surface, flow or feedback with no explicit renegotiation note (after
   design approval that is a scope change owed to the user, not a design detail);
-  a contracted flow the `## Test Strategy` does not cover; and a new interaction
+  a contracted flow the `## Test Strategy` does not cover; **a variant set not
+  read from the code's conditions on the changed elements, or a cell with no
+  stated behaviour** (a general sentence the code contradicts is not a statement);
+  **a kind of datum in no bucket** — shown to an actor, not held by the system and
+  not declared NEW; and a new interaction
   idiom introduced where the contract's own as-is names an existing one, with no
   declared reason. (The architectural constraints the surface must live with are
   NOT checked here — architecture-awareness is the Capability Ledger / Impact

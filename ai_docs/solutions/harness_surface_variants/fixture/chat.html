@@ -1,0 +1,41 @@
+{# Synthetic surface for F-112 BC1. Breakpoints (Bootstrap): lg >= 992px, xl >= 1200px. #}
+<header class="chat-head">
+  {% if is_guest %}
+    <a href="/leave" class="btn-exit">{{ _('Exit') }}</a>
+  {% else %}
+    <a href="{{ back_url }}" class="btn-back">&larr;</a>
+  {% endif %}
+  <h1>{{ chat.title }}</h1>
+  {% if room %}
+    <button class="menu-dots" data-menu="room-options">&#8942;</button>
+  {% endif %}
+  {% if not is_guest %}
+    <button class="d-xl-none" data-open="side-panel">&#9776;</button>
+  {% endif %}
+</header>
+
+{% if room %}
+<aside id="roomRail" class="d-none d-lg-block">
+  {% for p in participants %}<div class="participant">{{ p.name }}</div>{% endfor %}
+  {% if is_owner %}
+    <button data-act="add-participant">{{ _('Add participant') }}</button>
+    <button data-act="remove-participant">{{ _('Remove participant') }}</button>
+  {% endif %}
+</aside>
+{% endif %}
+
+<div id="sidePanel" class="offcanvas d-xl-none">
+  <a href="/notifications/history">{{ _('Notification history') }}</a>
+  {{ theme_toggle() }}
+</div>
+
+<nav id="desktopBar" class="d-none d-xl-flex">
+  {{ theme_toggle() }}
+</nav>
+
+<main id="messages"></main>
+<form id="composer"></form>
+
+{% if is_guest %}
+  <footer class="guest-terms d-xl-none">{{ _('Terms of use') }}</footer>
+{% endif %}
