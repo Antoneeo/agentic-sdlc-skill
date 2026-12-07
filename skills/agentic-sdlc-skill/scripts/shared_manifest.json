@@ -35,7 +35,7 @@
     "scripts/test_plan.py": "ac1a65c6df15e5ccf8e42a3a588cb769a95d7f3b13a88d76a3d00c0dbf8ce5fa",
     "scripts/test_project_memory.py": "2cb85cef01161d881a11d84cfe9ebb72915104e8d1822e4de739f7d00ae6cd59",
     "scripts/test_session_start.py": "b7f1a8d73e2879947ffb8a97b3619184f72a82f7686514bf0a79c382691f31f9",
-    "scripts/test_skill_invariants.py": "db1efbd8f7432504c6910a759736ad55275748dd576a681168932da3bf946072",
+    "scripts/test_skill_invariants.py": "b80381219c8b007d4bfb54d9b770bc4d38e7864eb574594446b1dc229b68d99b",
     "scripts/test_verdict.py": "eb18a1ca2d50d283be17dc3dcd3fd09662a8d2017a67738244ed26325ab40333",
     "team.md": "bfba9a0e3d4e974d8fca36e6650c98f8372d02eeefa16c09682abbf187336cb2",
     "vision.md": "f0bb8546d492b3811ea6bc2c93b91630382ff284291832ed30b895f6561e473e"

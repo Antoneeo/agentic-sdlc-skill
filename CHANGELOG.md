@@ -3,6 +3,12 @@
 Tutte le modifiche significative a questa skill saranno documentate in questo file.
 
 
+## [Unreleased]
+
+### Changed
+
+- **The package page says plainly what is your responsibility.** The README states that the skill guides an AI agent without guaranteeing the result, that you are responsible for what you approve, merge, publish or run, and that the software comes without warranty, as the license already says. It no longer says that nobody has to read the agent's output line by line. The license is unchanged.
+
 ## [1.61.0] - 2026-12-06
 
 ### What's new

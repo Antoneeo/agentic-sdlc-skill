@@ -160,6 +160,16 @@ class ShippedLicense(unittest.TestCase):
         self.root = pkg.parent
         self.manifest = json.loads(sc.read_text(pkg))
 
+    def test_readme_states_the_users_responsibility(self):
+        """The license's sections 7-8 in plain words, where people read: the README."""
+        readme = sc.read_text(SKILL_DIR.parents[1] / "README.md")
+        line = [ln for ln in readme.splitlines() if ln.startswith("**Your responsibility.**")]
+        self.assertEqual(len(line), 1, "README must carry one **Your responsibility.** line")
+        for part in ("does not guarantee the result", "You are responsible for", '"as is"',
+                     "without warranty", "not liable", "to the extent the law allows",
+                     "sections 7 and 8"):
+            self.assertIn(part, line[0], f"the responsibility notice lost: {part}")
+
     def test_the_package_states_one_license(self):
         m = re.search(r"^license:\s*(\S+)\s*$", read("SKILL.md"), re.M)
         self.assertIsNotNone(m, "SKILL.md frontmatter must carry `license:` -- an installed "

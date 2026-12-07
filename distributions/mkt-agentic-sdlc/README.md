@@ -4,7 +4,9 @@
 The Agentic SDLC skill family (agentic-sdlc, kb-agentic, mkt-agentic-sdlc, course-creator) was created by Antonio Pinto as a free-time project. It is open source (Apache-2.0) and has been downloaded over 50,000 times on npm (as of November 2026).
 <!-- attribution:end -->
 
-**AI-assisted, spec-driven, human-approved.** The agent writes the work. A person approves the decisions: the vision, the design and the acceptance of significant work, and what gets merged. Nobody has to read the agent's output line by line: an independent agent reviewer and the validator check it before significant work closes.
+**AI-assisted, spec-driven, human-approved.** The agent writes the work. A person approves the decisions: the vision, the design and the acceptance of significant work, and what gets merged. An independent agent reviewer and the validator check the agent's output before significant work closes. How closely you read it yourself is your choice; those checks help, they do not replace your judgement.
+
+**Your responsibility.** This skill guides an AI agent; it does not guarantee the result. AI agents make mistakes, and the skill's reviews and checks reduce them but do not eliminate them. You are responsible for what you approve, merge, publish or run: check it, test it and keep backups. The software is provided "as is", without warranty, and the author is not liable for damages arising from its use, to the extent the law allows (Apache-2.0, sections 7 and 8 of `LICENSE`).
 
 Evidence-First marketing planning protocol for AI coding agents (Claude Code, Gemini CLI, Google Antigravity, Codex). The sibling of [`@antoneeo/agentic-sdlc-skill`](https://www.npmjs.com/package/@antoneeo/agentic-sdlc-skill), transplanted from software engineering to marketing strategy.
 
