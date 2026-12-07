@@ -12,6 +12,7 @@ Repo is CRLF (edit as content-delta). devPNT off — Standalone. Standing Vision
 battery: `audit/reviews/BLIND_VISION_REVIEW_2026-07-27.md`, re-run on every Vision edit.
 
 **2026-12-06 — release 1.61.0 / kb 1.43.0 / mkt 0.38.0 / course 0.1.0-beta.28: every case of a screen designed before the work, late capabilities ruled, failing review rounds split sooner (F-112).**
+Published from release commit `b38346eb`, on origin/main, and verified on npm on 2026-12-07, each on latest: code 1.61.0, KB 1.43.0, marketing 0.38.0, Course 0.1.0-beta.28. Tags v1.61.0 / kb-v1.43.0 / mkt-v0.38.0 / course-v0.1.0-beta.28.
 
 **2026-12-06 — F-112 (opened as F-083) closure: surface variants and review-driven fixes (round 1 PASS with 3 WARN, corrected).**
 
@@ -21,6 +22,7 @@ Published from release commit `a2abba1d`, on origin/main, and verified on npm, e
 **2026-12-05 — F-110 increment 2 closure (round 2 PASS).**
 
 **2026-12-04 — release 1.59.0 / kb 1.41.0 / mkt 0.36.0 / course 0.1.0-beta.26: a module of knowledge carries a feature, explains itself, lands without loss, can be sealed, updated and removed (F-109).**
+Published from release commit `4800e2a1`, on origin/main. Verified on npm on 2026-12-07, after two later releases: code 1.59.0, KB 1.41.0, marketing 0.36.0 and Course 0.1.0-beta.26 are on the registry; that each was on latest when published was not read at the time. Tags v1.59.0 / kb-v1.41.0 / mkt-v0.36.0 / course-v0.1.0-beta.26.
 
 **2026-12-02 — release 1.58.1 / kb 1.40.1 / mkt 0.35.1 / course 0.1.0-beta.25: the packages label themselves AI-assisted, spec-driven, human-approved.**
 Published from release commit `9592ed80`, on origin/main, and verified on npm, each on latest: code 1.58.1, KB 1.40.1, marketing 0.35.1, Course 0.1.0-beta.25. Tags v1.58.1 / kb-v1.40.1 / mkt-v0.35.1 / course-v0.1.0-beta.25.
