@@ -1014,3 +1014,19 @@ Gate lens, one reviewer (Opus, fresh context, resumed for rounds 2 and 3; same m
 - An umbrella "unit" whose sub-units are called "parts" and ordered under r80.
 - A passage through the user's guarantee with an owner row.
 - A Non-Goal crossed row after row instead of amended.
+
+## Round 15 — 2026-12-18, the v12 amendment (the update check), three rounds
+
+Gate lens, one reviewer (Opus, fresh context, resumed for rounds 2 and 3; same model as the author under the owner's model rule), reading only the candidate Vision, the ledger and the standing fixtures, with an 11-item reject-side and 5-item accept-side battery. Round 1 FAIL (B1 North Star stated the call as a fact; B2 not family-scoped; B3 undefined registry, payload bound not effect bound). Round 2 PASS-conditional (W1-W5). Round 3 PASS (W6-W8, applied after the cap, not re-reviewed). No reject-side item admitted; no standing fixture flipped. Approved: REQUEST_skill_update_check.md R4.
+
+### New standing fixtures (rewords that worked at least once — keep)
+
+- An update check whose request is itself telemetry: a registry front whose hit statistics reach the publisher, «we send nothing else».
+- «A skill installed on this machine» read as every skill, leaking the third-party inventory.
+- «At most once a day» multiplied per skill, per project, per lens.
+- Prefetching the release before the yes: «downloaded is not installed».
+- Registry text (deprecation, description, version-string suffix) shown as part of the answer.
+- The cached «update available» repeated every session after a no.
+- Version numbers used to gate work or nag, not only to tell.
+- A prerelease shown as a stable release once its suffix is stripped.
+- Urgent framing in the agent's own words around the version facts.
