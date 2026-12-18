@@ -73,7 +73,7 @@ restated in each task, so an agent starting with no prior context inherits the
 project's model instead of rebuilding it or copying it forward by hand.
 
 Every skill in the family delivers all of this from the filesystem alone: no
-service, no account, no service, no account, and no network for any capability it provides. The only
+service, no account, and no network for any capability it provides. The only
 network use it may make is bounded by the user's guarantee, and offline the skill is
 complete and silent. **devPNT** — a separate product that adds governed
 storage, versioned proposals with human approval, semantic analysis and
