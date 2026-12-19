@@ -3,8 +3,8 @@ description: Consult before changing hook installation, ownership, Codex event n
 status: CURRENT
 source_kind: code
 source: F-091 hook implementation on baseline 74c1833f, captured 2026-11-04; F-113 update check, refreshed 2026-12-19
-distilled_from: ai_docs/reference/.sources/hooks-0bc4f60f.md
-source_hash: 0bc4f60f76da78e8f4351627d5448c803f29ef48083a129f7f696bbe434d958e
+distilled_from: ai_docs/reference/.sources/hooks-f73631d5.md
+source_hash: f73631d5332e0bee69aeba70fdf74e6080b78648f3feea29c47f301b744efa2a
 topics: [hooks, installation, codex]
 capabilities: [hook-wiring]
 covers: [scripts/lib.js]
@@ -16,11 +16,11 @@ implemented contracts; acceptance evidence belongs to ANALYSIS_codex_hooks,
 ANALYSIS_skill_update_check and their harnesses. It does not certify client trust or native execution.
 
 ## Installation owner
-[source: hooks-0bc4f60f.md#postinstall]
-[source: hooks-0bc4f60f.md#init]
-[source: hooks-0bc4f60f.md#wirecodexhook]
-[source: hooks-0bc4f60f.md#hookhandler]
-[source: hooks-0bc4f60f.md#hooksources]
+[source: hooks-f73631d5.md#postinstall]
+[source: hooks-f73631d5.md#init]
+[source: hooks-f73631d5.md#wirecodexhook]
+[source: hooks-f73631d5.md#hookhandler]
+[source: hooks-f73631d5.md#hooksources]
 
 `scripts/lib.js` owns client paths, hook profiles, markers and merging. The main
 postinstall wires five Codex user-level handlers after skill copy: orient, remind,
@@ -30,9 +30,9 @@ commands stay unchanged. Sibling Node installers keep their own scope: never rep
 their lib.js wholesale with this package's copy. The kb and marketing installers wire
 two Claude-only constant hooks on their own machinery (`wireGlobalSpecHook`): the
 per-turn reminder and the update check.
-[source: hooks-0bc4f60f.md#sibling-update-hook]
+[source: hooks-f73631d5.md#sibling-update-hook]
 
-[source: hooks-0bc4f60f.md#update-hook]
+[source: hooks-f73631d5.md#update-hook]
 
 The update check (F-113, Vision v12) is a fifth constant-command spec, `UPDATE_HOOK`:
 SessionStart, `update-check --hook; exit 0`, its own `update-hook-wired` marker, removed
@@ -42,7 +42,7 @@ check until another lens reinstalls. It shares SessionStart with orientation and
 told apart by its subcommand on both clients: orientation finders match ` orient`,
 this one ` update-check`.
 
-[source: hooks-0bc4f60f.md#consent-label]
+[source: hooks-f73631d5.md#consent-label]
 
 Each generated Codex handler carries a distinct statusMessage explaining its purpose; the installed desktop also uses it as the consent-row title.
 
@@ -52,8 +52,8 @@ disabled, removed, malformed or unverifiable configurations are preserved and
 reported. Inspecting a definition is not proof it is trusted or executing.
 
 ## Ownership and removal
-[source: hooks-0bc4f60f.md#removeglobalhookentries]
-[source: hooks-0bc4f60f.md#decodehookinvocation]
+[source: hooks-f73631d5.md#removeglobalhookentries]
+[source: hooks-f73631d5.md#decodehookinvocation]
 
 Each hook keeps its per-target opt-out marker. Reinstall never repairs a removal
 silently, including deletion of an entire recorded TOML file. Cleanup decodes the fixed invocation and removes entries only when their
@@ -62,21 +62,22 @@ targets. Foreign commands remain. Explicit preuninstall is documented because np
 versions can skip the lifecycle callback. No trust store is edited.
 
 ## Runtime boundary
-[source: hooks-0bc4f60f.md#wrapper]
-[source: hooks-0bc4f60f.md#hook-edits]
-[source: hooks-0bc4f60f.md#transcript-events]
-[source: hooks-0bc4f60f.md#shell-read-paths]
-[source: hooks-0bc4f60f.md#-codex-literal-calls]
+[source: hooks-f73631d5.md#wrapper]
+[source: hooks-f73631d5.md#hook-edits]
+[source: hooks-f73631d5.md#transcript-events]
+[source: hooks-f73631d5.md#shell-read-paths]
+[source: hooks-f73631d5.md#-codex-literal-calls]
 
 The fixed wrapper carries base64 JSON argv, uses the same interpreter for the
 validator and preserves stdout/JSON deny while normalizing child exit status.
 Two PreToolUse handlers mean two wrappers plus two validators per native patch.
 
-[source: hooks-0bc4f60f.md#update-check-core]
+[source: hooks-f73631d5.md#update-check-core]
 
 `update-check --hook` prints its one constant line only on a `startup` source, for
 releases not yet marked shown, and may spawn `update-check --fetch` detached (null
-stdio, cwd the agent-global root, `NoDefaultCurrentDirectoryInExePath=1`) when a day
+stdio, cwd the agent-global root, `NoDefaultCurrentDirectoryInExePath=1`, the session
+directory handed over so npm resolution skips it) when a day
 has passed since the last attempt; it never waits for it. The fetch's npm argv is
 fixed, carries `--no-update-notifier --fetch-retries=0`, and no shell runs. The hook
 is fail-open and always exits 0, so the `; exit 0` suffix only covers a validator too
@@ -105,9 +106,9 @@ recursion) stays silent: Codex Desktop stores the brief encrypted (R7).
 subagent judges the orchestrating session's file beside the `subagents/` folder.
 
 ## Diagnosis and preservation
-[source: hooks-0bc4f60f.md#-codex-hook-config]
-[source: hooks-0bc4f60f.md#-orient-hook-commands]
-[source: hooks-0bc4f60f.md#-orient-entry-live]
+[source: hooks-f73631d5.md#-codex-hook-config]
+[source: hooks-f73631d5.md#-orient-hook-commands]
+[source: hooks-f73631d5.md#-orient-entry-live]
 
 Orientation inspects Codex user hooks.json/config.toml and project sources, labels
 the client explicitly and resolves the known wrapper. A configured/resolvable

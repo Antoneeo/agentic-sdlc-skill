@@ -161,21 +161,22 @@ configured registry reports; it shows each newer release once, at a real session
 
 - `skills/agentic-sdlc-skill/scripts/sdlc_core.py` (shared, three copies by
   `shared_files.py --update`): `FAMILY_PACKAGES` ({skill name: npm package}, the four);
-  state files under `DEFAULT_KB_ROOT`: `update-check.json` (last attempt, per skill
-  installed + highest stable), `update-shown/<skill>-<x.y.z>` (one empty file each,
+  state files under `DEFAULT_KB_ROOT`: `update-check.json` (last attempt; per skill the
+  highest stable — the installed version is read again at session start), `update-shown/<skill>-<x.y.z>` (one empty file each,
   exclusive create = shown once, also under concurrent starts), `update-check-off`,
   `update-check.lock` (exclusive create before spawning; a lock younger than 10 minutes
   means a check is running and none starts; an older one is replaced; the fetch records
   `attempt` in `update-check.json` first and removes the lock when done; due = 24 h since
   `attempt`);
-  `_update_installed()` (FS1), `_update_npm_argv(pkg)` →
+  `_update_installed()` (FS1), `_update_npm_argv(npm, pkg)` →
   `[npm, "view", pkg, "versions", "--json", "--no-update-notifier", "--fetch-retries=0",
-  "--fetch-timeout=20000"]` with `npm` resolved by `_update_npm()` from `PATH` with the
-  current directory excluded, run with `cwd=DEFAULT_KB_ROOT` and
-  `NoDefaultCurrentDirectoryInExePath=1`; `update_check_fetch(run=subprocess.run)`
-  (in-process seam for tests); `update_check_spawn()` (detached `sys.executable` of this
-  validator, `update-check --fetch`, null stdio, same cwd/env); `update_notice_lines(event)`
-  (FS4–FS6; the event read by the existing `read_hook_payload`, source `startup` only); `cmd_update_check(args)` (`--hook`, `--fetch`, `off`, `on`, `status`),
+  "--fetch-timeout=20000"]` with `npm` resolved by `_update_npm()` from `PATH`, skipping
+  empty and relative entries and the current and session directories (the hook hands the
+  session directory to the child in `AGENTIC_SDLC_UPDATE_SESSION_CWD`), run with `cwd=DEFAULT_KB_ROOT` and
+  `NoDefaultCurrentDirectoryInExePath=1`; `update_check_fetch(run=subprocess.run, now=None)`
+  (in-process seam for tests); `update_check_spawn(validator)` (detached `sys.executable` of this
+  validator, `update-check --fetch`, null stdio, same cwd/env); `update_notice_lines(event, validator)`
+  (FS4–FS6; the event read by the existing `read_hook_payload`, source `startup` only); `cmd_update_check(argv, validator=None)` (`--hook`, `--fetch`, `off`, `on`, `status`),
   dispatched before docs-root resolution, always exit 0, no output but the line;
   `_decode_hook_invocation` accepts `update-check`; parser entry.
 - `skills/agentic-sdlc-skill/scripts/test_update_check.py` (NEW, shared ×4) and
@@ -227,7 +228,8 @@ execution (npm), filesystem (state under the home dir).
   `--no-update-notifier --fetch-retries=0`; no parameter of ours; we operate no endpoint.
   npm counts tarball downloads, not metadata reads (npm documentation; not probeable —
   disclosed). Test asserts the exact argv.
-- **T3 a planted `npm` runs.** `npm` resolved from `PATH` without the current directory,
+- **T3 a planted `npm` runs.** `npm` resolved from `PATH` skipping empty and relative
+  entries and the current and session directories,
   `NoDefaultCurrentDirectoryInExePath=1`, `cwd=DEFAULT_KB_ROOT`. Test: a planted `npm.cmd`
   in the session cwd is not run.
 - **T4 the hook blocks or breaks the session.** Reads two small files, may spawn a detached
@@ -297,3 +299,13 @@ baseline A–D and `probe_e2e.py` E1–E6 against the real registry green, red u
 `--negate`; the detached check completes on Windows after the hook returns in 0.2 s.
 GUIDE_hooks refreshed on a new snapshot (`hooks-0bc4f60f.md`), F-113 P1–P6 copied in.
 Next: battery, closure review, merge brief.
+
+**2026-12-19 — closure review round 1 FAIL (1 BLOCK, 6 WARN), corrected.** B1: the refreshed
+guide snapshot was committed CRLF while the validator hashes LF-normalized content —
+rewritten LF and rehashed (`hooks-f73631d5.md`). W1: Impact signatures and the state
+schema restated as built. W2: the detached child now receives the session directory and
+npm resolution skips it (T3 test on the production path). W3: probe E5 asserts the
+offline hook output. W4: a non-finite or future attempt counts as none, so the check is
+due. W5 kept: the shown marker precedes the print because the exclusive create is what
+makes concurrent starts print once; a failed print consumes the notice, as residual R-b.
+W6: the kb README's reminder sentence corrected to the installer's actual behaviour.

@@ -61,8 +61,8 @@ r, dt = cli(env, "--fetch")
 state = json.loads((tmp / "kb" / "update-check.json").read_text())
 r2, _ = cli(env, "--hook", payload=start)
 report("E5 offline: attempt recorded, nothing found, silent, fast",
-       state.get("attempt") and not state["skills"] and r.stdout == b"" and dt < 15,
-       f"{dt:.1f}s skills={state['skills']} out={r.stdout[:40]!r}")
+       state.get("attempt") and not state["skills"] and r.stdout == b"" and r2.stdout == b"" and dt < 15,
+       f"{dt:.1f}s skills={state['skills']} fetch={r.stdout[:40]!r} hook={r2.stdout[:40]!r}")
 
 # E6: the hook on a due machine returns at once and the detached check completes
 tmp = Path(tempfile.mkdtemp())

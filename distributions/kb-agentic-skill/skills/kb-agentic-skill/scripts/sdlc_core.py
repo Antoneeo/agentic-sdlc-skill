@@ -40,6 +40,7 @@ import codecs
 import contextlib
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -6849,18 +6850,27 @@ def _update_installed():
     return found
 
 
+_UPDATE_SESSION_CWD_ENV = "AGENTIC_SDLC_UPDATE_SESSION_CWD"
+
+
 def _update_npm():
-    """npm resolved from PATH with the current directory excluded (T3): an empty
-    or relative entry, or one naming the cwd, is skipped. None when absent."""
-    try:
-        cwd = os.path.normcase(os.path.realpath(os.getcwd()))
-    except OSError:
-        cwd = None
+    """npm resolved from PATH with the session's directory excluded (T3): an
+    empty or relative entry is skipped, and so is an absolute one naming the
+    current directory or the session directory the hook handed the detached
+    check (`AGENTIC_SDLC_UPDATE_SESSION_CWD`). None when absent."""
+    excluded = set()
+    for d in (os.getcwd, lambda: os.environ.get(_UPDATE_SESSION_CWD_ENV) or None):
+        try:
+            v = d()
+            if v:
+                excluded.add(os.path.normcase(os.path.realpath(v)))
+        except OSError:
+            pass
     names = ("npm.cmd", "npm.exe", "npm") if os.name == "nt" else ("npm",)
     for entry in os.environ.get("PATH", "").split(os.pathsep):
         if not entry or not os.path.isabs(entry):
             continue
-        if cwd is not None and os.path.normcase(os.path.realpath(entry)) == cwd:
+        if os.path.normcase(os.path.realpath(entry)) in excluded:
             continue
         for name in names:
             cand = os.path.join(entry, name)
@@ -6888,7 +6898,10 @@ def _update_state():
     except Exception:
         return {"attempt": None, "skills": {}}
     attempt = raw.get("attempt") if isinstance(raw, dict) else None
-    if isinstance(attempt, bool) or not isinstance(attempt, (int, float)):
+    # A non-finite or future attempt (forged state, clock skew) would silence the
+    # check forever: it counts as no attempt, so the check is due.
+    if isinstance(attempt, bool) or not isinstance(attempt, (int, float)) \
+            or not math.isfinite(attempt) or attempt > time.time() + 60:
         attempt = None
     skills = {}
     for name, rec in (raw.get("skills") or {}).items() if isinstance(raw, dict) and isinstance(raw.get("skills"), dict) else ():
@@ -7025,9 +7038,14 @@ def update_check_spawn(validator):
         return
     try:
         flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0
+        env = _update_env()
+        try:
+            env[_UPDATE_SESSION_CWD_ENV] = os.getcwd()
+        except OSError:
+            pass
         subprocess.Popen([sys.executable, validator, "update-check", "--fetch"],
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, cwd=str(d), env=_update_env(),
+                         stderr=subprocess.DEVNULL, cwd=str(d), env=env,
                          creationflags=flags, start_new_session=os.name != "nt", close_fds=True)
     except Exception:
         try:

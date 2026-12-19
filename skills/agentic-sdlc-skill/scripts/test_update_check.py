@@ -274,6 +274,18 @@ class SpawnTests(_Base):
         _, spawned = self.hook()
         self.assertEqual(spawned, [])
 
+    def test_W4_infinite_or_future_attempt_is_due(self):
+        self.kb.mkdir()
+        for bad in ('{"attempt": Infinity, "skills": {}}',
+                    json.dumps({"attempt": time.time() + 10 * 86400, "skills": {}})):
+            (self.kb / "update-check.json").write_text(bad, encoding="utf-8")
+            try:
+                (self.kb / "update-check.lock").unlink()
+            except FileNotFoundError:
+                pass
+            _, spawned = self.hook()
+            self.assertEqual(len(spawned), 1, bad)
+
     def test_old_attempt_spawns(self):
         self.kb.mkdir()
         (self.kb / "update-check.json").write_text(json.dumps({"attempt": time.time() - 25 * 3600, "skills": {}}),
@@ -323,6 +335,23 @@ class ResolutionTests(_Base):
                 self.assertIsNone(sdlc_core._update_npm())
         finally:
             os.chdir(old)
+
+    def test_T3_session_dir_excluded_in_detached_child(self):
+        # Production: the check runs in a child whose cwd is the state dir; the
+        # session's directory reaches it only through the environment.
+        project = self.tmp / "project"
+        project.mkdir()
+        name = "npm.cmd" if os.name == "nt" else "npm"
+        (project / name).write_text("planted", encoding="utf-8")
+        os.chmod(project / name, 0o755)
+        with patch.dict(os.environ, {"PATH": str(project),
+                                     sdlc_core._UPDATE_SESSION_CWD_ENV: str(project)}):
+            self.assertIsNone(sdlc_core._update_npm())
+
+    def test_spawn_hands_session_dir_to_child(self):
+        _, spawned = self.hook()
+        (_,), kw = spawned[0]
+        self.assertEqual(kw["env"][sdlc_core._UPDATE_SESSION_CWD_ENV], os.getcwd())
 
     def test_npm_found_on_path(self):
         bindir = self.tmp / "bin"
