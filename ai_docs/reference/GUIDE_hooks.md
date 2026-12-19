@@ -2,9 +2,9 @@
 description: Consult before changing hook installation, ownership, Codex event normalization or client diagnostics.
 status: CURRENT
 source_kind: code
-source: F-091 hook implementation on baseline 74c1833f, captured 2026-11-04
-distilled_from: ai_docs/reference/.sources/hooks-c44cdcbf.md
-source_hash: c44cdcbf3fd4830f52bbf8f6b0848c9233e7aadbfcec39813e94ef87815b6cc6
+source: F-091 hook implementation on baseline 74c1833f, captured 2026-11-04; F-113 update check, refreshed 2026-12-19
+distilled_from: ai_docs/reference/.sources/hooks-0bc4f60f.md
+source_hash: 0bc4f60f76da78e8f4351627d5448c803f29ef48083a129f7f696bbe434d958e
 topics: [hooks, installation, codex]
 capabilities: [hook-wiring]
 covers: [scripts/lib.js]
@@ -12,23 +12,37 @@ covers: [scripts/lib.js]
 # Guide: hook lifecycle and event interpretation
 
 For a maintainer locating the authoritative component before editing. This guide maps
-implemented contracts; acceptance evidence belongs to ANALYSIS_codex_hooks and its
-harness. It does not certify client trust or native execution.
+implemented contracts; acceptance evidence belongs to ANALYSIS_codex_hooks,
+ANALYSIS_skill_update_check and their harnesses. It does not certify client trust or native execution.
 
 ## Installation owner
-[source: hooks-c44cdcbf.md#postinstall]
-[source: hooks-c44cdcbf.md#init]
-[source: hooks-c44cdcbf.md#wirecodexhook]
-[source: hooks-c44cdcbf.md#hookhandler]
-[source: hooks-c44cdcbf.md#hooksources]
+[source: hooks-0bc4f60f.md#postinstall]
+[source: hooks-0bc4f60f.md#init]
+[source: hooks-0bc4f60f.md#wirecodexhook]
+[source: hooks-0bc4f60f.md#hookhandler]
+[source: hooks-0bc4f60f.md#hooksources]
 
 `scripts/lib.js` owns client paths, hook profiles, markers and merging. The main
-postinstall wires four Codex user-level handlers after skill copy. Init configures
-orientation only, reusing the user-level writer. Claude takes its original branch;
-its settings target and commands stay unchanged. Sibling Node installers keep their
-own scope: never replace their lib.js wholesale with this package's copy.
+postinstall wires five Codex user-level handlers after skill copy: orient, remind,
+verdict, constraints and the update check. Init configures orientation only, reusing
+the user-level writer. Claude takes its original branch; its settings target and
+commands stay unchanged. Sibling Node installers keep their own scope: never replace
+their lib.js wholesale with this package's copy. The kb and marketing installers wire
+two Claude-only constant hooks on their own machinery (`wireGlobalSpecHook`): the
+per-turn reminder and the update check.
+[source: hooks-0bc4f60f.md#sibling-update-hook]
 
-[source: hooks-c44cdcbf.md#consent-label]
+[source: hooks-0bc4f60f.md#update-hook]
+
+The update check (F-113, Vision v12) is a fifth constant-command spec, `UPDATE_HOOK`:
+SessionStart, `update-check --hook; exit 0`, its own `update-hook-wired` marker, removed
+with the others by `removeGlobalCommandHooks`. Its presence is recognized family-wide,
+so one entry serves every installed lens; uninstalling the lens that owns it ends the
+check until another lens reinstalls. It shares SessionStart with orientation and is
+told apart by its subcommand on both clients: orientation finders match ` orient`,
+this one ` update-check`.
+
+[source: hooks-0bc4f60f.md#consent-label]
 
 Each generated Codex handler carries a distinct statusMessage explaining its purpose; the installed desktop also uses it as the consent-row title.
 
@@ -38,8 +52,8 @@ disabled, removed, malformed or unverifiable configurations are preserved and
 reported. Inspecting a definition is not proof it is trusted or executing.
 
 ## Ownership and removal
-[source: hooks-c44cdcbf.md#removeglobalhookentries]
-[source: hooks-c44cdcbf.md#decodehookinvocation]
+[source: hooks-0bc4f60f.md#removeglobalhookentries]
+[source: hooks-0bc4f60f.md#decodehookinvocation]
 
 Each hook keeps its per-target opt-out marker. Reinstall never repairs a removal
 silently, including deletion of an entire recorded TOML file. Cleanup decodes the fixed invocation and removes entries only when their
@@ -48,15 +62,25 @@ targets. Foreign commands remain. Explicit preuninstall is documented because np
 versions can skip the lifecycle callback. No trust store is edited.
 
 ## Runtime boundary
-[source: hooks-c44cdcbf.md#wrapper]
-[source: hooks-c44cdcbf.md#hook-edits]
-[source: hooks-c44cdcbf.md#transcript-events]
-[source: hooks-c44cdcbf.md#shell-read-paths]
-[source: hooks-c44cdcbf.md#-codex-literal-calls]
+[source: hooks-0bc4f60f.md#wrapper]
+[source: hooks-0bc4f60f.md#hook-edits]
+[source: hooks-0bc4f60f.md#transcript-events]
+[source: hooks-0bc4f60f.md#shell-read-paths]
+[source: hooks-0bc4f60f.md#-codex-literal-calls]
 
 The fixed wrapper carries base64 JSON argv, uses the same interpreter for the
 validator and preserves stdout/JSON deny while normalizing child exit status.
 Two PreToolUse handlers mean two wrappers plus two validators per native patch.
+
+[source: hooks-0bc4f60f.md#update-check-core]
+
+`update-check --hook` prints its one constant line only on a `startup` source, for
+releases not yet marked shown, and may spawn `update-check --fetch` detached (null
+stdio, cwd the agent-global root, `NoDefaultCurrentDirectoryInExePath=1`) when a day
+has passed since the last attempt; it never waits for it. The fetch's npm argv is
+fixed, carries `--no-update-notifier --fetch-retries=0`, and no shell runs. The hook
+is fail-open and always exits 0, so the `; exit 0` suffix only covers a validator too
+old or missing to know the subcommand.
 The wrapper cannot repair an absent interpreter. Command definitions require
 human trust and local orchestration; native execution is a separate acceptance gate.
 
@@ -81,23 +105,23 @@ recursion) stays silent: Codex Desktop stores the brief encrypted (R7).
 subagent judges the orchestrating session's file beside the `subagents/` folder.
 
 ## Diagnosis and preservation
-[source: hooks-c44cdcbf.md#-codex-hook-config]
-[source: hooks-c44cdcbf.md#-orient-hook-commands]
-[source: hooks-c44cdcbf.md#-orient-entry-live]
+[source: hooks-0bc4f60f.md#-codex-hook-config]
+[source: hooks-0bc4f60f.md#-orient-hook-commands]
+[source: hooks-0bc4f60f.md#-orient-entry-live]
 
 Orientation inspects Codex user hooks.json/config.toml and project sources, labels
 the client explicitly and resolves the known wrapper. A configured/resolvable
 validator is not a trusted hook. Policy, malformed sources and execution environment
 can prevent dispatch despite a valid definition. Observable disabling is applied across Codex sources; disabled handlers/groups are excluded. Malformed sources are unverified. Duplicate messages count configured definitions, never delivered copies.
 
-Before changing this area read F-091 P1–P6 in ANALYSIS_codex_hooks and F-085 P1–P10 in
-ANALYSIS_working_model: single path resolver, attributed cleanup, per-hook markers,
+Before changing this area read F-091 P1–P6 in ANALYSIS_codex_hooks, F-085 P1–P10 in
+ANALYSIS_working_model and F-113 P1–P6 in ANALYSIS_skill_update_check: single path resolver, attributed cleanup, per-hook markers,
 Claude semantics, read-only/context-only recall, no allow, bounded parsing and
 identical shared Python copies remain binding.
 
 ## Preservation constraints
 
-Unreleased F-091 constraints; the authoritative table remains in the ANALYSIS.
+Unreleased F-091 and F-113 constraints; the authoritative tables remain in the ANALYSIS files.
 
 | id | bound to | callers | must stay true | evidence |
 |---|---|---|---|---|
@@ -107,3 +131,9 @@ Unreleased F-091 constraints; the authoritative table remains in the ANALYSIS.
 | P4 | `skills/agentic-sdlc-skill/scripts/sdlc_core.py::transcript_facts`, `skills/agentic-sdlc-skill/scripts/sdlc_core.py::transcript_work` | verdict_reason; constraints_hook_context; relativi test diretti | Claude conserva il proprio comportamento; user/tool output non diventano dichiarazioni assistant. | E2, E5; text_references.txt  [source: solutions/ANALYSIS_codex_hooks.md#P4] |
 | P5 | `skills/agentic-sdlc-skill/scripts/sdlc_core.py::_orient_hook_commands`, `skills/agentic-sdlc-skill/scripts/sdlc_core.py::orient_wiring`, `skills/agentic-sdlc-skill/scripts/sdlc_core.py::orient_hook_state` | orient_wiring/orient_hook_state; cmd_orient/print_orient_hook_note; test_session_start/test_skill_invariants | La diagnosi distingue client, assenza, morto e non verificabilità; nessuna attestazione di trust. | E3; text_references.txt  [source: solutions/ANALYSIS_codex_hooks.md#P5] |
 | P6 | `skills/agentic-sdlc-skill/scripts/sdlc_core.py` e copie esplicitate nella mappa | entry point software, KB, marketing e Course | Copie condivise identiche; entry point+core+knowledge sufficienti senza nuovi file runtime obbligatori. | Contratti delle entry point; futura prova hash sulle quattro copie  [source: solutions/ANALYSIS_codex_hooks.md#P6] |
+| F-113 P1 | `scripts/lib.js::removeGlobalCommandHooks`, `scripts/lib.js::decodeHookInvocation` | `scripts/preuninstall.js`, `scripts/test_clients.js`; `removeGlobalHookEntries`, `wireCodexHook`, `orientHookValidator`, `findOrientHook`, `findCommandHook` | an entry is removed only when its validator lies under a removed root, on Claude and Codex; foreign entries and markers stay | grep over repo, worktrees excluded  [source: solutions/ANALYSIS_skill_update_check.md#P1] |
+| F-113 P2 | `scripts/lib.js::wireGlobalCommandHook`, `scripts/lib.js::wireCodexHook` | `wireGlobalRemindHook`, `wireGlobalVerdictHook`, `wireGlobalRecallHook`, `scripts/postinstall.js`, `scripts/test_clients.js` | a target holding the spec's marker and no entry is never re-wired; an own entry is recognized as `already` | lib.js 778–854 read  [source: solutions/ANALYSIS_skill_update_check.md#P2] |
+| F-113 P3 | `skills/agentic-sdlc-skill/scripts/sdlc_core.py::cmd_orient` | `knowledge.py::kb_cmd_orient`, the orient hook, `test_session_start.py`, `test_golden_regression.py`, `test_agent_home.py`, `test_docs_root.py`, `test_merge_safety.py`, `test_skill_invariants.py`, `test_kb_capture.py` | unchanged: no subprocess, no write, fail-open, bounded | not modified by this design  [source: solutions/ANALYSIS_skill_update_check.md#P3] |
+| F-113 P4 | `skills/agentic-sdlc-skill/scripts/sdlc_core.py` and its three copies | entry points of code, kb, mkt, course | identical copies (manifest hash) | `cmp`: identical  [source: solutions/ANALYSIS_skill_update_check.md#P4] |
+| F-113 P5 | `distributions/kb-agentic-skill/scripts/lib.js::removeGlobalRemindHooks`, `distributions/mkt-agentic-sdlc/scripts/lib.js::removeGlobalRemindHooks` | their `preuninstall.js`, `test_clients.js` | remind removal unchanged | kb preuninstall 24–31 read  [source: solutions/ANALYSIS_skill_update_check.md#P5] |
+| F-113 P6 | `skills/agentic-sdlc-skill/scripts/sdlc_core.py::_decode_hook_invocation` | `_orient_entries_in`, `_orient_entry_live` | Codex orient diagnosis unchanged for the four existing subcommands | 2875–2885 read  [source: solutions/ANALYSIS_skill_update_check.md#P6] |

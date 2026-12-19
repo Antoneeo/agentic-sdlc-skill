@@ -57,3 +57,9 @@ stands with the capability withdrawn.
 Question put (agent, same day): approve the final v12 text after three blind rounds (`solutions/PROPOSAL_vision_v12_update_check.md`), including the change from «the public package registry» to the user's own package manager and its configured registry, and accept the cost: per machine, one notice and one yes/no question per newer release of an installed family skill, at session start, also on level-1 sessions; zero offline or when turned off.
 
 > Approvo
+
+### R5 — 2026-12-19 — design approved, residuals R-a..R-e accepted (owner)
+
+Question put (agent, 2026-12-19): approve the F-113 design (`solutions/ANALYSIS_skill_update_check.md`, design review PASS round 2) and accept the residuals R-a to R-e, including R-e timing (the notice reaches the first session start after the daily check, up to a day plus one session after publication, versus R3 «within 24 h») and `course` never proposed while it has no stable release.
+
+> Approvo tutto

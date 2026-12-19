@@ -1,7 +1,7 @@
 ---
 id: F-113
 feature: Skill update check
-status: PLANNED
+status: IN_PROGRESS
 level: L3
 start_date: 2026-12-18
 end_date:
@@ -250,10 +250,10 @@ clients without a SessionStart hook get no check; course has no stable release t
 
 ## Action Plan
 
-- [ ] RED: `test_update_check.py`, test_clients cases (code, kb, mkt), eval scenario.
-- [ ] sdlc_core + shared files; lib.js / postinstall / preuninstall ×3.
-- [ ] ENFORCEMENT ×4, READMEs, architecture.md; GUIDE_hooks.
-- [ ] Harness: probe_baseline (safe npm resolution), probe_e2e with temporary KB root.
+- [x] RED: `test_update_check.py`, test_clients cases (code, kb, mkt), eval scenario.
+- [x] sdlc_core + shared files; lib.js / postinstall / preuninstall ×3.
+- [x] ENFORCEMENT ×4, READMEs, architecture.md; GUIDE_hooks.
+- [x] Harness: probe_baseline (safe npm resolution), probe_e2e with temporary KB root.
 - [ ] Battery; E2E_TEST through a real client session; closure review; MERGE_REVIEW.
 
 ## Test Strategy
@@ -283,3 +283,17 @@ loaded skill copies; the notice moved out of orientation into the update-check h
 shown on real starts only; npm argv, resolution and cwd fixed; Codex symbols, shared
 files, tests, READMEs and architecture rows added. Round 2 PASS with six WARN, corrected (caller lists, one install command, FS1 reach,
 event reader, lock lifecycle, validator path in the line). Next: owner's design approval.
+
+**2026-12-19 — design approved (R5), implemented.** `test_update_check.py` (33) red on the
+missing functions, then green; code `test_clients.js` 82, kb and mkt 54 each, the five new
+JS cases red when `UPDATE_HOOK` is taken out of the removal and decode lists. One
+deviation from the Impact, stated: the notice compares the registry's highest release
+with the installed version read again at session start, not the one recorded by the
+check, so a skill updated since the check is never recommended its own version. kb and
+mkt reach the spec through `wireGlobalSpecHook` / `removeGlobalSpecHooks`, the remind
+functions becoming one-line wrappers (P5 behaviour unchanged, its test green). The F-093
+heading regex in the three test_clients accepts a hyphenated subcommand. Probes:
+baseline A–D and `probe_e2e.py` E1–E6 against the real registry green, red under
+`--negate`; the detached check completes on Windows after the hook returns in 0.2 s.
+GUIDE_hooks refreshed on a new snapshot (`hooks-0bc4f60f.md`), F-113 P1–P6 copied in.
+Next: battery, closure review, merge brief.

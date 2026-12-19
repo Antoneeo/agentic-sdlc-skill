@@ -286,6 +286,30 @@ Gemini CLI — wire the same command into its startup-hook mechanism if present;
 - **Hybrid/devPNT projects**: add `--hybrid` — the hook then appends a one-line pointer to run `devpnt_mcp_get_bootstrap` for the Master Plan / Knowledge Layer and does not replicate them; the filesystem orientation (router + handoff + README) still emits.
 - Like the CI gate (§2), if you copied the validator into the repo, the hook references that copy — keep all three files current when you update the skill.
 
+### Update check: `update-check --hook` (SessionStart -- wired by default)
+
+Once a day per machine, and only while it is on, the person's own npm asks the
+registry it is configured to use which releases each installed skill of this family
+has (`npm view <package> versions --json`, one request per skill). Nothing else is
+sent; nothing we ship or run receives, counts or is told of the request. Only the
+highest stable `major.minor.patch` release is kept. At the next real start of a
+session -- never on a resume, a compaction or a cleared conversation -- a newer
+release not yet shown appears in one constant line: the skill, the installed and
+the newer numbers, the recommendation, and the exact install. The agent asks once,
+does not wait for the answer, and installs only on the person's yes. A no stands
+until a newer release is published. This is the Vision's one closed network
+exception (v12); owner-accepted cost: one notice and one yes/no per newer release
+per machine, also on small sessions (`ai_docs/vision/rulings.md` r82).
+
+The check runs detached, so no session waits on it; offline, a refused request or no
+npm means no line and no output. State lives under `~/.agentic-sdlc`
+(`AGENTIC_SDLC_KB_ROOT`): `update-check.json`, `update-shown/`, `update-check-off`.
+
+- Turn it off: `python <skill_dir>/scripts/sdlc_check.py update-check off` (`on` restores it,
+  `status` says which, the last attempt and the releases already shown).
+- Removing the hook entry also stops it and is never re-added by a reinstall.
+- Wired on Claude Code and, by this package, on Codex. One entry serves every installed lens.
+
 ### Per-turn reminder: `remind` (UserPromptSubmit -- wired by default)
 
 `orient` fires once, at session start; a long session drifts after it, and a session
@@ -359,9 +383,9 @@ ceremony, not on every push.
 
 ## Codex local hook profile (F-091)
 
-The main software package configures four user-level handlers at installation or
-update: SessionStart/orient, UserPromptSubmit/remind, and native apply_patch
-PreToolUse/verdict plus constraints. `CODEX_HOME` selects the configuration home;
+The main software package configures five user-level handlers at installation or
+update: SessionStart/orient, SessionStart/update-check, UserPromptSubmit/remind, and
+native apply_patch PreToolUse/verdict plus constraints. `CODEX_HOME` selects the configuration home;
 the validator's absolute path comes from the same skill resolver as installation.
 Project init inspects existing sources and configures user-level orientation only
 when needed. Claude's writers, shell commands, settings paths and opt-out rules

@@ -672,6 +672,13 @@ const REMIND_HOOK = {
   event: 'UserPromptSubmit', sub: 'remind', re: / remind(\s|$)/,
   marker: 'remind-hook-wired', timeout: 5,
 };
+// F-113: the daily update check (Vision v12), same family-wide presence rule:
+// one entry serves every installed lens. `; exit 0` so no failure reaches the
+// session. Owner-accepted cost: REQUEST_skill_update_check.md R4, rulings.md r82.
+const UPDATE_HOOK = {
+  event: 'SessionStart', sub: 'update-check --hook', suffix: '; exit 0', re: / update-check(\s|$)/,
+  marker: 'update-hook-wired', timeout: 5,
+};
 
 function markerPathOf(spec) {
   const root = process.env.AGENTIC_SDLC_KB_ROOT
@@ -723,8 +730,9 @@ function findCommandHook(settings, spec) {
 
 // Present is `already`; only ABSENCE plus the marker means the user removed it.
 // Returns a code, never throws: an installer must not die on a settings file.
-function wireGlobalRemindHook(options) {
-  const spec = REMIND_HOOK;
+function wireGlobalRemindHook(options) { return wireGlobalSpecHook(REMIND_HOOK, options); }
+function wireGlobalUpdateHook(options) { return wireGlobalSpecHook(UPDATE_HOOK, options); }
+function wireGlobalSpecHook(spec, options) {
   const validator = path.join(skillTarget(options.client), 'scripts', ORIENT_ENTRY_POINT);
   if (!fs.existsSync(validator)) return { code: 'no-validator', validator };
   if (!options.python) return { code: 'no-python' };
@@ -740,7 +748,7 @@ function wireGlobalRemindHook(options) {
   const present = findCommandHook(settings, spec);
   if (present) return { code: 'already', target, command: present };
   if (markerHasOf(spec, target)) return { code: 'opted-out', target };
-  const command = options.python + ' "' + validator + '" ' + spec.sub;
+  const command = options.python + ' "' + validator + '" ' + spec.sub + (spec.suffix || '');
   if (!settings.hooks) settings.hooks = {};
   if (!Array.isArray(settings.hooks[spec.event])) settings.hooks[spec.event] = [];
   settings.hooks[spec.event].push({ hooks: [{ type: 'command', command, timeout: spec.timeout }] });
@@ -754,12 +762,14 @@ function wireGlobalRemindHook(options) {
   return { code: 'wired', target, command };
 }
 
-function removeGlobalRemindHooks(removedRoots) {
+function removeGlobalRemindHooks(removedRoots) { return removeGlobalSpecHooks(REMIND_HOOK, removedRoots); }
+function removeGlobalUpdateHooks(removedRoots) { return removeGlobalSpecHooks(UPDATE_HOOK, removedRoots); }
+function removeGlobalSpecHooks(spec, removedRoots) {
   return removeGlobalHookEntries(removedRoots, {
-    event: REMIND_HOOK.event,
-    re: REMIND_HOOK.re,
-    markerTargets: () => markerTargetsOf(REMIND_HOOK),
-    markerRemove: (target) => markerRemoveOf(REMIND_HOOK, target),
+    event: spec.event,
+    re: spec.re,
+    markerTargets: () => markerTargetsOf(spec),
+    markerRemove: (target) => markerRemoveOf(spec, target),
   });
 }
 
@@ -789,6 +799,8 @@ module.exports = {
   removeGlobalOrientHooks,
   wireGlobalRemindHook,
   removeGlobalRemindHooks,
+  wireGlobalUpdateHook,
+  removeGlobalUpdateHooks,
   detectPython,
   pathsEqual,
   orientHookCommand,

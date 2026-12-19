@@ -3,7 +3,14 @@ Each probe prints PASS/FAIL; --negate flips each expectation to show it can fail
 import json, re, shutil, subprocess, sys, time, os, tempfile
 
 NEG = "--negate" in sys.argv
-NPM = shutil.which("npm") or "npm"
+# npm resolved as the shipped check resolves it: PATH without the current
+# directory (T3), never a shell.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "..", "..", "skills", "agentic-sdlc-skill", "scripts"))
+import sdlc_core  # noqa: E402
+NPM = sdlc_core._update_npm()
+if NPM is None:
+    sys.exit("npm not found on PATH")
 STABLE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
 def report(name, ok, detail):
@@ -13,7 +20,7 @@ def report(name, ok, detail):
 def view(pkg, extra=()):
     t = time.time()
     r = subprocess.run([NPM, "view", pkg, "versions", "--json", *extra],
-                       capture_output=True, text=True, timeout=60, shell=os.name == "nt")
+                       capture_output=True, text=True, timeout=60)
     return r, time.time() - t
 
 # A: online answer is a JSON list of versions

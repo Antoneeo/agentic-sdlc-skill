@@ -958,7 +958,7 @@ test('F-042 T3b: attribution folds case on win32 (a lowercased hook is still our
 // Derived from this distribution's own ENFORCEMENT.md, never a literal list.
 test('F-093: postinstall wires every hook its ENFORCEMENT.md declares wired by default', () => {
   const doc = fs.readFileSync(path.join(SKILL_SOURCE, 'ENFORCEMENT.md'), 'utf8');
-  const declared = [...doc.matchAll(/^### [^\n`]*`([a-z]+)[^`\n]*` \((\w+) -- wired by default\)/gm)]
+  const declared = [...doc.matchAll(/^### [^\n`]*`([a-z][a-z-]*)[^`\n]*` \((\w+) -- wired by default\)/gm)]
     .map((m) => ({ sub: m[1], event: m[2] }));
   assert.strictEqual(declared.length, (doc.match(/wired by default/g) || []).length,
     'every "wired by default" in ENFORCEMENT.md must be a parsable hook heading');
@@ -1037,6 +1037,58 @@ test('F-093: the per-turn reminder: opt-out, family dedup and attributed uninsta
     fs.writeFileSync(settingsPath, JSON.stringify({ hooks: { UserPromptSubmit: { keep: 'me' } } }, null, 2));
     install();
     assert.deepStrictEqual(readJson(settingsPath).hooks.UserPromptSubmit, { keep: 'me' }, 'a non-array UserPromptSubmit is left alone');
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+// --- F-113: the daily update check keeps the family's guarantees -------------
+// One SessionStart entry for the whole family, `; exit 0`, a removal never
+// re-added, orientation untouched, and an uninstall that removes only its own.
+test('F-113: the update check: one entry, opt-out, family dedup, attributed uninstall', () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'f113-sib-'));
+  const all = (p) => (fs.existsSync(p) ? ((readJson(p).hooks || {}).SessionStart || []) : [])
+    .flatMap((g) => (Array.isArray(g.hooks) ? g.hooks : [g])).map((h) => h && h.command)
+    .filter((c) => typeof c === 'string');
+  const updateCmds = (p) => all(p).filter((c) => / update-check(\s|$)/.test(c));
+  try {
+    fs.mkdirSync(path.join(tmpHome, '.claude', 'skills'), { recursive: true });
+    const childEnv = { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome,
+      AGENTIC_SDLC_KB_ROOT: path.join(tmpHome, 'kbroot') };
+    for (const k of ['CLAUDE_CONFIG_DIR', 'GEMINI_HOME', 'CODEX_HOME', 'ANTIGRAVITY_HOME']) delete childEnv[k];
+    const settingsPath = path.join(tmpHome, '.claude', 'settings.json');
+    const install = () => execFileSync(process.execPath, [POSTINSTALL], { env: childEnv, stdio: 'ignore' });
+    const uninstall = () => execFileSync(process.execPath, [PREUNINSTALL], { env: childEnv, encoding: 'utf8' });
+
+    install();
+    assert.strictEqual(updateCmds(settingsPath).length, 1, 'a single-lens install wires it');
+    assert.ok(/ update-check --hook; exit 0$/.test(updateCmds(settingsPath)[0]), updateCmds(settingsPath)[0]);
+    assert.ok(all(settingsPath).some((c) => / orient(\s|$)/.test(c)), 'orientation wired beside it');
+    install();
+    assert.strictEqual(updateCmds(settingsPath).length, 1, 'a reinstall never doubles it');
+
+    const s = readJson(settingsPath);
+    s.hooks.SessionStart = s.hooks.SessionStart.filter((g) =>
+      !(Array.isArray(g.hooks) ? g.hooks : [g]).some((h) => / update-check(\s|$)/.test(h.command)));
+    fs.writeFileSync(settingsPath, JSON.stringify(s, null, 2));
+    install();
+    assert.strictEqual(updateCmds(settingsPath).length, 0, 'a removed update check is never re-added');
+
+    fs.rmSync(path.join(tmpHome, 'kbroot'), { recursive: true, force: true });
+    const sibling = 'python "' + path.join(tmpHome, '.claude', 'skills', 'some-sibling', 'scripts', 'sdlc_check.py') + '" update-check --hook; exit 0';
+    fs.writeFileSync(settingsPath, JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: 'command', command: sibling, timeout: 5 }] }] } }, null, 2));
+    install();
+    assert.deepStrictEqual(updateCmds(settingsPath), [sibling], "a sibling's entry is the family's one");
+    uninstall();
+    assert.deepStrictEqual(updateCmds(settingsPath), [sibling], "uninstall never removes a sibling's entry");
+
+    fs.rmSync(path.join(tmpHome, 'kbroot'), { recursive: true, force: true });
+    fs.writeFileSync(settingsPath, JSON.stringify({}, null, 2));
+    install();
+    assert.ok(fs.existsSync(path.join(tmpHome, 'kbroot', 'update-hook-wired')));
+    const out = uninstall();
+    assert.strictEqual(updateCmds(settingsPath).length, 0, "uninstall removes this lens's own entry");
+    assert.ok(/Removed the update check hook entry/.test(out), out);
   } finally {
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }

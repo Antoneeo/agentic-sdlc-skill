@@ -703,6 +703,14 @@ const RECALL_HOOK = {
   marker: 'recall-hook-wired', timeout: 10, matcher: 'Edit|Write|MultiEdit|NotebookEdit',
   name: 'constraint recall',
 };
+// F-113: the daily update check (Vision v12). At a real session start it prints
+// one constant line naming a newer stable release of an installed family skill,
+// and starts the daily check detached; `; exit 0` so no failure ever reaches the
+// session. Cost owner-accepted: REQUEST_skill_update_check.md R4, rulings.md r82.
+const UPDATE_HOOK = {
+  event: 'SessionStart', sub: 'update-check --hook', suffix: '; exit 0', re: / update-check(\s|$)/,
+  marker: 'update-hook-wired', timeout: 5, name: 'update check',
+};
 
 function commandHookCommand(spec, python, validator) {
   return python + ' "' + validator + '" ' + spec.sub + (spec.suffix || '');
@@ -814,6 +822,7 @@ function wireGlobalCommandHook(spec, options) {
 function wireGlobalRemindHook(options) { return wireGlobalCommandHook(REMIND_HOOK, options); }
 function wireGlobalVerdictHook(options) { return wireGlobalCommandHook(VERDICT_HOOK, options); }
 function wireGlobalRecallHook(options) { return wireGlobalCommandHook(RECALL_HOOK, options); }
+function wireGlobalUpdateHook(options) { return wireGlobalCommandHook(UPDATE_HOOK, options); }
 
 function wireCodexHook(spec, options) {
   const validator = path.join(skillTarget(options.client), 'scripts', ORIENT_ENTRY_POINT);
@@ -882,6 +891,7 @@ function hookHandler(spec, client, python, validator) {
       remind: 'SDLC: remind the agent to follow the development protocol',
       verdict: 'SDLC: block edits missing triage or required guide reads',
       constraints: 'SDLC: recall applicable constraints before editing',
+      'update-check': 'SDLC: check once a day for a newer skill release',
     }[spec.sub.split(' ')[0]]};
   if (spec.sub === 'orient') handler.additionalContextLimit = 0; // orient itself caps output at 9,500 chars
   return handler;
@@ -897,7 +907,7 @@ function decodeHookInvocation(command) {
     const data = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'));
     if (data.client !== 'codex' || typeof data.validator !== 'string' ||
         !Array.isArray(data.argv) || !data.argv.every(x=>typeof x === 'string') ||
-        !['orient','remind','verdict','constraints'].includes(data.argv[0])) return null;
+        !['orient','remind','verdict','constraints','update-check'].includes(data.argv[0])) return null;
     return data;
   } catch (_) { return null; }
 }
@@ -944,7 +954,7 @@ function hookSources(options) {
 // removal, so the uninstaller can say what it removed.
 function removeGlobalCommandHooks(removedRoots) {
   const removed = [];
-  for (const spec of [REMIND_HOOK, VERDICT_HOOK, RECALL_HOOK]) {
+  for (const spec of [REMIND_HOOK, VERDICT_HOOK, RECALL_HOOK, UPDATE_HOOK]) {
     const targets = removeGlobalHookEntries(removedRoots, {
       event: spec.event,
       re: spec.re,
@@ -983,6 +993,7 @@ module.exports = {
   wireGlobalRemindHook,
   wireGlobalVerdictHook,
   wireGlobalRecallHook,
+  wireGlobalUpdateHook,
   removeGlobalCommandHooks,
   remindMarkerHas,
   remindMarkerAdd,
