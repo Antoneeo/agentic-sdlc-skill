@@ -36,3 +36,8 @@ Design review: round 1 FAIL, round 2 PASS with 7 warnings (corrected), round 3 s
 re-review PASS with 2 warnings (W-a heading anchor stopped at end of line, W-b guard probe
 red for the wrong reason), both corrected in the probe and the analysis before code. No
 owner decision changed; the one owner choice is R4.
+
+### R6 — 2026-12-19 — merge into main
+Context (agent): F-114 closed, check CLEAN, four batteries green; asked "Merge
+f114-docs-site-coverage into main?"
+> Sì, fai il merge
