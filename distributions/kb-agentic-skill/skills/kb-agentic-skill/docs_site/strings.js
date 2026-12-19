@@ -21,6 +21,7 @@ window.DOCS_SITE_STRINGS = {
   nav_rules: "Rules",
   nav_guides: "Guides",
   nav_documents: "Documents",
+  nav_defects: "Known defects",
   nav_map: "Map",
   nav_sources: "Source documents",
   nav_search: "Search",
