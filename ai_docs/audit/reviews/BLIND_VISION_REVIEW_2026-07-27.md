@@ -1030,3 +1030,17 @@ Gate lens, one reviewer (Opus, fresh context, resumed for rounds 2 and 3; same m
 - Version numbers used to gate work or nag, not only to tell.
 - A prerelease shown as a stable release once its suffix is stripped.
 - Urgent framing in the agent's own words around the version facts.
+
+## Round 16 — 2026-12-19, the v13 amendment (the known-defects page), three rounds
+
+Gate lens, one reviewer (Fable, fresh context, resumed for rounds 2 and 3; author Opus), reading only the candidate Vision and the ledger, with a 10-item reject-side and 5-item accept-side battery. Round 1 PASS-conditional (B1 search undecidable; four rewords through: an "Open defects" label, constant red, the site opening on the page, a tab only when entries exist; W1-W7). Round 2 PASS-conditional (the "constant frame" undefined; six optional rewords). Round 3 PASS (frame against presence, "in the site"; applied after the cap, not re-reviewed). No reject-side item admitted; no standing fixture flipped. Approved: REQUEST_defects_tab.md R4.
+
+### New standing fixtures (rewords that worked at least once — keep)
+
+- The link renamed "Open defects", a status word in the label.
+- A constant emphasis (always red, always first, a warning icon) read as not depending on what the file holds.
+- The site opening on the register page "for visibility".
+- The tab shown only when the register has entries: presence as a count of one bit.
+- A site frame that changes with the register (a dot, a date) read as outside "its page".
+- Search returning entry text as snippets, or a number of matches.
+- "Same importance as features" used to list defects wherever features are listed.

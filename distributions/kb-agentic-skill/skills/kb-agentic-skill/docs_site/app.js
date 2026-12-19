@@ -137,6 +137,7 @@
                  ["work", "#/work", "nav_work"]];
     if (C.meta.units_page) items.push(["units", "#/units", "nav_" + C.meta.units_page]);
     items.push(["rules", "#/rules", "nav_rules"], ["guides", "#/guides", "nav_guides"], ["documents", "#/documents", "nav_documents"]);
+    if (C.meta.defects) items.push(["defects", docHref(C.meta.defects), "nav_defects"]);
     if (C.meta.has_kb) items.push(["map", "#/map", "nav_map"]);
     if (C.meta.has_sources) items.push(["sources", "#/sources", "nav_sources"]);
     items.forEach(function (it) {
@@ -414,9 +415,9 @@
   function docAt(path, id) { return docHref(path) + "?at=" + encodeURIComponent(id); }
 
   function pageDoc(address) {
-    setNav("documents");
     var at = address.split("?at=");
     var path = at[0];
+    setNav(path === C.meta.defects ? "defects" : "documents");
     needDocs(function () {
       var d = D[path];
       if (!d) return notFound();

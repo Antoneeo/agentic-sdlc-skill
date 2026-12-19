@@ -1411,6 +1411,24 @@ class Criterion16Coverage(unittest.TestCase):
         self.assertEqual(hits, ["audit/known_defects.md"])
         self.assertIn("Defectline", self.pages["audit/known_defects.md"]["html"])
 
+    def test_the_register_has_its_own_link_in_the_navigation(self):
+        """Vision v13: one constant "Known defects" link, present whenever the file exists."""
+        self.assertEqual(self.core["meta"]["defects"], "audit/known_defects.md")
+        app = (PAGE_DIR / "app.js").read_text(encoding="utf-8")
+        strings = (PAGE_DIR / "strings.js").read_text(encoding="utf-8")
+        self.assertIn('items.push(["defects", docHref(C.meta.defects), "nav_defects"])', app)
+        self.assertIn('nav_defects: "Known defects",', strings)
+        self.assertIn('setNav(path === C.meta.defects ? "defects" : "documents")', app)
+
+    def test_no_register_no_link(self):
+        tmp = tempfile.mkdtemp(prefix="docs_site_nodef_")
+        try:
+            project = build_code(Path(tmp) / "p")
+            core = docs_site.build(project, project / "ai_docs", "ai_docs")[0]
+            self.assertEqual(core["meta"]["defects"], "")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_an_audit_file_the_guard_refuses_is_not_shown(self):
         """FS2/T2: audit pages pass sdlc_core._memory_safe, as the catalog does."""
         docs = self.project / "ai_docs"

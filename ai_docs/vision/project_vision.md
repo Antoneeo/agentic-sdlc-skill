@@ -1,5 +1,5 @@
 # Project Vision
-Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17**, **v10 amendment 2026-11-21**, **v11 amendment 2026-12-05**, **v12 amendment 2026-12-18**)
+Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17**, **v10 amendment 2026-11-21**, **v11 amendment 2026-12-05**, **v12 amendment 2026-12-18**, **v13 amendment 2026-12-19**)
 
 *Binding authority for the Vision Gate. Provenance and revision history at the end of this document.*
 
@@ -355,17 +355,32 @@ it puts the amendment question to the owner first.
     and owed at none by this rule; any duty to read is ruled with the capability that
     ships it, under the ceremony Non-Goal.
   - **It is shown nowhere but as the file itself.** Nothing we ship, generate or instruct
-    numbers, files or closes entries, derives anything from them (a count, an age, a
-    list for a place the reader did not name), or shows them in any other surface — the
-    state view, an orientation, a report — verbatim or not. A plain rendering of the file
-    as one document among the project's others is the file itself. One check is
-    admitted: a validator we ship may report, as an advisory and never a failure, an
-    entry whose path no longer exists in the project, naming it by its path only, so that
-    its path is corrected, or it is deleted as the rule above allows: fixed or proved
-    wrong. A missing path proves neither; where the agent cannot show which, it asks the
-    owner. Any stronger form is ruled under the ceremony Non-Goal. It reports nothing
-    else about the register — no count, no age, no entry whose path exists, nothing
-    about what an entry says.
+    numbers, files or closes entries, derives anything from them (a count, an age, a list
+    for a place the reader did not name), or shows them in any other surface — the state
+    view, an orientation, a report — verbatim or not. A plain rendering of the file is the
+    file itself: the whole file, in its own order, with nothing added to it, counted,
+    filtered, grouped or highlighted, and nothing else on its page but the site's constant
+    frame: the same on every page but for marking the page one is on, with nothing in it
+    that depends on what that file holds or when it changed. It may appear as one document
+    among the project's others and, in the read-only docs site we ship (a site of the
+    project's documents), also as a page of its own, reached by one link in the site's
+    main navigation at the level of its other main pages, so that a reader of the site
+    finds the defects found as easily as the project's features (v13). A constant link to
+    that page in the site, given alike to every main page, is the same link. That link is
+    the words "Known defects", translated where the site is in another language and never
+    reworded, and nothing else, styled and placed as the site's other main links are: no
+    number or mark at all, and no change of appearance that depends on what the file
+    holds. It is there whenever the project has the file, whatever the file holds, and the
+    site never opens on that page. The site's search may return the register once, by its
+    name only and ranked as any other page is: no entry text, no number of matches. None
+    of this gives the register any other surface, points an agent to read it, or gives it
+    any weight in choosing work. One check is admitted: a validator we ship may report, as
+    an advisory and never a failure, an entry whose path no longer exists in the project,
+    naming it by its path only, so that its path is corrected, or it is deleted as the
+    rule above allows: fixed or proved wrong. A missing path proves neither; where the
+    agent cannot show which, it asks the owner. Any stronger form is ruled under the
+    ceremony Non-Goal. It reports nothing else about the register — no count, no age, no
+    entry whose path exists, nothing about what an entry says.
   
   What separates this from the tracker that stays out is how units come to exist: a
   unit here is a document the methodology already requires (a workstream's resume
@@ -382,11 +397,16 @@ it puts the amendment question to the owner first.
   ANALYSIS whose own frontmatter says `IN_PROGRESS`; the generated manifest, an
   inventory ordered for lookup; a read-only view showing every analysis grouped by its
   declared status; a register line saying a cleanup job misses the files of deleted chats,
-  with its evidence, found by unit F-12. Out: that view with a "ready next" column, an assignee, a due date,
+  with its evidence, found by unit F-12; that register rendered whole as its own page,
+  reached from the docs site's main navigation by the words "Known defects"; the site's
+  search returning that page by its name. Out: that view with a "ready next" column, an assignee, a due date,
   a priority order, a count per status, an "open only" filter, or a button that
   changes, claims or starts a unit; that register line with `P1`, `@bob`, `due:`, a status,
   a count of the entries, a wish or a planned feature filed as a defect, or a routine that
-  reads the register at session start.
+  reads the register at session start; that page with the number of entries beside its
+  name, its entries sorted by date or by place other than the file's, a mark for entries
+  new since a visit, a link named "Open defects" or always shown in red, a search result
+  quoting an entry, or an orientation line pointing to the register.
 - **One triage authority per kind of work.** Exactly one thing may classify any
   given change. A second authority over work something here already governs is out —
   whether it arrives as a sibling skill, as a mode or profile inside an existing one,
@@ -570,6 +590,19 @@ superseded drafts inside the entries below describe text **not in the current
 document** — a cold reader applies what the sections above state, never a rule an
 entry says was once drafted.
 
+- **v13 — 2026-12-19, APPROVED by Antonio Pinto («Approvo»,
+  `audit/requests/REQUEST_defects_tab.md` R4; three blind rounds,
+  `solutions/PROPOSAL_vision_v13_defects_tab.md`).** Non-Goal 1, the known-defects register: besides one document
+  among the project's others, the docs site may render the register as its own page,
+  reached by one constant "Known defects" link in its main navigation and found by its
+  name in the site's search; nothing else about the register changes (no count, order,
+  mark, other surface, agent pointer or weight in choosing work). Owner request
+  2026-12-19 (`audit/requests/REQUEST_defects_tab.md` R1: «known defects sono davvero
+  nascosti.. in Documents»; R2: «I difetti trovati hanno la stessa importanza delle
+  features»; R3: visibility only, not as work candidates). It advances the Goal "keep
+  understanding durable across sessions" and the team-lead Actor's "one source of
+  truth": what is known to be wrong is found as easily as what was built. Ruled apart
+  from F-115, which depends on it.
 - **v12 — 2026-12-18, APPROVED by Antonio Pinto («Approvo»,
   `audit/requests/REQUEST_skill_update_check.md` R4; the owner's choice to amend: R2; a first
   text approved in R3 and reworded after three blind rounds, `solutions/PROPOSAL_vision_v12_update_check.md`).

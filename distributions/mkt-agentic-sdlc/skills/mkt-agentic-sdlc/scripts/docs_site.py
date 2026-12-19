@@ -1131,6 +1131,9 @@ def audit_pages(docs):
     return out
 
 
+DEFECTS_PAGE = "audit/known_defects.md"
+
+
 def build(project, docs, name):
     lens = project_lens(project, name)
     kb = build_kb(docs)
@@ -1167,7 +1170,9 @@ def build(project, docs, name):
         "meta": {"generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
                  "git": bool(head), "commit": head, "changed": len(changed or []),
                  "docs_dir": name, "lens": lens, "units_page": units_page(lens),
-                 "has_kb": bool(kb), "has_sources": bool(kb and kb["sources"])},
+                 "has_kb": bool(kb), "has_sources": bool(kb and kb["sources"]),
+                 # the register's own page in the main navigation (Vision v13)
+                 "defects": DEFECTS_PAGE if DEFECTS_PAGE in pages else ""},
         "home": home, "work": work, "units": units, "rules": rules,
         "guides": build_guides(docs, pages), "tree": tree,
         "chronology": home["lately_all"], "search": search,
