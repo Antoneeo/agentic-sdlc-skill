@@ -69,3 +69,9 @@ Question put (agent, 2026-12-19): approve the F-113 design (`solutions/ANALYSIS_
 Question put (agent, 2026-12-19): merge `f113-update-check` into `main`, or leave the branch open?
 
 > Sì, fai il merge
+
+### R7 — 2026-12-19 — integrate origin/main into local main (owner)
+
+Question put (agent, 2026-12-19): merge `origin/main` (2 post-release audit commits) into local `main`, or leave it?
+
+> Sì, integra origin
