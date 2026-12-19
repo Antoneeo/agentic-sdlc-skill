@@ -24,6 +24,7 @@ scripts, because a page opened from disk cannot fetch JSON. All wording lives in
 strings.js; this file emits codes, never interface text.
 """
 import argparse
+import fnmatch
 import html
 import json
 import math
@@ -458,20 +459,49 @@ def vision_lead(body):
     return title, text, False
 
 
+LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
+
+
 def opening_paragraph(body):
+    """The first paragraph of prose after the title (F-114 FS6). Headings, HTML
+    comments, tables, fenced code, quotations and list items with their indented
+    continuation lines are skipped, each as a whole block -- so a reading guide that
+    opens with its `## Team` list (team.md) opens the home with the prose after it."""
     lines = body.split("\n")
     start = next((i + 1 for i, ln in enumerate(lines) if ln.startswith("# ")), 0)
-    para = []
-    for ln in lines[start:]:
-        if not ln.strip():
+    para, i, n = [], start, len(lines)
+    while i < n:
+        ln = lines[i]
+        s = ln.strip()
+        if not s:
             if para:
                 break
+            i += 1
             continue
-        if ln.startswith("#"):
-            if para:
-                break
+        if para and (s.startswith(("#", "|", ">", "```", "~~~", "<!--")) or LIST_ITEM.match(ln)):
+            break
+        if s.startswith("<!--"):
+            while i < n and "-->" not in lines[i]:
+                i += 1
+            i += 1
+            continue
+        if s.startswith(("```", "~~~")):
+            fence = s[:3]
+            i += 1
+            while i < n and not lines[i].strip().startswith(fence):
+                i += 1
+            i += 1
+            continue
+        if LIST_ITEM.match(ln):
+            i += 1
+            while i < n and lines[i].strip() and lines[i][:1].isspace() and not LIST_ITEM.match(lines[i]):
+                i += 1
+            continue
+        if s.startswith(("#", "|", ">")):
+            i += 1
             continue
         para.append(ln)
+        i += 1
     return "\n".join(para)
 
 
@@ -1006,19 +1036,80 @@ def orientation_sources(docs):
     return out
 
 
+# F-114: what the site shows and does not, one decision per kind of document, each with
+# its reason; the first matching pattern applies and `*` crosses `/`. Every docs-root
+# path a lens's own Markdown names must match a row (test_docs_site.Criterion16Coverage);
+# GUIDE_docs_site_coverage.md in the skill's repository says how to decide one.
+SITE_DECISIONS = (
+    ("reference/.sources/*", "excluded",
+     "Verbatim snapshots a guide cites, read on demand, never to orient."),
+    ("reference/.imported/*", "excluded",
+     "Imported material set aside, not in force until promoted."),
+    ("solutions/harness_*", "excluded", "Probes shipped with an analysis, not documents."),
+    ("memory/INDEX.md", "excluded",
+     "Generated from the same records the tree and the search are built from."),
+    ("strategic/features_history.md", "excluded",
+     "Generated from the analyses' own fields, which the features page shows."),
+    ("corpus/INDEX.md", "excluded",
+     "Generated from the source sidecars, which the sources page shows."),
+    ("corpus/given/*.meta.md", "shown", "Each source sidecar is shown as its source's own page."),
+    ("README.md", "shown", "The reading guide the agent reads first at orientation."),
+    ("INDEX.md", "shown", "The canonical manifest the agent reads at orientation."),
+    ("audit/handoff.md", "shown", "The workstream registry the agent reads at orientation."),
+    ("audit/HANDOFF_*.md", "shown", "A workstream's resume notes, read on resuming it."),
+    ("audit/project_notes.md", "shown", "Project-wide notes read at orientation."),
+    ("audit/audit_plan.md", "shown",
+     "The map of the project's areas and their state, read by the architect pass before a design."),
+    ("audit/known_defects.md", "shown",
+     "Read for the place a change reaches; shown as the file itself only (Vision v10)."),
+    ("audit/leases.md", "shown",
+     "The coordinating session and its leases, read on resuming coordinated work."),
+    ("audit/INVENTORY_exclusions.md", "shown",
+     "The files the knowledge base never examined, read before intake."),
+    ("audit/requests/*", "shown", "The owner's words a unit cites, read on resuming it."),
+    ("audit/reviews/*", "shown",
+     "The review log and the reports its rows cite, read on resuming a review."),
+    ("reference/INDEX.md", "shown", "The guide router the agent reads at orientation."),
+    ("topics/INDEX.md", "shown",
+     "The topic index the agent reads to answer from the knowledge base."),
+) + tuple((folder + "/*", "shown", "In the shared memory catalog the agent consults.")
+          for folder in ("vision", "reference", "architecture", "functional", "strategic",
+                         "solutions", "topics", "corpus/notes", "research", "strategy",
+                         "tactics", "deliverables", "spikes"))
+
+
+def site_decision(rel):
+    """(verdict, reason) of the first SITE_DECISIONS row matching the docs-relative
+    path, or None when no row decides it."""
+    for pattern, verdict, reason in SITE_DECISIONS:
+        if fnmatch.fnmatchcase(rel, pattern):
+            return verdict, reason
+    return None
+
+
+def shown_on_site(rel):
+    d = site_decision(rel)
+    return bool(d) and d[0] == "shown"
+
+
 def audit_pages(docs):
-    """Documents the agent reads that have a page but no place in the tree (R23)."""
+    """Documents the agent reads outside the shared memory catalog: the orientation
+    sources, the topic index, and the `audit/` documents decided shown (F-114), each
+    confined to the docs root as the catalog is."""
     out = []
     oriented = [r for r in orientation_sources(docs).values() if r]
-    for rel in oriented + ["topics/INDEX.md", "audit/project_notes.md", "audit/reviews/REVIEW_LOG.md"]:
-        if (docs / rel).is_file():
+    for rel in oriented + ["topics/INDEX.md"]:
+        if (docs / rel).is_file() and sdlc_core._memory_safe(docs, docs / rel):
             out.append(rel)
-    aud = docs / "audit"
-    if aud.is_dir():
-        out += ["audit/" + p.name for p in sorted(aud.glob("HANDOFF_*.md"))]
-        req = aud / "requests"
-        if req.is_dir():
-            out += ["audit/requests/" + p.name for p in sorted(req.glob("*.md"))]
+    for folder in ("audit", "audit/requests", "audit/reviews"):
+        d = docs / folder
+        if not d.is_dir() or not sdlc_core._memory_safe(docs, d):
+            continue
+        for p in sorted(d.glob("*.md")):
+            rel = folder + "/" + p.name
+            if (p.is_file() and shown_on_site(rel) and rel not in out
+                    and sdlc_core._memory_safe(docs, p)):
+                out.append(rel)
     return out
 
 
@@ -1030,6 +1121,9 @@ def build(project, docs, name):
     paths = [r[0] for r in catalog]
     pages = {}
     for rel in sorted(set(paths + audit_pages(docs))):
+        decided = site_decision(rel)
+        if decided and decided[0] == "excluded":
+            continue
         page = doc_page(docs, rel, fact_ids)
         if page is not None:
             pages[rel] = page
@@ -1038,7 +1132,8 @@ def build(project, docs, name):
               for rel, p in sorted(pages.items())]
 
     tree = {}
-    for rel in paths:
+    # the shared memory catalog, plus the audit documents with a page (F-114 R4)
+    for rel in sorted(set(paths) | {r for r in pages if r.startswith("audit/")}):
         if rel in pages:
             tree.setdefault(posixpath.dirname(rel), []).append(
                 {"path": rel, "title": pages[rel]["title"]})

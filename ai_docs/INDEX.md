@@ -27,6 +27,7 @@ not manifested here.
 
 | Document | Status | Description |
 |---|---|---|
+| `reference/GUIDE_docs_site_coverage.md` | CURRENT | Consult when a change makes a lens name, rename or remove a docs-root document, or adds a register, folder or section the agent reads — and whenever the docs... |
 | `reference/GUIDE_hooks.md` | CURRENT | Consult before changing hook installation, ownership, Codex event normalization or client diagnostics. |
 | `reference/GUIDE_release.md` | CURRENT | How to release a new version of the skill package (npm + git tag + main merge). Consult before any version bump, tag or publish. |
 | `reference/GUIDE_shared_project_memory.md` | CURRENT | Consult before changing shared-memory discovery, docs-root resolution, or validator composition across the four distributions. |

@@ -1027,17 +1027,23 @@ class Traversal(unittest.TestCase):
 
 class Documents(SiteCase):
 
-    def test_the_tree_is_the_catalogs_list(self):
+    def test_the_tree_is_the_catalog_and_the_audit_documents_shown(self):
+        """F-114 R4: the shared memory catalog, plus the audit documents with a page."""
         tree = self.data(self.kb, "core")["tree"]
         listed = sorted(e["path"] for folder in tree for e in folder["docs"])
-        catalog = sorted(r[0] for r in knowledge.memory_records(self.kb / "ai_docs"))
-        self.assertEqual(listed, catalog)
-
-    def test_audit_documents_have_pages_but_are_not_in_the_tree(self):
         docs = self.data(self.kb, "docs")
+        catalog = [r[0] for r in knowledge.memory_records(self.kb / "ai_docs")]
+        audit = [p for p in docs if p.startswith("audit/")]
+        self.assertEqual(listed, sorted(set(catalog + audit)))
+
+    def test_audit_documents_have_pages_and_tree_lines(self):
+        docs = self.data(self.kb, "docs")
+        tree = self.data(self.kb, "core")["tree"]
+        listed = {e["path"] for folder in tree for e in folder["docs"]}
         for rel in ("audit/requests/REQUEST_ingest.md", "audit/reviews/REVIEW_LOG.md",
                     "audit/project_notes.md", "audit/HANDOFF_ingest.md"):
             self.assertIn(rel, docs)
+            self.assertIn(rel, listed)
 
     def test_frontmatter_shown_as_labels_and_body_formatted(self):
         page = self.data(self.kb, "docs")["solutions/ANALYSIS_ingest.md"]
@@ -1296,6 +1302,153 @@ class GitIgnoreEntry(unittest.TestCase):
             code, text = run(self.project, "--out", str(Path(d) / "site"))
             self.assertEqual(code, 0, text)
             self.assertFalse((self.project / ".gitignore").exists())
+
+
+# --------------------------------------------------------------- F-114 coverage
+
+DOC_FOLDERS = ("audit", "solutions", "vision", "reference", "strategic", "architecture",
+               "functional", "topics", "corpus", "research", "strategy", "tactics",
+               "deliverables", "spikes", "memory")
+NAMED_PATH = re.compile(r"`(?:ai_docs/|mkt_docs/|<docs>/)?((?:%s)/[^`\s]*\.md)`"
+                        % "|".join(DOC_FOLDERS))
+NAMED_HEADING = re.compile(r"^## (?:ai_docs/|mkt_docs/)?((?:%s)/\S*\.md)(?=\s|$)"
+                           % "|".join(DOC_FOLDERS), re.M)
+
+
+def named_doc_paths(skill_dir=None):
+    """{instantiated path: the pattern as written} for every docs-root `.md` path the
+    lens's own shipped Markdown names in backticks or as the start of a `##` heading --
+    this lens, whichever it is. A bare file name is not seen."""
+    out = {}
+    for f in sorted(Path(skill_dir or HERE.parent).glob("*.md")):
+        text = f.read_text(encoding="utf-8").replace("\r\n", "\n")
+        for tok in NAMED_PATH.findall(text) + NAMED_HEADING.findall(text):
+            rel = re.sub(r"\[[^\]]*\]|<[^>]*>", "x", tok).replace("**", "x/x").replace("*", "x")
+            out.setdefault(rel, tok)
+    return out
+
+
+class Criterion16Coverage(unittest.TestCase):
+    """F-114: every document the lens names has one site decision -- shown, or excluded
+    with its reason (GUIDE_docs_site_coverage.md in the skill's repository: how to decide)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="docs_site_cov_")
+        cls.project = build_code(Path(cls.tmp) / "p")
+        cls.named = named_doc_paths()
+        docs = cls.project / "ai_docs"
+        for rel in cls.named:
+            if not (docs / rel).exists():
+                write(docs, rel, "# %s\n\nA document.\n" % rel)
+        write(docs, "audit/known_defects.md", "# Known defects\n\n"
+              "- `src/a.py` `f` - Defectline returns None - found by F-001, 2026-04-03\n")
+        write(docs, "audit/leases.md", "# Leases\n\ncoordinator Leaseline\n")
+        write(docs, "audit/reviews/REVIEW_api.md", "# Review of api\n\nPASS.\n")
+        write(docs, "audit/scratch_undecided.md", "# Not decided\n")
+        cls.core, cls.pages, cls.kb = docs_site.build(cls.project, docs, "ai_docs")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def shown(self, rel):
+        if rel in self.pages:
+            return True
+        m = re.match(r"^corpus/given/(.+)\.meta\.md$", rel)
+        return bool(m and self.kb and m.group(1) in self.kb.get("sources", {}))
+
+    def test_the_lens_names_documents(self):
+        self.assertIn("audit/known_defects.md", self.named)
+
+    def test_every_named_document_has_a_site_decision(self):
+        undecided = sorted(r for r in self.named if docs_site.site_decision(r) is None)
+        self.assertEqual(undecided, [], "documents this lens names with no row in "
+                         "docs_site.SITE_DECISIONS; decide each with "
+                         "GUIDE_docs_site_coverage.md: %s" % undecided)
+
+    def test_a_document_decided_shown_has_its_page(self):
+        missing = sorted(r for r in self.named if docs_site.site_decision(r)
+                         and docs_site.site_decision(r)[0] == "shown" and not self.shown(r))
+        self.assertEqual(missing, [], "decided shown but no page: %s" % missing)
+
+    def test_a_document_decided_excluded_has_no_page(self):
+        for rel in self.named:
+            d = docs_site.site_decision(rel)
+            if d and d[0] == "excluded":
+                self.assertNotIn(rel, self.pages, rel)
+
+    def test_every_decision_gives_its_reason_in_a_sentence(self):
+        for pattern, verdict, reason in docs_site.SITE_DECISIONS:
+            self.assertIn(verdict, ("shown", "excluded"), pattern)
+            self.assertRegex(reason, r"^[A-Z].*\.$", pattern)
+            self.assertGreaterEqual(len(reason.split()), 4, pattern)
+
+    def test_audit_documents_shown_are_in_the_tree(self):
+        listed = {d["path"] for f in self.core["tree"] for d in f["docs"]}
+        for rel in ("audit/known_defects.md", "audit/leases.md", "audit/audit_plan.md",
+                    "audit/reviews/REVIEW_api.md", "audit/requests/REQUEST_x.md"):
+            self.assertIn(rel, self.pages, rel)
+            self.assertIn(rel, listed, rel)
+        folders = [f["folder"] for f in self.core["tree"]]
+        self.assertEqual(folders, sorted(folders))
+
+    def test_an_undecided_audit_document_is_not_shown(self):
+        self.assertIsNone(docs_site.site_decision("audit/scratch_undecided.md"))
+        self.assertNotIn("audit/scratch_undecided.md", self.pages)
+
+    def test_the_defects_register_and_the_leases_are_only_documents(self):
+        home = json.dumps(self.core["home"]) + json.dumps(self.core["work"])
+        for word in ("Defectline", "Leaseline"):
+            self.assertNotIn(word.lower(), home.lower())
+        self.assertFalse([e for e in self.core["chronology"]
+                          if e.get("path") in ("audit/known_defects.md", "audit/leases.md")])
+        hits = [s["path"] for s in self.core["search"] if "defectline" in s["n"]]
+        self.assertEqual(hits, ["audit/known_defects.md"])
+        self.assertIn("Defectline", self.pages["audit/known_defects.md"]["html"])
+
+    def test_an_audit_file_the_guard_refuses_is_not_shown(self):
+        """FS2/T2: audit pages pass sdlc_core._memory_safe, as the catalog does."""
+        docs = self.project / "ai_docs"
+        real = sdlc_core._memory_safe
+        refused = (docs / "audit" / "project_notes.md").resolve()
+        sdlc_core._memory_safe = lambda root, path: (
+            Path(path).resolve() != refused and real(root, path))
+        try:
+            _core, pages, _kb = docs_site.build(self.project, docs, "ai_docs")
+        finally:
+            sdlc_core._memory_safe = real
+        self.assertNotIn("audit/project_notes.md", pages)
+        self.assertIn("audit/handoff.md", pages)
+
+    @unittest.skipUnless(hasattr(os, "symlink"), "no symlinks")
+    def test_an_audit_link_out_of_the_docs_root_is_not_shown(self):
+        with tempfile.TemporaryDirectory() as d:
+            project = build_code(Path(d) / "p")
+            outside = write(d, "outside.md", "# Outside\n\nOUTSIDE-BODY\n")
+            link = project / "ai_docs" / "audit" / "leases.md"
+            try:
+                os.symlink(outside, link)
+            except OSError:
+                self.skipTest("symlinks not permitted")
+            _core, pages, _kb = docs_site.build(project, project / "ai_docs", "ai_docs")
+            self.assertNotIn("audit/leases.md", pages)
+
+
+class HomeOpening(unittest.TestCase):
+    """F-114 FS6: the home opens with the reading guide's first prose paragraph."""
+
+    def test_a_team_list_and_a_comment_are_skipped(self):
+        body = ("# Docs \u2014 reading guide\n\n## Team\n<!-- source: x -->\n- Members: two.\n"
+                "- Reserved to the owner: the Vision, and\n  who may start other sessions.\n"
+                "\n> A quote.\n\n```\ncode\n```\n\nMust-reads for this repository, in order.\n")
+        self.assertEqual(docs_site.opening_paragraph(body), "Must-reads for this repository, in order.")
+
+    def test_no_prose_gives_an_empty_opening(self):
+        self.assertEqual(docs_site.opening_paragraph("# T\n\n## A\n- one\n| a |\n"), "")
+
+    def test_a_paragraph_after_the_title_stays_the_opening(self):
+        self.assertEqual(docs_site.opening_paragraph("# T\n\nFirst.\n\nSecond.\n"), "First.")
 
 
 if __name__ == "__main__":

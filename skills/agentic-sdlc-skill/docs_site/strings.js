@@ -173,6 +173,9 @@ window.DOCS_SITE_STRINGS = {
   folder_topics: "Topics",
   folder_corpus_notes: "Notes",
   folder_memory: "Catalog",
+  folder_audit: "Records kept along the way",
+  folder_audit_requests: "Requests",
+  folder_audit_reviews: "Reviews",
 
   map_title: "Map",
   map_why: "Topics, sized by how many facts each holds and coloured by area.",
