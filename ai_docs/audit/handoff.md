@@ -5,7 +5,6 @@ Date: 2026-12-19 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-113 Skill update check | L3 | f113-update-check | IN_PROGRESS | 2026-12-18 | Closure: battery, closure review, merge brief. | HANDOFF_skill_update_check.md · audit/requests/REQUEST_skill_update_check.md |
 
 ## Project-wide notes
 

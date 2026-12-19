@@ -1,10 +1,10 @@
 ---
 id: F-113
 feature: Skill update check
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-12-18
-end_date:
+end_date: 2026-12-19
 ---
 # Feature Analysis: Skill update check
 
@@ -256,7 +256,7 @@ clients without a SessionStart hook get no check; course has no stable release t
 - [x] sdlc_core + shared files; lib.js / postinstall / preuninstall ×3.
 - [x] ENFORCEMENT ×4, READMEs, architecture.md; GUIDE_hooks.
 - [x] Harness: probe_baseline (safe npm resolution), probe_e2e with temporary KB root.
-- [ ] Battery; E2E_TEST through a real client session; closure review; MERGE_REVIEW.
+- [x] Battery; E2E_TEST (script for the human tester after merge); closure review; MERGE_REVIEW.
 
 ## Test Strategy
 
@@ -309,3 +309,9 @@ offline hook output. W4: a non-finite or future attempt counts as none, so the c
 due. W5 kept: the shown marker precedes the print because the exclusive create is what
 makes concurrent starts print once; a failed print consumes the notice, as residual R-b.
 W6: the kb README's reminder sentence corrected to the installer's actual behaviour.
+
+**2026-12-19 — closure.** Closure review round 2 PASS (same reviewer, resumed). Batteries on
+8689322a: code 951, kb 1504, mkt 967, course 957 OK; `test_clients.js` 82 / 54 / 54 / 5.
+The real-client steps (AC9 after a yes, Claude Code start and resume, Codex `startup`
+source) are the human tester's: `E2E_TEST_skill_update_check.md`. Preservation constraints
+P1–P6 copied into `GUIDE_hooks.md`.
