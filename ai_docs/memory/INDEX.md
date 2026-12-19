@@ -186,6 +186,7 @@ Regenerate with the installed validator's index command. Paths are relative to t
 | solutions/MERGE_REVIEW_ceremony_sizing.md | code |  | Merge review: the reviewer is resumed between rounds | ede76c2fe233f8f022ebdff2bab23da7e1d24a724f260f734b72c156ccd8ffea |
 | solutions/MERGE_REVIEW_codex_hooks.md | code |  | Integration brief: Codex hook parity | f7df96b9404ceea0148d62e8cb60b5a72a6561c4f9d48b379b747f6cde2154f3 |
 | solutions/MERGE_REVIEW_coordinator_delegates.md | code |  | Merge review: the coordinator does not do a part's work | 60e2264a5b0f6def029d1dd0052bb35ec8f09bdbc8219b524c46cf849f811172 |
+| solutions/MERGE_REVIEW_docs_site_coverage.md | code |  | Merge review: Docs site coverage | d68e383e8e23575f14d91fc4a52818a529e301818833275e6dbc1699fe46a7cc |
 | solutions/MERGE_REVIEW_family_hook_wiring.md | code |  | Merge review: per-turn reminder on single- and multi-lens installs | b241140c4565c25e142c5c26ca2504c91b27716c7232ce6070faae0f538236f9 |
 | solutions/MERGE_REVIEW_finding_scope.md | code |  | Merge review: how far a fix reaches for a defect that predates the change | 09836f4238b6129d14ef643356c9fe62d1bcbea99856fc3e238e5774cfbfe9db |
 | solutions/MERGE_REVIEW_guide_verdict_check.md | code |  | Merge review: Guide verdict check before edits | 62974b0a60ddac8b2fea750958ea65780f2d033ea6a58dc2a6081d7046f56ecb |
