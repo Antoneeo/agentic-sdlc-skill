@@ -1,5 +1,5 @@
 # Project Vision
-Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17**, **v10 amendment 2026-11-21**, **v11 amendment 2026-12-05**)
+Status: APPROVED (by Antonio Pinto — v6 2026-07-27, v7 amendment 2026-07-31, v8 amendment 2026-08-01, **v9 amendment 2026-10-17**, **v10 amendment 2026-11-21**, **v11 amendment 2026-12-05**, **v12 amendment 2026-12-18**)
 
 *Binding authority for the Vision Gate. Provenance and revision history at the end of this document.*
 
@@ -73,7 +73,9 @@ restated in each task, so an agent starting with no prior context inherits the
 project's model instead of rebuilding it or copying it forward by hand.
 
 Every skill in the family delivers all of this from the filesystem alone: no
-service, no account, no network of its own. **devPNT** — a separate product that adds governed
+service, no account, and no network for any capability it provides. The only
+network use it may make is bounded by the user's guarantee, and offline the skill is
+complete and silent. **devPNT** — a separate product that adds governed
 storage, versioned proposals with human approval, semantic analysis and
 independent reviewers — may be layered on top to strengthen it, and must never be
 required for the skill to be complete.
@@ -193,7 +195,23 @@ Enumerated consequences, so the guarantee is applied and not interpreted:
 - **The skill itself requires no network, no account and no remote service.**
   devPNT may use all three for what it adds; the skill's own capabilities may not
   depend on them. (Which agent client the user runs is their own choice and out of
-  scope for this rule.)
+  scope for this rule.) One exception, closed: the family may ask,
+  at most once a day per machine, one request per installed skill of this family, through
+  the user's own package manager and the registry it is configured to use, with no
+  credential of ours, whether a newer release of that skill is published. It sends nothing
+  else; nothing we ship, operate or read receives, counts or is told of the request. Only
+  the highest published stable release (no prerelease) is used, compared and shown as
+  major.minor.patch numbers only; no other content of the answer, build text included,
+  reaches the user or the agent, and the numbers are used only to tell the user that a
+  newer release exists, in one constant line we ship naming the skill, the installed and
+  the newer numbers and asking yes or no — nothing else the skill does depends on them.
+  The check is on by default and the user can turn it off. The question is put at the
+  start of a session, never inside a change's steps, at most once per newer release; a no
+  stands until a newer one is published, and the session's work never waits on the
+  answer. Nothing the skill does is delayed by the request, and a failed or refused
+  request changes nothing. No release is downloaded before the user's yes to that update,
+  given in the session; the install that follows is the user's package manager acting on
+  that yes, not a call of the skill (v12).
 - **devPNT is never the only way to obtain an outcome the user's own data can give
   them**, and removing devPNT never strands a document.
 - **What removing devPNT does cost is exactly what payment bought**: the genuinely
@@ -552,6 +570,14 @@ superseded drafts inside the entries below describe text **not in the current
 document** — a cold reader applies what the sections above state, never a rule an
 entry says was once drafted.
 
+- **v12 — 2026-12-18, APPROVED by Antonio Pinto («Approvo»,
+  `audit/requests/REQUEST_skill_update_check.md` R4; the owner's choice to amend: R2; a first
+  text approved in R3 and reworded after three blind rounds, `solutions/PROPOSAL_vision_v12_update_check.md`).
+  The North Star's «no network of its own» and the user's guarantee admit one closed
+  exception: a once-a-day check, through the user's own package manager, for a newer
+  stable release of an installed family skill, told in one constant line and installed only
+  on the user's yes. Justified by the Goal «installable, upgradable and maintainable»; no
+  field incident on record.
 - **v11 — 2026-12-05, APPROVED by Antonio Pinto («Approvo»,
   `audit/requests/REQUEST_capability_wide_view.md` R32; the owner's reading of a Non-Goal:
   R26, R30, R31; a first text approved in R27 and reworded after the blind rounds). States what a Non-Goal does:

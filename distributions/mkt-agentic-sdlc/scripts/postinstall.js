@@ -3,7 +3,7 @@
 const fs = require('fs');
 const {
   SKILL_SOURCE, CLIENTS, attributionStatement, clientDetected, skillTarget, copyRecursive,
-  wireGlobalOrientHook, wireGlobalRemindHook, detectPython,
+  wireGlobalOrientHook, wireGlobalRemindHook, wireGlobalUpdateHook, detectPython,
 } = require('./lib');
 
 function installSkill(client) {
@@ -71,6 +71,17 @@ for (const client of CLIENTS) {
           console.log('🔗 Per-turn protocol reminder wired for every project on this machine');
           console.log(`   (${rr.target}). One constant line per prompt; remove that hook`);
           console.log('   entry to opt out — it will not be re-added.');
+        }
+      } catch (e) { /* never fail the install for a convenience */ }
+      // F-113: the daily update check (Vision v12). One entry for the whole
+      // family. Owner-accepted cost: REQUEST_skill_update_check.md R4, r82.
+      try {
+        const ru = wireGlobalUpdateHook({ client, python: detectPython() });
+        if (ru.code === 'wired') {
+          console.log('🔗 Daily update check wired for every project on this machine');
+          console.log(`   (${ru.target}). Once a day your npm asks its registry whether a newer`);
+          console.log('   release of an installed skill exists; nothing installs without your yes.');
+          console.log('   Turn it off with: update-check off — or remove that hook entry.');
         }
       } catch (e) { /* never fail the install for a convenience */ }
     }

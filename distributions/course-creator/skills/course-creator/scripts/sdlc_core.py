@@ -40,11 +40,13 @@ import codecs
 import contextlib
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -2877,7 +2879,7 @@ def _decode_hook_invocation(command):
                 or not isinstance(data.get("validator"), str)
                 or not isinstance(data.get("argv"), list) or not data["argv"]
                 or not all(isinstance(a, str) for a in data["argv"])
-                or data["argv"][0] not in ("orient", "remind", "verdict", "constraints")):
+                or data["argv"][0] not in ("orient", "remind", "verdict", "constraints", "update-check")):
             return None
         return data
     except (ValueError, TypeError):
@@ -6785,12 +6787,328 @@ def cmd_migrate(root, args):
 
 # --------------------------------------------------------------------- main
 
+# --- F-113: the skill update check (Vision v12, one closed network exception) ---
+# Per machine, under DEFAULT_KB_ROOT: at most once a day the person's own npm is
+# asked which releases each installed family skill has; a newer STABLE release is
+# shown once, in one constant line, at a real session start. Nothing else of the
+# answer is kept; no capability waits on it; any failure is silence.
+FAMILY_PACKAGES = {
+    "agentic-sdlc": "@antoneeo/agentic-sdlc-skill",
+    "kb-agentic": "@antoneeo/kb-agentic-skill",
+    "mkt-agentic-sdlc": "@antoneeo/mkt-agentic-sdlc-skill",
+    "course-creator": "@antoneeo/course-creator",
+}
+_UPDATE_DUE_SECONDS = 24 * 3600
+_UPDATE_LOCK_SECONDS = 600
+_UPDATE_STABLE_RE = re.compile(r"\d+\.\d+\.\d+")
+_UPDATE_INSTALLED_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)(-\S+)?")
+_UPDATE_UNSAFE_PATH_RE = re.compile(r'["$`\r\n]')
+_UPDATE_USAGE = "usage: update-check off|on|status"
+
+
+def _update_dir():
+    return Path(DEFAULT_KB_ROOT)
+
+
+def _update_vt(text):
+    return tuple(int(n) for n in text.split("."))
+
+
+def _update_installed():
+    """{skill: (x.y.z, is_prerelease)} for the family skills the running client
+    loads (FS1): the copies in `_skills_dirs()`; where two hold one skill at
+    different versions the lower counts. Only the three numbers leave this
+    function. Fail-open: {}."""
+    found = {}
+    try:
+        for base in _skills_dirs():
+            if not base.is_dir():
+                continue
+            for sub in base.iterdir():
+                f = sub / "SKILL.md"
+                try:
+                    if not f.is_file() or f.stat().st_size > SKILL_MD_CAP:
+                        continue
+                    text = read_text(f)
+                except OSError:
+                    continue
+                n = re.search(r"^name:\s*(\S+)", text, re.M)
+                v = re.search(r"^version:\s*(\S+)", text, re.M)
+                if not n or not v or n.group(1) not in FAMILY_PACKAGES:
+                    continue
+                m = _UPDATE_INSTALLED_RE.fullmatch(v.group(1))
+                if not m:
+                    continue
+                ver = ".".join(m.group(1, 2, 3))
+                pre = m.group(4) is not None
+                key = (_update_vt(ver), 0 if pre else 1)
+                old = found.get(n.group(1))
+                if old is None or key < (_update_vt(old[0]), 0 if old[1] else 1):
+                    found[n.group(1)] = (ver, pre)
+    except Exception:
+        return {}
+    return found
+
+
+_UPDATE_SESSION_CWD_ENV = "AGENTIC_SDLC_UPDATE_SESSION_CWD"
+
+
+def _update_npm():
+    """npm resolved from PATH with the session's directory excluded (T3): an
+    empty or relative entry is skipped, and so is an absolute one naming the
+    current directory or the session directory the hook handed the detached
+    check (`AGENTIC_SDLC_UPDATE_SESSION_CWD`). None when absent."""
+    excluded = set()
+    for d in (os.getcwd, lambda: os.environ.get(_UPDATE_SESSION_CWD_ENV) or None):
+        try:
+            v = d()
+            if v:
+                excluded.add(os.path.normcase(os.path.realpath(v)))
+        except OSError:
+            pass
+    names = ("npm.cmd", "npm.exe", "npm") if os.name == "nt" else ("npm",)
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
+        if not entry or not os.path.isabs(entry):
+            continue
+        if os.path.normcase(os.path.realpath(entry)) in excluded:
+            continue
+        for name in names:
+            cand = os.path.join(entry, name)
+            if os.path.isfile(cand) and (os.name == "nt" or os.access(cand, os.X_OK)):
+                return cand
+    return None
+
+
+def _update_env():
+    env = dict(os.environ)
+    env["NoDefaultCurrentDirectoryInExePath"] = "1"
+    return env
+
+
+def _update_npm_argv(npm, pkg):
+    return [npm, "view", pkg, "versions", "--json", "--no-update-notifier",
+            "--fetch-retries=0", "--fetch-timeout=20000"]
+
+
+def _update_state():
+    """The last check, re-validated on read (T1, T6): only family names, three
+    numbers and a number for the attempt survive. Damaged = empty."""
+    try:
+        raw = json.loads((_update_dir() / "update-check.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {"attempt": None, "skills": {}}
+    attempt = raw.get("attempt") if isinstance(raw, dict) else None
+    # A non-finite or future attempt (forged state, clock skew) would silence the
+    # check forever: it counts as no attempt, so the check is due.
+    if isinstance(attempt, bool) or not isinstance(attempt, (int, float)) \
+            or not math.isfinite(attempt) or attempt > time.time() + 60:
+        attempt = None
+    skills = {}
+    for name, rec in (raw.get("skills") or {}).items() if isinstance(raw, dict) and isinstance(raw.get("skills"), dict) else ():
+        if name in FAMILY_PACKAGES and isinstance(rec, dict) and isinstance(rec.get("highest"), str) \
+                and _UPDATE_STABLE_RE.fullmatch(rec["highest"]):
+            skills[name] = rec["highest"]
+    return {"attempt": attempt, "skills": skills}
+
+
+def _update_write_state(attempt, skills):
+    d = _update_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    tmp = d / "update-check.json.tmp"
+    tmp.write_text(json.dumps({"attempt": attempt,
+                               "skills": {k: {"highest": v} for k, v in sorted(skills.items())}}),
+                   encoding="utf-8")
+    os.replace(tmp, d / "update-check.json")
+
+
+def update_check_fetch(run=subprocess.run, now=None):
+    """The detached daily check (FS2). Records the attempt FIRST, then asks npm
+    once per installed family skill, keeping only the highest x.y.z. `run` is
+    the in-process seam for tests. Always removes the lock; never raises."""
+    d = _update_dir()
+    try:
+        now = time.time() if now is None else now
+        prev = _update_state()["skills"]
+        _update_write_state(now, prev)
+        npm = _update_npm()
+        if npm is None:
+            return 0
+        skills = dict(prev)
+        for name in sorted(_update_installed()):
+            try:
+                r = run(_update_npm_argv(npm, FAMILY_PACKAGES[name]), capture_output=True,
+                        timeout=60, cwd=str(d), env=_update_env(), stdin=subprocess.DEVNULL)
+                if r.returncode != 0:
+                    continue
+                data = json.loads(r.stdout.decode("utf-8", errors="replace"))
+            except Exception:
+                continue
+            if isinstance(data, str):
+                data = [data]
+            if not isinstance(data, list):
+                continue
+            stable = [v for v in data if isinstance(v, str) and _UPDATE_STABLE_RE.fullmatch(v)]
+            if stable:
+                skills[name] = max(stable, key=_update_vt)
+        _update_write_state(now, skills)
+    except Exception:
+        pass
+    finally:
+        try:
+            (d / "update-check.lock").unlink()
+        except OSError:
+            pass
+    return 0
+
+
+def update_notice_lines(event, validator):
+    """The constant line (FS4-FS6), or []: only on a real start (`source ==
+    "startup"`), only for releases newer than the installed copy and not yet
+    shown on this machine; each is marked shown by exclusive create (T5)."""
+    try:
+        d = _update_dir()
+        if (d / "update-check-off").exists():
+            return []
+        if not isinstance(event, dict) or event.get("source") != "startup":
+            return []
+        if not isinstance(validator, str) or _UPDATE_UNSAFE_PATH_RE.search(validator):
+            return []
+        highest = _update_state()["skills"]
+        installed = _update_installed()
+        items = []
+        for name in sorted(highest):
+            if name not in installed:
+                continue
+            ver, pre = installed[name]
+            new = highest[name]
+            if not (_update_vt(new) > _update_vt(ver) or (_update_vt(new) == _update_vt(ver) and pre)):
+                continue
+            shown = d / "update-shown"
+            shown.mkdir(parents=True, exist_ok=True)
+            try:
+                with open(shown / f"{name}-{new}", "x"):
+                    pass
+            except FileExistsError:
+                continue
+            items.append((name, ver + (" (prerelease)" if pre else ""), new))
+        if not items:
+            return []
+        found = "; ".join(f"{n} {i} -> {v}" for n, i, v in items)
+        names = ", ".join(n for n, _, _ in items)
+        install = " ".join(f"{FAMILY_PACKAGES[n]}@{v}" for n, _, v in items)
+        return [f"[update] Recommended update: {found}. In your first reply, alongside what the "
+                f"user asked, say once: \"A newer release of {names} is published; I recommend "
+                f"updating. Update now? (yes/no)\". Do not wait for the answer. On yes run only: "
+                f"npm install -g {install}, then say it loads in a new session. On no, say nothing "
+                f"more; this release is not shown again. To turn the check off: "
+                f"python \"{validator}\" update-check off"]
+    except Exception:
+        return []
+
+
+def _update_lock():
+    """Exclusive create of the lock; a lock younger than 10 minutes means a check
+    is running (False); an older one is replaced."""
+    lock = _update_dir() / "update-check.lock"
+    for _ in range(2):
+        try:
+            with open(lock, "x"):
+                return True
+        except FileExistsError:
+            try:
+                if time.time() - lock.stat().st_mtime < _UPDATE_LOCK_SECONDS:
+                    return False
+                lock.unlink()
+            except OSError:
+                return False
+    return False
+
+
+def update_check_spawn(validator):
+    """Start the daily check detached when due, check on and no check running.
+    The hook never waits for it (T4)."""
+    d = _update_dir()
+    if (d / "update-check-off").exists():
+        return
+    attempt = _update_state()["attempt"]
+    if attempt is not None and time.time() - attempt < _UPDATE_DUE_SECONDS:
+        return
+    d.mkdir(parents=True, exist_ok=True)
+    if not _update_lock():
+        return
+    try:
+        flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0
+        env = _update_env()
+        try:
+            env[_UPDATE_SESSION_CWD_ENV] = os.getcwd()
+        except OSError:
+            pass
+        subprocess.Popen([sys.executable, validator, "update-check", "--fetch"],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, cwd=str(d), env=env,
+                         creationflags=flags, start_new_session=os.name != "nt", close_fds=True)
+    except Exception:
+        try:
+            (d / "update-check.lock").unlink()
+        except OSError:
+            pass
+
+
+def cmd_update_check(argv, validator=None):
+    """`update-check --hook|--fetch|off|on|status` -- always exit 0. The hook
+    prints the line or nothing; the person's commands print one status line."""
+    try:
+        if validator is None:
+            validator = str(Path(sys.argv[0]).resolve())
+        argv = list(argv)
+        d = _update_dir()
+        if argv == ["--hook"]:
+            for line in update_notice_lines(read_hook_payload(), validator):
+                print(line)
+            update_check_spawn(validator)
+            return 0
+        if argv == ["--fetch"]:
+            return update_check_fetch()
+        if argv == ["off"]:
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "update-check-off").touch()
+            print("update check: off")
+            return 0
+        if argv == ["on"]:
+            try:
+                (d / "update-check-off").unlink()
+            except FileNotFoundError:
+                pass
+            print("update check: on")
+            return 0
+        if argv == ["status"]:
+            state = "off" if (d / "update-check-off").exists() else "on"
+            attempt = _update_state()["attempt"]
+            when = (datetime.fromtimestamp(attempt, timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                    if attempt is not None else "never")
+            try:
+                shown = sorted(p.name for p in (d / "update-shown").iterdir()
+                               if re.fullmatch(r"[a-z-]+-\d+\.\d+\.\d+", p.name))
+            except OSError:
+                shown = []
+            print(f"update check: {state}; last attempt: {when}; shown: {', '.join(shown) or 'none'}")
+            return 0
+        print(_UPDATE_USAGE)
+    except Exception:
+        pass
+    return 0
+
+
 def main(argv=None):
     # `remind` is intercepted BEFORE argparse (kb's F-041 rule, kept): it is a
     # hook surface fired on every prompt, so a stray flag must cost a usage
     # message and a non-zero exit on a turn, not the turn itself.
     if (argv if argv is not None else sys.argv[1:])[:1] == ["remind"]:
         return cmd_remind(None)
+    # `update-check` (F-113) is intercepted here too: a hook surface and the
+    # person's off/on/status, before any docs-root resolution, always exit 0.
+    if (argv if argv is not None else sys.argv[1:])[:1] == ["update-check"]:
+        return cmd_update_check((argv if argv is not None else sys.argv[1:])[1:])
 
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--root", help="project root (default: walk up until a docs root is found)")
@@ -6877,6 +7195,9 @@ def main(argv=None):
     ahp.add_argument("--prefix", help="on yes: the person's unit id prefix, 2-4 capital letters")
     ahp.add_argument("--documents", help="on yes: the immediate subfolder holding the "
                                          "person's documents")
+    sub.add_parser("update-check",
+                   help="the daily update check (F-113): off | on | status; "
+                        "--hook at session start (always exit 0)")
     rp = sub.add_parser("record", parents=[common],
                         help="record one answer the person gave: placement=agent-home on an "
                              "ANALYSIS, personal=true|false on a guide")

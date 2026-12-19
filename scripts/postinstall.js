@@ -4,6 +4,7 @@ const fs = require('fs');
 const {
   SKILL_SOURCE, CLIENTS, attributionStatement, clientDetected, skillTarget, copyRecursive,
   wireGlobalOrientHook, wireGlobalRemindHook, wireGlobalVerdictHook, wireGlobalRecallHook,
+  wireGlobalUpdateHook,
   detectPython,
 } = require('./lib');
 
@@ -40,7 +41,8 @@ for (const client of CLIENTS) {
     if (client.key === 'codex' && installed) {
       const python = detectPython();
       for (const [name, wire] of [['orientation', wireGlobalOrientHook], ['reminder', wireGlobalRemindHook],
-        ['guide-verdict check', wireGlobalVerdictHook], ['constraint recall', wireGlobalRecallHook]]) {
+        ['guide-verdict check', wireGlobalVerdictHook], ['constraint recall', wireGlobalRecallHook],
+        ['update check', wireGlobalUpdateHook]]) {
         try {
           const result = wire({client, python});
           console.log(`Codex ${name}: ${result.code}${result.target ? ' (' + result.target + ')' : ''}.`);
@@ -83,6 +85,18 @@ for (const client of CLIENTS) {
           console.log('🔗 Constraint recall wired for every project on this machine');
           console.log(`   (${rc.target}). In an L3 unit, an edit of a file its constraints bind`);
           console.log('   shows them first; remove that hook entry to opt out — it will not be re-added.');
+        }
+        // F-113: the daily update check -- at a real session start, one line
+        // naming a newer stable release of an installed family skill; the agent
+        // asks once and installs only on the person's yes. The person's npm asks
+        // its configured registry at most once a day (Vision v12). Owner-accepted
+        // cost: REQUEST_skill_update_check.md R4, rulings.md r82.
+        const ru = wireGlobalUpdateHook({ client, python: detectPython() });
+        if (ru.code === 'wired') {
+          console.log('🔗 Daily update check wired for every project on this machine');
+          console.log(`   (${ru.target}). Once a day your npm asks its registry whether a newer`);
+          console.log('   release of an installed skill exists; nothing installs without your yes.');
+          console.log('   Turn it off with: update-check off — or remove that hook entry.');
         }
         const r = wireGlobalOrientHook({ client, python: detectPython() });
         if (r.code === 'wired') {

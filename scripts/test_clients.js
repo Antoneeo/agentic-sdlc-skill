@@ -1180,17 +1180,18 @@ test('F-085: postinstall wires and preuninstall removes the recall (child proces
 });
 
 // F-091: Codex uses its own user config; Claude retains its original format.
-test('F-091: Codex configures all four hooks without creating Claude settings', () => {
+test('F-091: Codex configures all five hooks without creating Claude settings', () => {
   gsandbox(({home, python}) => {
     const client = {key: 'codex', home};
-    for (const wire of [wireGlobalOrientHook, wireGlobalRemindHook, wireGlobalVerdictHook, wireGlobalRecallHook]) {
+    for (const wire of [wireGlobalOrientHook, wireGlobalRemindHook, wireGlobalVerdictHook, wireGlobalRecallHook,
+      require('./lib').wireGlobalUpdateHook]) {
       assert.strictEqual(wire({client, python}).code, 'wired');
     }
     const settings = readJson(path.join(home, 'hooks.json'));
-    assert.strictEqual(Object.values(settings.hooks).flatMap(g=>g.flatMap(x=>x.hooks)).length, 4);
+    assert.strictEqual(Object.values(settings.hooks).flatMap(g=>g.flatMap(x=>x.hooks)).length, 5);
     const labels = Object.values(settings.hooks).flatMap(g=>g.flatMap(x=>x.hooks)).map(h=>h.statusMessage);
     assert.ok(labels.every(label=>typeof label==='string' && label.length>20), 'consent titles must explain every hook');
-    assert.strictEqual(new Set(labels).size,4,'each hook must have its own purpose label');
+    assert.strictEqual(new Set(labels).size,5,'each hook must have its own purpose label');
     assert.ok(!fs.existsSync(path.join(home, 'settings.json')));
   });
 });
@@ -1224,7 +1225,7 @@ test('F-091: Codex repeats byte-identically and removal preserves foreign hooks'
 });
 
 test('F-091: every Codex hook remembers its own opt-out on update', () => {
-  for (const wire of [wireGlobalOrientHook,wireGlobalRemindHook,wireGlobalVerdictHook,wireGlobalRecallHook]) {
+  for (const wire of [wireGlobalOrientHook,wireGlobalRemindHook,wireGlobalVerdictHook,wireGlobalRecallHook,require('./lib').wireGlobalUpdateHook]) {
     gsandbox(({home,python}) => {
       const client={key:'codex',home}; wire({client,python});
       fs.writeFileSync(path.join(home,'hooks.json'),JSON.stringify({hooks:{}}));
@@ -1353,7 +1354,7 @@ test('F-091: retained native trust survives uninstall and reinstall', () => {
 // Derived from this distribution's own ENFORCEMENT.md, never a literal list.
 test('F-093: postinstall wires every hook its ENFORCEMENT.md declares wired by default', () => {
   const doc = fs.readFileSync(path.join(SKILL_SOURCE, 'ENFORCEMENT.md'), 'utf8');
-  const declared = [...doc.matchAll(/^### [^\n`]*`([a-z]+)[^`\n]*` \((\w+) -- wired by default\)/gm)]
+  const declared = [...doc.matchAll(/^### [^\n`]*`([a-z][a-z-]*)[^`\n]*` \((\w+) -- wired by default\)/gm)]
     .map((m) => ({ sub: m[1], event: m[2] }));
   assert.strictEqual(declared.length, (doc.match(/wired by default/g) || []).length,
     'every "wired by default" in ENFORCEMENT.md must be a parsable hook heading');
@@ -1370,6 +1371,87 @@ test('F-093: postinstall wires every hook its ENFORCEMENT.md declares wired by d
       .flatMap((g) => (Array.isArray(g.hooks) ? g.hooks : [g]))
       .some((h) => h && typeof h.command === 'string' && new RegExp(' ' + sub + '(\\s|$)').test(h.command))));
     assert.deepStrictEqual(missing, [], 'declared wired by default but not wired by postinstall');
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+// --- F-113: the daily update check (SessionStart, Vision v12) ----------------
+// A fifth constant-command spec: its own marker and opt-out, `; exit 0`, told
+// apart from the orient hook on the same event, removed by attribution.
+const { wireGlobalUpdateHook } = require('./lib');
+const updateEntries = (p) => {
+  if (!fs.existsSync(p)) return [];
+  const groups = ((readJson(p).hooks || {}).SessionStart) || [];
+  return groups.flatMap((g) => (Array.isArray(g.hooks) ? g.hooks : [g]).map((h) => ({ g, h })))
+    .filter(({ h }) => h && typeof h.command === 'string' && / update-check(\s|$)/.test(h.command));
+};
+
+test('F-113: fresh machine wires the update check once, exit 0, own marker', () => {
+  gsandbox(({ home, kbroot, client, python }) => {
+    assert.strictEqual(wireGlobalUpdateHook({ client, python }).code, 'wired');
+    const found = updateEntries(userSettings(home));
+    assert.strictEqual(found.length, 1);
+    assert.ok(/ update-check --hook; exit 0$/.test(found[0].h.command), found[0].h.command);
+    assert.strictEqual(found[0].h.timeout, 5);
+    assert.ok(fs.existsSync(path.join(kbroot, 'update-hook-wired')), 'its own marker');
+    assert.strictEqual(wireGlobalUpdateHook({ client, python }).code, 'already');
+  });
+});
+
+test('F-113: removing the update check is a standing opt-out', () => {
+  gsandbox(({ home, client, python }) => {
+    wireGlobalUpdateHook({ client, python });
+    const s = readJson(userSettings(home));
+    s.hooks.SessionStart = s.hooks.SessionStart.filter((g) =>
+      !(g.hooks || [g]).some((h) => / update-check(\s|$)/.test(h.command)));
+    writeSettings(userSettings(home), s);
+    assert.strictEqual(wireGlobalUpdateHook({ client, python }).code, 'opted-out');
+    assert.strictEqual(updateEntries(userSettings(home)).length, 0);
+  });
+});
+
+test('F-113: update check and orientation share SessionStart and are told apart', () => {
+  gsandbox(({ home, client, python }) => {
+    assert.strictEqual(wireGlobalOrientHook({ client, python }).code, 'wired');
+    assert.strictEqual(wireGlobalUpdateHook({ client, python }).code, 'wired');
+    assert.strictEqual(updateEntries(userSettings(home)).length, 1);
+    assert.strictEqual(wireGlobalOrientHook({ client, python }).code, 'already');
+    assert.strictEqual(wireGlobalUpdateHook({ client, python }).code, 'already');
+    const removed = removeGlobalCommandHooks([path.join(home, 'skills', INSTALLED_SKILL_NAME)]);
+    assert.deepStrictEqual(removed.map((x) => x.name), ['update check']);
+    assert.strictEqual(updateEntries(userSettings(home)).length, 0);
+    const left = readJson(userSettings(home)).hooks.SessionStart
+      .flatMap((g) => (g.hooks || [g])).map((h) => h.command);
+    assert.ok(left.some((c) => / orient(\s|$)/.test(c)), 'orientation untouched (P1)');
+  });
+});
+
+test('F-113: Codex wires the update check with its own label and decodes it', () => {
+  gsandbox(({ home, python }) => {
+    const client = { key: 'codex', home };
+    assert.strictEqual(wireGlobalUpdateHook({ client, python }).code, 'wired');
+    const h = readJson(path.join(home, 'hooks.json')).hooks.SessionStart[0].hooks[0];
+    assert.match(h.statusMessage, /newer skill release/);
+    assert.strictEqual(wireGlobalUpdateHook({ client, python }).code, 'already');
+    removeGlobalCommandHooks([require('./lib').skillTarget(client)]);
+    assert.strictEqual(updateEntries(path.join(home, 'hooks.json')).length, 0);
+  });
+});
+
+test('F-113: postinstall wires and preuninstall removes the update check (child process)', () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'f113-post-'));
+  try {
+    fs.mkdirSync(path.join(tmpHome, '.claude', 'skills'), { recursive: true });
+    const childEnv = { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome,
+      AGENTIC_SDLC_KB_ROOT: path.join(tmpHome, 'kbroot') };
+    for (const k of ['CLAUDE_CONFIG_DIR', 'GEMINI_HOME', 'CODEX_HOME', 'ANTIGRAVITY_HOME']) delete childEnv[k];
+    execFileSync(process.execPath, [POSTINSTALL], { env: childEnv, stdio: 'ignore' });
+    const settingsPath = path.join(tmpHome, '.claude', 'settings.json');
+    assert.strictEqual(updateEntries(settingsPath).length, 1, 'postinstall wired it');
+    const out = execFileSync(process.execPath, [PREUNINSTALL], { env: childEnv, encoding: 'utf8' });
+    assert.strictEqual(updateEntries(settingsPath).length, 0, 'preuninstall removed it');
+    assert.ok(/Removed the update check hook entry/.test(out), out);
   } finally {
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }

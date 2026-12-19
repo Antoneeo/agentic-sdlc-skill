@@ -194,6 +194,15 @@ Qualunque lente sia attiva, l'agente:
    da quello dell'autore: dove il client lo permette, il secondo e il terzo giro vanno
    allo stesso revisore, ripreso (F-100, F-105, `dispatch.md` §Guides a subagent must
    read, `review.md` §Review-driven corrections).
+7. **Dice quando c'è una release nuova** (F-113, Vision v12): una volta al giorno per
+   macchina, se il controllo è acceso, l'npm della persona chiede al registry che ha
+   configurato quali release esistono per ogni skill della famiglia installata; nient'altro
+   parte e nulla di nostro riceve la richiesta. All'inizio vero di una sessione — mai su
+   resume, compattazione o `/clear` — una riga costante nomina la release stabile più nuova
+   non ancora mostrata; l'agente lo raccomanda e chiede una volta, senza aspettare, e
+   installa solo dopo il sì. Un no vale fino alla release successiva. `update-check
+   off|on|status`; un hook solo per tutta la famiglia (code, kb e mkt lo cablano su Claude
+   Code, code anche su Codex; course no). Costo accettato dal proprietario (`rulings.md` r82).
 
 ## agentic-sdlc — la lente del codice
 
@@ -598,7 +607,7 @@ il PASS dell'agente precede la proposta a devPNT, dove rivedi e approvi tu.
 - **DRY fra lenti**: un fatto ha una casa sola; le altre lo **citano, mai lo
   copiano** — un fatto ricopiato è un finding di review. I nomi ambigui per lente
   ("threat model", "vision", `handoff.md`) si qualificano sempre.
-- **La spina non può divergere**: 28 file condivisi byte-identici verificati dal
+- **La spina non può divergere**: 39 file condivisi byte-identici verificati dal
   drift guard a ogni build; i check portabili (`marketing.budget` su un documento
   kb con una tabella di budget, `knowledge.sources` altrove) si importano per
   nome e **aggiungono findings, mai autorità**.

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 const fs = require('fs');
-const { CLIENTS, skillTarget, removeGlobalOrientHooks, removeGlobalRemindHooks } = require('./lib');
+const { CLIENTS, skillTarget, removeGlobalOrientHooks, removeGlobalRemindHooks,
+  removeGlobalUpdateHooks } = require('./lib');
 
 function removeSkill(client) {
   const target = skillTarget(client);
@@ -30,6 +31,13 @@ try {
 try {
   for (const target of removeGlobalRemindHooks(CLIENTS.map(skillTarget))) {
     console.log(`🧹 Removed the per-turn reminder hook entry (${target}).`);
+  }
+} catch (e) { /* never abort an uninstall for a convenience */ }
+
+// F-113: the daily update check this lens may have wired, same attribution rule.
+try {
+  for (const target of removeGlobalUpdateHooks(CLIENTS.map(skillTarget))) {
+    console.log(`🧹 Removed the update check hook entry (${target}).`);
   }
 } catch (e) { /* never abort an uninstall for a convenience */ }
 
