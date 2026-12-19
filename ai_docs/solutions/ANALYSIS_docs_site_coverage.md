@@ -2,9 +2,10 @@
 id: F-114
 feature: Docs site coverage - every document a lens names has a declared site decision (shown, or excluded with its reason), a battery test goes red otherwise, and a guide says when and how to decide
 description: F-114 - after F-085 no unit touched the docs site and documents the agent reads (known defects, leases, audit plan, KB inventory) got no page; one table of decisions in docs_site.py, a test anchored to the paths each lens names, audit documents in the tree (owner R4), and a guide keep the site's check rule true as the skills evolve.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-12-19
+end_date: 2026-12-19
 domain: code
 ---
 # Feature Analysis: Docs site coverage (F-114)
@@ -228,7 +229,11 @@ row in `docs_site.SITE_DECISIONS`, run the coverage test in every distribution
   new input source, no network.
 - **T2 — Links out of the docs root.** Audit pages pass `_memory_safe` like the catalog
   (FS2): a link, a junction or a path resolving outside the docs root is not rendered or
-  zipped. This also closes the unguarded read `audit_pages` has today.
+  zipped. This also closes the unguarded read `audit_pages` had. The work page's project
+  notes and every file the chronology reads (analyses, spikes, project notes, request
+  records, review log, ADRs, corpus notes and sidecars) go through the same guard; the
+  chronology's one caller, `build_home`, feeds "Lately" and the chronology page, and on
+  this repository the event count is unchanged (1342).
 - **T3 — Sharing.** `--zip` writes the site to share: after this change the archive
   carries the register and the leases, as the repository does. Sharing stays the user's
   act on their own files; the `--zip` behaviour is unchanged and no file the repository
@@ -273,4 +278,11 @@ home opening in `docs_site.py`, three folder labels in `strings.js`, copied to t
 skill folders (`shared_files.py`: 39 identical). The new tests were red on `ac1ae8f6` in
 every lens and are green; full battery green in all four distributions. Closure review
 round 1: PASS with warnings, corrected (`audit/reviews/REVIEW_LOG.md`); among them the
-work page and the chronology now read through the same docs-root confinement as the pages.
+work page and the chronology now read through the same docs-root confinement as the pages
+(T2). Round 2 scoped re-review PASS.
+
+**2026-12-19 — closed.** `check` CLEAN after `mark`; merge brief
+`solutions/MERGE_REVIEW_docs_site_coverage.md`; E2E script
+`solutions/E2E_TEST_docs_site_coverage.md`. Preservation constraints P1–P4 are named in the
+docs-site row of `strategic/architecture.md` (no code guide for the site). Merge into main
+is the owner's.

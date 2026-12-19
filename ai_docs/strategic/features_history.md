@@ -101,4 +101,4 @@
 | F-111 | The edit hook checks subagents too | code | L3 | COMPLETED | 2026-12-05 | 2026-12-05 | solutions/ANALYSIS_subagent_hooks.md |
 | F-112 | Surface variants and review-driven fixes | code | L3 | COMPLETED | 2026-10-25 | 2026-12-06 | solutions/ANALYSIS_surface_variants.md |
 | F-113 | Skill update check | code | L3 | COMPLETED | 2026-12-18 | 2026-12-19 | solutions/ANALYSIS_skill_update_check.md |
-| F-114 | Docs site coverage - every document a lens names has a declared site decision (shown, or excluded with its reason), a battery test goes red otherwise, and a guide says when and how to decide | code | L3 | IN_PROGRESS | 2026-12-19 |  | solutions/ANALYSIS_docs_site_coverage.md |
+| F-114 | Docs site coverage - every document a lens names has a declared site decision (shown, or excluded with its reason), a battery test goes red otherwise, and a guide says when and how to decide | code | L3 | COMPLETED | 2026-12-19 | 2026-12-19 | solutions/ANALYSIS_docs_site_coverage.md |
