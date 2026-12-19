@@ -41,3 +41,7 @@ owner decision changed; the one owner choice is R4.
 Context (agent): F-114 closed, check CLEAN, four batteries green; asked "Merge
 f114-docs-site-coverage into main?"
 > Sì, fai il merge
+
+### R7 — 2026-12-19 — push to GitHub
+Context (agent): F-114 merged into local main (b77923ab), worktree and branch removed; push left to the owner.
+> fai il push su GitHub
