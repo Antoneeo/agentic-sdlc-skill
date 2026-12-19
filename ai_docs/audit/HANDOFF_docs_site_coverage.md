@@ -5,7 +5,7 @@ branch: f114-docs-site-coverage
 status: IN_PROGRESS
 since: 2026-12-19
 updated: 2026-12-19
-next: implement SITE_DECISIONS, the audit pages and the home opening in docs_site.py
+next: scoped re-review of the closure corrections, then the merge brief
 details: solutions/ANALYSIS_docs_site_coverage.md
 ---
 # Handoff: F-114 docs site coverage

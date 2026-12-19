@@ -4,7 +4,7 @@ status: CURRENT
 source_kind: document
 source: Owner request REQUEST_docs_site_coverage.md R1, R2, framing approved R3, tree decision R4 (2026-12-19); procedure from ANALYSIS_docs_site_coverage.md, design approved R5.
 distilled_from: ai_docs/reference/.sources/docs-site-coverage.md
-source_hash: b91a50ba33250e2d168ea5bc055da10227b79f639ce27d9d422d376dfefeb975
+source_hash: 4010ce4e87548dc173f3a944458840723bfefc4e44610ec74d74fa71d3061ecf
 topics: [docs-site, distributions, documents]
 capabilities: [docs-site]
 covers: [skills/agentic-sdlc-skill/scripts/docs_site.py]
@@ -32,23 +32,23 @@ tree line, never in the home, the chronology, the state view or a count.
 
 ## How to do it
 [source: docs-site-coverage.md#procedure]
+[source: docs-site-coverage.md#decisions]
 [source: docs-site-coverage.md#tree]
-1. Add or change the row in `docs_site.SITE_DECISIONS` (pattern, verdict, reason). The
-   first matching row applies, and `*` crosses `/`, so an exclusion sits before the folder
-   row it carves from.
+1. Add or change the row in `docs_site.SITE_DECISIONS` (pattern, verdict, reason in one
+   sentence). The first matching row applies, and in a pattern `*` matches any run of
+   characters, `/` included.
 2. An `audit/` document decided shown gets a page and a line in the document tree (R4);
-   an undecided one gets neither.
-3. Copy the changed shared files to the distributions and regenerate the manifests
-   (`shared_files.py --update` in each skill folder); `shared_files.py` must report them
-   identical.
+   an undecided or excluded one gets neither.
+3. Carry the change to every distribution through the `shared_files.py` copies.
 
 ## How to verify it is done right
 [source: docs-site-coverage.md#procedure]
-Run the coverage test in every distribution, build this repository's site
-(`docs_site.py --root .`) and open the document you decided.
+Run the coverage test in every distribution, build this repository's site and open the
+document you decided.
 
 ## What NOT to do
 [source: docs-site-coverage.md#procedure]
+[source: docs-site-coverage.md#decisions]
 - Do not show anything the agent does not read.
 - Do not add a view, a count or an order for a document.
 - Do not rely on the test for a path it cannot see: it reads paths in backticks or at the

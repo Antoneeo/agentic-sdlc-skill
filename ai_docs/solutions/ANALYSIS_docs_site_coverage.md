@@ -267,3 +267,10 @@ is the README's `## Team` list and an escaped HTML comment.
 **2026-12-19 — design review.** Round 1 FAIL, round 2 PASS with warnings; each round's
 findings and how they were answered are in `audit/reviews/REVIEW_LOG.md`. The owner chose
 audit documents in the tree (`#R4`).
+
+**2026-12-19 — implemented.** `SITE_DECISIONS`, the confined audit pages, the tree and the
+home opening in `docs_site.py`, three folder labels in `strings.js`, copied to the four
+skill folders (`shared_files.py`: 39 identical). The new tests were red on `ac1ae8f6` in
+every lens and are green; full battery green in all four distributions. Closure review
+round 1: PASS with warnings, corrected (`audit/reviews/REVIEW_LOG.md`); among them the
+work page and the chronology now read through the same docs-root confinement as the pages.

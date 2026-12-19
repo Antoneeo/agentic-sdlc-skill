@@ -5,7 +5,7 @@ Date: 2026-12-19 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-114 docs site coverage | L3 | f114-docs-site-coverage | IN_PROGRESS | 2026-12-19 | implement SITE_DECISIONS, the audit pages and the home opening in docs_site.py | HANDOFF_docs_site_coverage.md · solutions/ANALYSIS_docs_site_coverage.md |
+| F-114 docs site coverage | L3 | f114-docs-site-coverage | IN_PROGRESS | 2026-12-19 | scoped re-review of the closure corrections, then the merge brief | HANDOFF_docs_site_coverage.md · solutions/ANALYSIS_docs_site_coverage.md |
 
 ## Project-wide notes
 

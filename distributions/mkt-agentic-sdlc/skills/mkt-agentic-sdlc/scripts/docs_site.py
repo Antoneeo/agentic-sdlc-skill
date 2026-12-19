@@ -493,11 +493,29 @@ def opening_paragraph(body):
             i += 1
             continue
         if LIST_ITEM.match(ln):
+            # the item, its indented continuation lines and paragraphs (after a blank)
             i += 1
-            while i < n and lines[i].strip() and lines[i][:1].isspace() and not LIST_ITEM.match(lines[i]):
+            while i < n:
+                nxt = lines[i]
+                if nxt.strip() and nxt[:1].isspace() and not LIST_ITEM.match(nxt):
+                    i += 1
+                elif not nxt.strip():
+                    j = i
+                    while j < n and not lines[j].strip():
+                        j += 1
+                    if j < n and lines[j][:1].isspace() and not LIST_ITEM.match(lines[j]):
+                        i = j
+                    else:
+                        break
+                else:
+                    break
+            continue
+        if s.startswith(">"):
+            # a quotation and its lazy continuation lines, up to a blank line
+            while i < n and lines[i].strip():
                 i += 1
             continue
-        if s.startswith(("#", "|", ">")):
+        if s.startswith(("#", "|")):
             i += 1
             continue
         para.append(ln)
@@ -1182,7 +1200,7 @@ def build_work(project, docs, facts):
     cards.sort(key=lambda c: (c["group"], not c.get("updated")))
     notes = None
     np = docs / "audit" / sdlc_core.PROJECT_NOTES
-    if np.is_file():
+    if np.is_file() and sdlc_core._memory_safe(docs, np):
         t = _text(np)
         if t is not None:
             notes = {"path": "audit/" + sdlc_core.PROJECT_NOTES, "html": markdown(t, "audit", facts)}
@@ -1302,6 +1320,10 @@ def chronology(docs, pages):
     event opens, or None when the site has no page for it."""
     events = []
 
+    def read(p):
+        # confined to the docs root as the pages are (F-114 T2): a link is not read
+        return _text(p) if p.is_file() and sdlc_core._memory_safe(docs, p) else None
+
     def add(date, kind, label, rel, source=None):
         e = {"date": date, "kind": kind, "label": label,
              "path": rel if rel in pages else None}
@@ -1310,7 +1332,7 @@ def chronology(docs, pages):
         events.append(e)
 
     def openers(rel, kind, aliases=None):
-        text = _text(docs / rel) if (docs / rel).is_file() else None
+        text = read(docs / rel)
         if text is None:
             return
         if aliases is not None:
@@ -1326,7 +1348,7 @@ def chronology(docs, pages):
             first_heading(split_frontmatter(text)[1]) or posixpath.basename(rel))
 
     for p in sorted(docs.glob("solutions/ANALYSIS_*.md")):
-        text = _text(p)
+        text = read(p)
         # a shadow mirror is not an analysis to `validate` (list_analyses): not here either
         if text is not None and not sdlc_core.is_shadow(p, (text.splitlines() or [""])[0]):
             # a Diary label ("closed", "Approved (R5)") names no unit: prefix the id, so
@@ -1344,11 +1366,11 @@ def chronology(docs, pages):
     openers("audit/" + sdlc_core.PROJECT_NOTES, "project_note")
     for p in sorted(docs.glob("audit/requests/REQUEST_*.md")):
         rel = "audit/requests/" + p.name
-        text = _text(p)
+        text = read(p)
         for rid, date, label, _ in sdlc_core.request_entries(text or "")[0]:
             add(date, "request", "%s — %s" % (rid, label), rel)
     rel = "audit/reviews/REVIEW_LOG.md"
-    text = _text(docs / rel) if (docs / rel).is_file() else None
+    text = read(docs / rel)
     if text is not None:
         for row in sdlc_core.parse_review_log(text)[0]:
             # F-085: a `post-merge` row is the owner's defect report, not a review
@@ -1357,7 +1379,7 @@ def chronology(docs, pages):
                 row["doc_key"], row["tier"], row["verdict"]), rel)
     for p in sorted(docs.glob("architecture/ADR_*.md")):
         rel = "architecture/" + p.name
-        text = _text(p)
+        text = read(p)
         date = sdlc_core.adr_date(p.name, text or "")
         if date:
             add(date, "decision", title_of(rel, text or ""), rel)
@@ -1365,7 +1387,7 @@ def chronology(docs, pages):
                                  ("corpus/given", "source", ".meta.md")):
         for p in sorted(docs.glob(folder + "/*" + suffix)):
             rel = folder + "/" + p.name
-            text = _text(p)
+            text = read(p)
             if text is None:
                 continue
             fm = sdlc_core.load_frontmatter(text.splitlines())

@@ -1346,6 +1346,7 @@ class Criterion16Coverage(unittest.TestCase):
         write(docs, "audit/leases.md", "# Leases\n\ncoordinator Leaseline\n")
         write(docs, "audit/reviews/REVIEW_api.md", "# Review of api\n\nPASS.\n")
         write(docs, "audit/scratch_undecided.md", "# Not decided\n")
+        write(docs, "audit/project_notes.md", "# Notes\n\n- **2026-04-04 \u2014 Notesline.** A note.\n")
         cls.core, cls.pages, cls.kb = docs_site.build(cls.project, docs, "ai_docs")
 
     @classmethod
@@ -1370,19 +1371,22 @@ class Criterion16Coverage(unittest.TestCase):
     def test_a_document_decided_shown_has_its_page(self):
         missing = sorted(r for r in self.named if docs_site.site_decision(r)
                          and docs_site.site_decision(r)[0] == "shown" and not self.shown(r))
-        self.assertEqual(missing, [], "decided shown but no page: %s" % missing)
+        self.assertEqual(missing, [], "decided shown but no page (see "
+                         "GUIDE_docs_site_coverage.md): %s" % missing)
 
     def test_a_document_decided_excluded_has_no_page(self):
         for rel in self.named:
             d = docs_site.site_decision(rel)
             if d and d[0] == "excluded":
-                self.assertNotIn(rel, self.pages, rel)
+                self.assertNotIn(rel, self.pages, "decided excluded but has a page (see "
+                                 "GUIDE_docs_site_coverage.md): %s" % rel)
 
     def test_every_decision_gives_its_reason_in_a_sentence(self):
         for pattern, verdict, reason in docs_site.SITE_DECISIONS:
-            self.assertIn(verdict, ("shown", "excluded"), pattern)
-            self.assertRegex(reason, r"^[A-Z].*\.$", pattern)
-            self.assertGreaterEqual(len(reason.split()), 4, pattern)
+            why = "%s: a verdict and a one-sentence reason (GUIDE_docs_site_coverage.md)" % pattern
+            self.assertIn(verdict, ("shown", "excluded"), why)
+            self.assertRegex(reason, r"^[A-Z].*\.$", why)
+            self.assertGreaterEqual(len(reason.split()), 4, why)
 
     def test_audit_documents_shown_are_in_the_tree(self):
         listed = {d["path"] for f in self.core["tree"] for d in f["docs"]}
@@ -1418,8 +1422,12 @@ class Criterion16Coverage(unittest.TestCase):
             _core, pages, _kb = docs_site.build(self.project, docs, "ai_docs")
         finally:
             sdlc_core._memory_safe = real
+        self.assertIn("audit/project_notes.md", self.pages)
         self.assertNotIn("audit/project_notes.md", pages)
         self.assertIn("audit/handoff.md", pages)
+        self.assertIsNone(_core["work"]["notes"])
+        self.assertFalse([e for e in _core["chronology"] if e["kind"] == "project_note"])
+        self.assertTrue([e for e in self.core["chronology"] if e["kind"] == "project_note"])
 
     @unittest.skipUnless(hasattr(os, "symlink"), "no symlinks")
     def test_an_audit_link_out_of_the_docs_root_is_not_shown(self):
@@ -1443,6 +1451,12 @@ class HomeOpening(unittest.TestCase):
                 "- Reserved to the owner: the Vision, and\n  who may start other sessions.\n"
                 "\n> A quote.\n\n```\ncode\n```\n\nMust-reads for this repository, in order.\n")
         self.assertEqual(docs_site.opening_paragraph(body), "Must-reads for this repository, in order.")
+
+    def test_a_list_items_paragraph_and_a_lazy_quote_are_skipped(self):
+        self.assertEqual(docs_site.opening_paragraph(
+            "# T\n\n- item\n\n  continued para of item\n\nReal prose.\n"), "Real prose.")
+        self.assertEqual(docs_site.opening_paragraph(
+            "# T\n\n> quote\nlazy quote line\n\nReal prose.\n"), "Real prose.")
 
     def test_no_prose_gives_an_empty_opening(self):
         self.assertEqual(docs_site.opening_paragraph("# T\n\n## A\n- one\n| a |\n"), "")
