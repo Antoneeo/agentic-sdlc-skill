@@ -34,3 +34,7 @@ Context (agent): the v13 amendment text (Non-Goal 1, the known-defects register:
 Context (agent): after v13 was applied, the agent was opening an ANALYSIS and a design review for the tab.
 > mi pare che stiamo costruendo un castello quando occorre solo spostare known Defects da dovre è adesso nel tab
 Agent: the implementation is reclassified L2 (one main-navigation link to the existing page, one string, tests, copied to the four distributions); no ANALYSIS, no design review.
+
+### R6 — 2026-12-19 — merge into main
+Context (agent): "Faccio il merge di f115-defects-tab in main?"
+> Sì, fai il merge
