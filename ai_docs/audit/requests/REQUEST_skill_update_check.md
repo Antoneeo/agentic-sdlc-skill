@@ -63,3 +63,9 @@ Question put (agent, same day): approve the final v12 text after three blind rou
 Question put (agent, 2026-12-19): approve the F-113 design (`solutions/ANALYSIS_skill_update_check.md`, design review PASS round 2) and accept the residuals R-a to R-e, including R-e timing (the notice reaches the first session start after the daily check, up to a day plus one session after publication, versus R3 «within 24 h») and `course` never proposed while it has no stable release.
 
 > Approvo tutto
+
+### R6 — 2026-12-19 — merge into main (owner)
+
+Question put (agent, 2026-12-19): merge `f113-update-check` into `main`, or leave the branch open?
+
+> Sì, fai il merge
