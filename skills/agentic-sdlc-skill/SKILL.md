@@ -176,6 +176,8 @@ Hybrid:
 - If the request adds unauthorized scope, treat it as a Vision divergence.
 - The M-VISION is a Vision: `vision.md` applies to it too. The gate lens of the blind check (§6) is the proportional subset for a milestone-scope document.
 
+**New feature, in both modes:** before the Vision is approved, or before the design where no Vision is due, show the user how you understood the request (`elicitation.md` §The demo).
+
 ### 3. Request Analysis
 
 For any L3, run the spec elicitation round in `elicitation.md` BEFORE drafting the analysis (skip path inside — one-line note when the spec is already complete).

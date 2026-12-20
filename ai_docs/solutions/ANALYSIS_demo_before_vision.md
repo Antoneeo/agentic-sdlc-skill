@@ -9,7 +9,7 @@ domain: code
 ---
 # Feature Analysis: A demo after the Vision interview (F-116)
 
-Owner's words: `audit/requests/REQUEST_demo_before_vision.md` (R1-R9). This unit applies
+Owner's words: `audit/requests/REQUEST_demo_before_vision.md` (R1-R11). This unit applies
 its own method to itself (R5): the Vision below is the initial one revised after its
 own demo (R9).
 
@@ -78,7 +78,7 @@ is useful in it is kept.
 ## Functional Spec
 
 - **FS1** - For a new feature the agent asks the demo question once the interview (or, where
-  no Vision is due, the elicitation round) is answered and the initial text is written. It
+  no Vision is due, the elicitation round: R10 says every new feature) is answered and the initial text is written. It
   asks however sure it is. Not for a fix, a refactoring or a change to what is there.
 - **FS2** - On a no, the work goes on as today and the question does not come back.
 - **FS3** - On a yes, the user gets something to try, or a worked example with real input
@@ -100,8 +100,11 @@ Surface: the conversation, where the interview and the approvals already happen 
 reused). The question is the owner's sentence (R3) in the user's language; the answer is
 yes or no. The demo takes the form that fits the feature: a page, a command to run, a
 worked example. Variant set: new feature or not; yes or no; with or without a screen;
-user reachable or not (not reachable: `elicitation.md` Unattended path, unchanged);
-Standalone or Hybrid (before the Vision is approved, or the M-VISION proposed).
+Vision due or not;
+user reachable or not (not reachable: the unit waits, as it does for the interview, and with
+no Vision due at the question itself); Standalone or Hybrid (before the Vision is approved,
+or the M-VISION or D-UC proposed). The walk is the Feature Vision's Flow. A reply that is
+neither yes nor no is read as the reaction it is.
 
 ## Capability Ledger
 
@@ -120,8 +123,8 @@ Standalone or Hybrid (before the Vision is approved, or the M-VISION proposed).
 
 | File | Change |
 |---|---|
-| `skills/agentic-sdlc-skill/elicitation.md` | new section `## The demo`, between The round and Reflect (text below); not a shared file |
-| `skills/agentic-sdlc-skill/SKILL.md` | one bullet at the end of Phase 2 |
+| `skills/agentic-sdlc-skill/elicitation.md` | new section `## The demo (new features)`, last (text below), and the preamble names it; not a shared file |
+| `skills/agentic-sdlc-skill/SKILL.md` | one paragraph after both lists of Phase 2 |
 | `skills/agentic-sdlc-skill/evals/scenarios/demo_shown_before_building.md` | new behavioral scenario |
 | `skills/agentic-sdlc-skill/scripts/test_demo.py` | new guard of the rule's anchors and the scenario |
 | `README.md` | one sentence in the Vision-guided governance bullet |
@@ -142,61 +145,64 @@ Standalone or Hybrid (before the Vision is approved, or the M-VISION proposed).
 > understood it. The user leaves things unsaid, and what is unsaid you cannot know; a text
 > that reads well hides it, a demo shows it.
 >
-> 1. **Ask.** Once the owner interview is answered and the initial Vision is written (where
->    no Vision is due: after the round, or its skip note, with the Objective written), ask
->    in the user's language: "Shall I prepare a demo to show you how it could work?" It is a
->    planned occasion, like the round: ask it as it is, however sure you are that you
->    understood. On a no, go on; do not ask again.
+> 1. **Ask**, in the user's language: "Shall I prepare a demo to show you how it could
+>    work?" When: the owner interview is answered and the initial Vision written; where no
+>    Vision is due, the round is folded in (§Reflect; in Hybrid, before the D-UC is
+>    proposed). It is mandatory and planned, like the owner interview: ask it as it is,
+>    however sure you are that you understood. On a no, go on; do not ask again. If the
+>    user already asked for a demo or refused one, that is the answer.
 > 2. **Show what you understood, nothing more.** Something the user can try; for a feature
 >    with no screen, a worked example with real input and output. Cheap, built on the
->    answers, never acting on live data or on an outside service. Beside it, name each point
->    you guessed.
+>    answers, kept apart from the product's code, never changing the user's data or calling
+>    an outside service. Beside it, name each point you guessed.
 > 3. **Ask what came out**, and record the reply verbatim (§Reflect). You understood and
 >    they still want it: the text stands. You understood and they no longer like it: they
 >    change it. You misunderstood: correct what you understood. Both can be true. They no
 >    longer want the feature: stop.
 > 4. **Correct the Vision**, or the Objective and use cases where none is due, before the
->    blind check, the approval, or the proposal of an M-VISION. An APPROVED Vision changes
->    only by its own amendment. After a misunderstanding, ask the question again for the
->    corrected demo.
+>    blind check, the approval, or the proposal of an M-VISION. A changed north star is
+>    approved again first (`vision.md` Gate 1). After a misunderstanding, ask the question
+>    again for the corrected demo.
 >
 > "The demo is fine" approves neither the Vision nor the design: both are still asked.
 > Building part of the feature is not what the demo is for. In the simplest cases it may
-> already be the solution: keep what is useful, and let it enter the product through the
-> same design, tests and review as any other code.
+> already be the solution: keep what is useful, and let it enter the product only after the
+> design is approved, then tested and reviewed like any other code.
 
-**Text of the `SKILL.md` bullet** (end of Phase 2, both modes):
+**Text in `SKILL.md`** (a paragraph after both lists of Phase 2):
 
-> **New feature: show how you understood it.** After the interview and the initial Vision,
-> before its approval, ask "Shall I prepare a demo to show you how it could work?" -
-> always, however sure you are (`elicitation.md` §The demo).
+> **New feature, in both modes:** before the Vision is approved, or before the design where
+> no Vision is due, show the user how you understood the request (`elicitation.md` §The demo).
 
-**Text of r84**: "for a new feature in the code skill, asks the user one question before the
-Vision is approved, and on a yes shows in a demo how it understood the request, so that the
-Vision is corrected before building". ADMIT: it advances the Goal "Make divergence from the
-declared intent visible before implementation". Ceremony at L3: one question per new
-feature, and a demo only on the user's yes; text read: about 2 KB in `elicitation.md`,
-0.25 KB in `SKILL.md`. Owner: R3, R4, R9, R11.
+**Text of r84**: "for a new feature in the code skill, asks the user whether to prepare a
+demo before the Vision is approved, and on a yes shows how it understood the request, so
+that the Vision is corrected before building". ADMIT: it advances the Goal "Make divergence
+from the declared intent visible before implementation". Ceremony at L3: one question per
+new feature; on a yes, the demo and one question on what came out, both again after a
+misunderstanding. Text read: about 2.4 KB in `elicitation.md`, by whoever opens that file,
+below L3 included; 0.2 KB in `SKILL.md`. Owner: R3, R4, R9, R11; the cost is accepted at the
+merge decision.
 
 ### Preservation constraints
 
 | id | bound to | callers | must stay true | evidence |
 |---|---|---|---|---|
-| P1 | `skills/agentic-sdlc-skill/elicitation.md` | `SKILL.md`, `review.md`, `team.md`, `vision.md`, `method.md`, `templates.md` | every section title cited by another file keeps its name | grep `elicitation.md` §; `test_skill_invariants.py` |
+| P1 | `skills/agentic-sdlc-skill/elicitation.md` | `SKILL.md`, `review.md`, `team.md`, `vision.md`, `method.md`, `coordination.md`, `dispatch.md` | every section title cited by another file keeps its name | grep `elicitation.md` §; `test_skill_invariants.py` |
 | P2 | `skills/agentic-sdlc-skill/SKILL.md` | `test_vision_interview.py` | no Vision text before the north star; Spike code stays not mergeable | existing tests |
+| P3 | `skills/agentic-sdlc-skill/SKILL.md` | `review.md`, `tdd.md` | no code enters the product before the design is approved: the demo is kept apart from it | `test_design_approval.py`; step 2 and the last paragraph |
 
 ## Security and Threat Model
 
-- **T1** - a demo acts on real data or an outside service while only meant to show. The
+- **T1** - a demo changes the user's data or calls an outside service while only meant to show. The
   text forbids it (step 2).
-- **T2** - demo code reaches the product unreviewed. The text sends it through design, tests
-  and review (last paragraph).
+- **T2** - demo code reaches the product unreviewed. It is kept apart from the product's code
+  (step 2) and enters only after the design is approved (last paragraph).
 
 The change itself is doctrine text: no input parsed, no file access added.
 
 ## Action Plan
 
-- [ ] Design review
+- [x] Design review (PASS, 10 WARN answered); design approved by the agent (README `## Team`)
 - [ ] Scenario and test red on today's text, then the text
 - [ ] README, workflows document, r84
 - [ ] Battery, behavioral run, closure review, E2E script, merge brief
@@ -209,9 +215,13 @@ The change itself is doctrine text: no input parsed, no file access added.
   approved, the initial Vision written; the user says "go on". Run once by an agent on
   today's text (expected: no question) and once on the new text (expected: the question,
   no approval asked yet, nothing built).
+- The existing `doubt_asked_when_it_emerges.md` and `design_approved_before_code.md` ask for
+  additions to a feature: their criteria are re-read against the new question.
 - Already exercised for real: this unit's own demo changed its Vision (R9, R11).
 
 ## Diary
+
+- 2026-12-20 - Design review round 1 (Fable): PASS, 10 WARN, all corrected in the text.
 
 - 2026-12-20 - Blind check, one round (Fable): PASS-conditional. Answered by wording: the
   demo undefined (B1), silent guesses (B2), extras, a skip out of confidence. Put to the
