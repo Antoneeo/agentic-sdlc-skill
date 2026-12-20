@@ -20,7 +20,8 @@ showing the user how it understood it.
 
 ## Feature Vision
 
-**Status: REVISED after the demo; north star approved (R10); blind check, then the owner's final approval.**
+**Status: REVISED after the demo; north star approved (R10); blind check PASS-conditional, its findings
+answered below; awaiting the owner's final approval.**
 
 **North star** (approved, R10). «Prima di realizzare una nuova
 funzionalità, l'agente mostra all'utente in una demo come l'ha capita. Provandola,
@@ -42,20 +43,36 @@ agent takes the initiative: it asks, prepares the demo and corrects the Vision.
 - understood, and still wanted: the Vision stands;
 - understood, but the user no longer likes it: the user changes it;
 - not understood: the agent corrects its understanding;
-- both of the last two.
+- both of the last two;
+- the user no longer wants the feature: the work stops.
+
+**What the demo is.** Something the user can try; for a feature with no screen, a worked
+example with real input and output. It is cheap, it is not the product and it is thrown
+away. It shows what the agent understood, nothing more, and where the agent guessed, it
+says so.
 
 **Flow.** Interview and north star as today (R4); initial Vision (R7); one question,
-"Preparo una demo per mostrarti come potrebbe funzionare?" (R3), and on a no the work goes
-on as today; the demo, built on the interview (R4); the Vision corrected from what came out
-(R7), then approved.
+"Preparo una demo per mostrarti come potrebbe funzionare?" (R3), always asked, however sure
+the agent is, and on a no the work goes on as today; the demo, built on the interview (R4);
+the Vision corrected from what came out (R7). Where the agent had not understood, it asks
+the question again for the corrected demo. Then the Vision is approved; saying the demo is
+fine is not that approval.
 
 **Success signal.** A misunderstanding or a change of mind comes out at the demo and
 changes the Vision, instead of coming out in finished work. Starting value: Eclosion, where
 it came out in finished work (R6).
 
-**Boundaries.** New features only (R1, R7). The code skill only, for now (R6).
+**Boundaries.** New features only (R1, R7), including an addition that lets the user do
+something they could not do before; not fixes, refactoring or changes to what is already
+there. The code skill only, for now (R6).
 
 ## Diary
+
+- 2026-12-20 - Blind check, one round (Fable): PASS-conditional. Answered by wording: the
+  demo undefined (B1), silent guesses (B2), extras, a skip out of confidence. Put to the
+  owner with the final text: thrown away, additions count as new, the question asked again
+  after a misunderstanding, the feature dropped. Refused: a rule for an unreachable user
+  (`elicitation.md` Unattended path already holds the unit); a measured success signal.
 
 - 2026-12-20 - Interview (R6), north star (R7), initial Vision, demo (R8), reaction (R9).
   The demo changed the Vision: the author had made it a trial of the product, looking for
