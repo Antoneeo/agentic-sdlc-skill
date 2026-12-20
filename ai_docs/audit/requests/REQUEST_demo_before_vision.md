@@ -75,3 +75,10 @@ again after a misunderstanding; the work stops if the feature is no longer wante
 Context (agent): delegated entry, not the owner's words. The design review passed (round 1
 PASS with 10 WARN, corrected; scoped re-review PASS). The ceremony cost in r84 is not
 covered by this entry: it is put to the owner with the merge decision.
+
+### R13 — 2026-12-20 — merge into main, ceremony cost accepted
+Context (agent): the cost was listed (one question per new feature; on a yes the demo and a
+question on what came out, again after a misunderstanding; about 2.4 KB more to read in
+`elicitation.md`). Asked: "Faccio il merge di `f116-demo-before-vision` in `main`, accettando
+questo costo, sì o non ancora?"
+> Sì, fai il merge
