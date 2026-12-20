@@ -49,3 +49,10 @@ owner replaced it with the text below.
 ### R8 — 2026-12-20 — yes to the demo
 Context (agent): "Preparo una demo per mostrarti come potrebbe funzionare?"
 > Sì, prepara la demo
+
+### R9 — 2026-12-20 — reaction to the demo: the one thing to focus on
+Context (agent): the owner tried the throwaway demo of the method and was asked whether
+the idea is good, needs correcting, or was misunderstood.
+> ok la demo va bene. Ma la cosa da mettere a fuoco è una sola.
+>
+> La demo serve per te Agente ad assicurarti di aver capito bene quello che vuole l'utente e a mostrargli come l'hai capito. L'esito potrebbe essere che hai capito bene e l'utente si accorge che non gli piace più e vuole cambiarlo o che non l'avevi capito bene  o entrambe
