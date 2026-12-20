@@ -3,7 +3,28 @@
 Every significant change to this skill is recorded here.
 
 
-## [Unreleased]
+## [1.44.0] - 2026-12-20
+
+### What's new
+
+**You hear about new releases, and updating takes one yes.** Once a day your own npm asks the registry it is configured to use whether a newer stable release of an installed skill of this family exists; nothing else is sent, and we receive nothing. At the start of a new session the agent names the release, recommends it, asks once and installs only on your yes. A no stands until a newer release comes out. You can turn the check off (F-113).
+
+**The docs site shows more of what the agent works from.** Known defects have a tab of their own, beside the project's other main pages. The audit plan, the request records, the review reports and the knowledge base's list of excluded files now open on the site and are in its document tree, and the home opens with your project's own introduction (F-114, F-115).
+
+**The package page says plainly what is your responsibility.** The skill guides an AI agent without guaranteeing the result: you are responsible for what you approve, merge, publish or run. The license is unchanged.
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/kb-agentic-skill@latest`, then `kb-agentic-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/kb-agentic-skill` and look for 1.44.0.
+
+**If you do not want the daily check:** run `python ~/.claude/skills/kb-agentic/scripts/sdlc_check.py update-check off`. One switch covers every skill of this family on the machine, and `on` restores it. To check it worked, run the same command with `status`: it says `off`.
+
+Nothing changes in your projects: existing documents stay valid.
+
+### Added
+
+- **`update-check` (`off`, `on`, `status`).** The install wires it at session start, one entry for the whole family; removing the entry is a standing opt-out.
+- **Docs site: a Known defects tab, and every document the skills name is shown or excluded with a reason.**
 
 ### Changed
 

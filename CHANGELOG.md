@@ -3,7 +3,33 @@
 Tutte le modifiche significative a questa skill saranno documentate in questo file.
 
 
-## [Unreleased]
+## [1.62.0] - 2026-12-20
+
+### What's new
+
+**You can try a new feature before it is built.** For a new feature, after its questions and a first Vision, the agent asks whether to prepare a demo of how it could work. The demo shows you how the agent understood the request and names what it guessed. If it misunderstood, or you see it and change your mind, the Vision is corrected before anything is built. You can always say no (F-116).
+
+**You hear about new releases, and updating takes one yes.** Once a day your own npm asks the registry it is configured to use whether a newer stable release of an installed skill of this family exists; nothing else is sent, and we receive nothing. At the start of a new session the agent names the release, recommends it, asks once and installs only on your yes. A no stands until a newer release comes out. You can turn the check off (F-113).
+
+**The docs site shows more of what the agent works from.** Known defects have a tab of their own, beside the project's other main pages. The audit plan, the request records, the review reports and the knowledge base's list of excluded files now open on the site and are in its document tree, and the home opens with your project's own introduction (F-114, F-115).
+
+**The package page says plainly what is your responsibility.** The skill guides an AI agent without guaranteeing the result: you are responsible for what you approve, merge, publish or run. The license is unchanged.
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/agentic-sdlc-skill@latest`, then `agentic-sdlc-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/agentic-sdlc-skill` and look for 1.62.0.
+
+**If you use Codex on your own machine:** Codex runs the new update check only after you trust it. Start a new local session, open `/hooks` and approve "SDLC: check once a day for a newer skill release". Until then Codex does not check for updates; everything else works as before. To check it worked, `/hooks` shows it as trusted.
+
+**If you do not want the daily check:** run `python ~/.claude/skills/agentic-sdlc/scripts/sdlc_check.py update-check off`. One switch covers every skill of this family on the machine, and `on` restores it. To check it worked, run the same command with `status`: it says `off`.
+
+Nothing changes in your projects: existing documents stay valid.
+
+### Added
+
+- **A demo before the Vision is approved.** For a new feature, `elicitation.md` §The demo: the agent asks, shows what it understood and names its guesses, asks what came out and corrects the Vision. A good demo approves neither the Vision nor the design.
+- **`update-check` (`off`, `on`, `status`).** The install wires it at session start, one entry for the whole family; removing the entry is a standing opt-out.
+- **Docs site: a Known defects tab, and every document the skills name is shown or excluded with a reason.**
 
 ### Changed
 

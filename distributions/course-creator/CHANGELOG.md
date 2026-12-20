@@ -1,7 +1,26 @@
 # Changelog
 
 
-## [Unreleased]
+## [0.1.0-beta.29] - 2026-12-20
+
+### What's new
+
+**The daily update check of the other skills covers this one too.** If another skill of this family is installed and checks for updates, it also looks at this one. It proposes only stable releases, and this package has published none yet, so for now you keep updating it by hand. Installing this package alone starts no check (F-113).
+
+**The docs site shows more of what the agent works from.** Known defects have a tab of their own, beside the project's other main pages. The audit plan, the request records, the review reports and the knowledge base's list of excluded files now open on the site and are in its document tree, and the home opens with your project's own introduction (F-114, F-115).
+
+**The package page says plainly what is your responsibility.** The skill guides an AI agent without guaranteeing the result: you are responsible for what you approve, merge, publish or run. The license is unchanged.
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/course-creator@latest`, then `course-creator-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/course-creator` and look for 0.1.0-beta.29.
+
+Nothing changes in your projects: existing documents stay valid.
+
+### Added
+
+- **`update-check` (`off`, `on`, `status`).** Covers this skill when another lens of the family wires the check; this package wires no hook for it.
+- **Docs site: a Known defects tab, and every document the skills name is shown or excluded with a reason.**
 
 ### Changed
 
