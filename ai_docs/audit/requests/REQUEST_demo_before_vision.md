@@ -69,3 +69,8 @@ Context (agent): the full Vision was put for approval, with four choices named: 
 is thrown away; an addition that gives a new ability counts as new; the question is asked
 again after a misunderstanding; the work stops if the feature is no longer wanted.
 > va bene tutto ma non imporrei di "buttare la demo". Non è un obiettivo da perseguire. Diciamo che quello di implementare già parte della funzionalità è un  "NON GOAL", non lo perseguiamo ma in alcuni casi (più semplici) potrebbe essere già la soluzione. E perché buttare via qualcosa che è utile?
+
+### R12 — 2026-12-20 — design approved by the agent, under the delegation of REQUEST_vision_anchored.md#R3
+Context (agent): delegated entry, not the owner's words. The design review passed (round 1
+PASS with 10 WARN, corrected; scoped re-review PASS). The ceremony cost in r84 is not
+covered by this entry: it is put to the owner with the merge decision.

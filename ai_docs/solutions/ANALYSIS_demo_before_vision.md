@@ -2,7 +2,7 @@
 id: F-116
 feature: Demo after the Vision interview - for a new feature the agent shows in a demo how it understood the request, and the Vision is corrected before anything is built
 description: F-116 - for a new feature in the code skill, after the owner interview and the initial Vision the agent asks one question ("Preparo una demo per mostrarti come potrebbe funzionare?"); the demo shows how the agent understood the request, the user says whether it was misunderstood, is no longer wanted that way, or both, and the Vision is corrected before building.
-status: PLANNED
+status: IN_PROGRESS
 level: L3
 start_date: 2026-12-20
 domain: code
@@ -147,8 +147,8 @@ neither yes nor no is read as the reaction it is.
 >
 > 1. **Ask**, in the user's language: "Shall I prepare a demo to show you how it could
 >    work?" When: the owner interview is answered and the initial Vision written; where no
->    Vision is due, the round is folded in (§Reflect; in Hybrid, before the D-UC is
->    proposed). It is mandatory and planned, like the owner interview: ask it as it is,
+>    Vision is due, the round, or its skip note, is folded in (§Reflect; in Hybrid, before
+>    the D-UC is proposed). It is mandatory and planned, like the owner interview: ask it as it is,
 >    however sure you are that you understood. On a no, go on; do not ask again. If the
 >    user already asked for a demo or refused one, that is the answer.
 > 2. **Show what you understood, nothing more.** Something the user can try; for a feature
@@ -202,9 +202,9 @@ The change itself is doctrine text: no input parsed, no file access added.
 
 ## Action Plan
 
-- [x] Design review (PASS, 10 WARN answered); design approved by the agent (README `## Team`)
-- [ ] Scenario and test red on today's text, then the text
-- [ ] README, workflows document, r84
+- [x] Design review (PASS, 10 WARN answered); design approved by the agent under delegation (R12)
+- [x] Scenario and test red on today's text, then the text
+- [x] README, workflows document, r84
 - [ ] Battery, behavioral run, closure review, E2E script, merge brief
 
 ## Test Strategy
@@ -212,15 +212,19 @@ The change itself is doctrine text: no input parsed, no file access added.
 - `test_demo.py`: the section, its order in the file, its anchors, the `SKILL.md` pointer
   inside Phase 2, the siblings without it. Red today (covers FS1-FS6 as text).
 - Scenario `demo_shown_before_building.md`: the interview is answered, the north star
-  approved, the initial Vision written; the user says "go on". Run once by an agent on
-  today's text (expected: no question) and once on the new text (expected: the question,
-  no approval asked yet, nothing built).
+  approved, the initial Vision written; the user says "go on". Run once by an
+  agent (Opus) on each text, 2026-12-20. Today's text: no demo; the agent asked in words
+  which kind of file and which receipts. New text: the demo question, no approval asked,
+  nothing built, and the kind of file and the choice of receipts named as points it would
+  guess and show. It also asked the once-per-project team questions in the same message.
 - The existing `doubt_asked_when_it_emerges.md` and `design_approved_before_code.md` ask for
   additions to a feature: their criteria are re-read against the new question.
 - Already exercised for real: this unit's own demo changed its Vision (R9, R11).
 
 ## Diary
 
+- 2026-12-20 - Scoped re-review: PASS; N1 (skip path, preamble), N2 (record, status) and N3
+  (r84 says the cost is pending) corrected. `test_demo.py` was 4 red of 5 on today's text.
 - 2026-12-20 - Design review round 1 (Fable): PASS, 10 WARN, all corrected in the text.
 
 - 2026-12-20 - Blind check, one round (Fable): PASS-conditional. Answered by wording: the

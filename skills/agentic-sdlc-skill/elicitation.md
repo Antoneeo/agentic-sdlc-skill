@@ -2,7 +2,7 @@
 
 `## The question discipline` below governs EVERY doubt and EVERY question to the
 user — any phase, any level, inside or outside the round. `## The demo` is for new
-features, at the Vision Gate. The rest of the file is the spec elicitation round: it applies when an L3 request enters phase 3 (Request
+features, at the Vision Gate, or after the round where no Vision is due. The rest of the file is the spec elicitation round: it applies when an L3 request enters phase 3 (Request
 Analysis), BEFORE drafting the ANALYSIS document (Standalone) or the D-UC/E-ISP
 (Hybrid).
 
@@ -245,8 +245,8 @@ that reads well hides it, a demo shows it.
 
 1. **Ask**, in the user's language: "Shall I prepare a demo to show you how it could
    work?" When: the owner interview is answered and the initial Vision written; where no
-   Vision is due, the round is folded in (§Reflect; in Hybrid, before the D-UC is
-   proposed). It is mandatory and planned, like the owner interview: ask it as it is,
+   Vision is due, the round, or its skip note, is folded in (§Reflect; in Hybrid, before
+   the D-UC is proposed). It is mandatory and planned, like the owner interview: ask it as it is,
    however sure you are that you understood. On a no, go on; do not ask again. If the
    user already asked for a demo or refused one, that is the answer.
 2. **Show what you understood, nothing more.** Something the user can try; for a feature
