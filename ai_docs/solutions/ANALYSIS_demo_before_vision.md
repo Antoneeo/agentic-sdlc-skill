@@ -226,6 +226,9 @@ The change itself is doctrine text: no input parsed, no file access added.
 
 ## Diary
 
+- 2026-12-20 - Batteries: code 972 OK (6 skipped) at 235d94cd, after two failures at 9a5277f3
+  caused by a memory index not regenerated; at 9a5277f3 course 973, kb 1520, mkt 983 OK, and
+  this unit changes no file of theirs.
 - 2026-12-20 - Closure review (Opus): PASS with 4 WARN, corrected; scoped re-review PASS.
   The probe went on with "yes to the demo" on the final text: the agent built a page to
   try, outside the product's code, listed five guesses, asked what came out and kept the
