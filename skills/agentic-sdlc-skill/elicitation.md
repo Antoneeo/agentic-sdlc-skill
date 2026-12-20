@@ -1,8 +1,8 @@
 # Spec Elicitation
 
 `## The question discipline` below governs EVERY doubt and EVERY question to the
-user — any phase, any level, inside or outside the round. The rest of the file is
-the spec elicitation round: it applies when an L3 request enters phase 3 (Request
+user — any phase, any level, inside or outside the round. `## The demo` is for new
+features, at the Vision Gate, or after the round where no Vision is due. The rest of the file is the spec elicitation round: it applies when an L3 request enters phase 3 (Request
 Analysis), BEFORE drafting the ANALYSIS document (Standalone) or the D-UC/E-ISP
 (Hybrid).
 
@@ -232,3 +232,37 @@ conversation, is what the next session and the next reviewer will read.
 Run a second round only when an answer opens a real fork in the design (a
 genuinely new question the first round could not have anticipated). Do not
 run a second round to double-check answers that were already clear.
+
+## The demo (new features)
+
+For a **new feature**: the user will be able to do something they could not do before,
+an addition to an existing feature included. Not for a fix, a refactoring or a change to
+what is already there.
+
+Its one purpose: make sure you understood what the user wants, and show them how you
+understood it. The user leaves things unsaid, and what is unsaid you cannot know; a text
+that reads well hides it, a demo shows it.
+
+1. **Ask**, in the user's language: "Shall I prepare a demo to show you how it could
+   work?" When: the owner interview is answered and the initial Vision written; where no
+   Vision is due, the round, or its skip note, is folded in (§Reflect; in Hybrid, before
+   the D-UC is proposed). It is mandatory and planned, like the owner interview: ask it as it is,
+   however sure you are that you understood. On a no, go on; do not ask again. If the
+   user already asked for a demo or refused one, that is the answer.
+2. **Show what you understood, nothing more.** Something the user can try; for a feature
+   with no screen, a worked example with real input and output. Cheap, built on the
+   answers, kept apart from the product's code, never changing the user's data or calling
+   an outside service. Beside it, name each point you guessed.
+3. **Ask what came out**, and record the reply verbatim (§Reflect). You understood and
+   they still want it: the text stands. You understood and they no longer like it: they
+   change it. You misunderstood: correct what you understood. Both can be true. They no
+   longer want the feature: stop.
+4. **Correct the Vision**, or the Objective and use cases where none is due, before the
+   blind check, the approval, or the proposal of an M-VISION. A changed north star is
+   approved again first (`vision.md` Gate 1). After a misunderstanding, ask the question
+   again for the corrected demo.
+
+"The demo is fine" approves neither the Vision nor the design: both are still asked.
+Building part of the feature is not what the demo is for. In the simplest cases it may
+already be the solution: keep what is useful, and let it enter the product only after the
+design is approved, then tested and reviewed like any other code.
