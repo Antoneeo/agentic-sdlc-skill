@@ -20,8 +20,7 @@ showing the user how it understood it.
 
 ## Feature Vision
 
-**Status: REVISED after the demo; north star approved (R10); blind check PASS-conditional, its findings
-answered below; awaiting the owner's final approval.**
+**Status: APPROVED by the owner, 2026-12-20 (R11), with the correction written below.**
 
 **North star** (approved, R10). «Prima di realizzare una nuova
 funzionalità, l'agente mostra all'utente in una demo come l'ha capita. Provandola,
@@ -47,8 +46,7 @@ agent takes the initiative: it asks, prepares the demo and corrects the Vision.
 - the user no longer wants the feature: the work stops.
 
 **What the demo is.** Something the user can try; for a feature with no screen, a worked
-example with real input and output. It is cheap, it is not the product and it is thrown
-away. It shows what the agent understood, nothing more, and where the agent guessed, it
+example with real input and output. It is cheap. It shows what the agent understood, nothing more, and where the agent guessed, it
 says so.
 
 **Flow.** Interview and north star as today (R4); initial Vision (R7); one question,
@@ -66,11 +64,15 @@ it came out in finished work (R6).
 something they could not do before; not fixes, refactoring or changes to what is already
 there. The code skill only, for now (R6).
 
+**Non-Goal.** Building part of the feature through the demo (R11). It is not pursued, and
+it is not forbidden: in the simplest cases the demo may already be the solution, and what
+is useful in it is kept.
+
 ## Diary
 
 - 2026-12-20 - Blind check, one round (Fable): PASS-conditional. Answered by wording: the
   demo undefined (B1), silent guesses (B2), extras, a skip out of confidence. Put to the
-  owner with the final text: thrown away, additions count as new, the question asked again
+  owner with the final text (R11: all accepted but the first, which became a Non-Goal): thrown away, additions count as new, the question asked again
   after a misunderstanding, the feature dropped. Refused: a rule for an unreachable user
   (`elicitation.md` Unattended path already holds the unit); a measured success signal.
 

@@ -63,3 +63,9 @@ l'agente mostra all'utente in una demo come l'ha capita. Provandola, l'utente ve
 stata capita male, se non la vuole più così, o entrambe le cose, e la Vision si corregge
 prima di costruire.» The blind check and the final approval of the full Vision follow.
 > Approvo
+
+### R11 — 2026-12-20 — Vision approved, with one correction (Gate 2)
+Context (agent): the full Vision was put for approval, with four choices named: the demo
+is thrown away; an addition that gives a new ability counts as new; the question is asked
+again after a misunderstanding; the work stops if the feature is no longer wanted.
+> va bene tutto ma non imporrei di "buttare la demo". Non è un obiettivo da perseguire. Diciamo che quello di implementare già parte della funzionalità è un  "NON GOAL", non lo perseguiamo ma in alcuni casi (più semplici) potrebbe essere già la soluzione. E perché buttare via qualcosa che è utile?
