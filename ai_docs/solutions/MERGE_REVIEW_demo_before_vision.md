@@ -11,7 +11,29 @@ shows how it understood the request, and the Vision is corrected before building
 R3, R4, R9, R10, R11). Code skill only (R6).
 
 ## What to review
-(map)
+# Review map -- 17 files against main (merge-base 4842bcdcdfb7)
+
+| Path | Status | +/- | Class | What to do |
+|---|---|---|---|---|
+| `README.md` | M | +1/-0 | REVIEW | review |
+| `skills/agentic-sdlc-skill/SKILL.md` | M | +2/-0 | REVIEW | review |
+| `skills/agentic-sdlc-skill/elicitation.md` | M | +36/-2 | REVIEW | review |
+| `skills/agentic-sdlc-skill/evals/scenarios/demo_shown_before_building.md` | A | +18/-0 | REVIEW | review |
+| `skills/agentic-sdlc-skill/scripts/test_demo.py` | A | +78/-0 | REVIEW | review |
+| `ai_docs/audit/audit_plan.md` | M | +2/-2 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/audit/handoff.md` | M | +1/-1 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/solutions/ANALYSIS_demo_before_vision.md` | A | +247/-0 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/solutions/E2E_TEST_demo_before_vision.md` | A | +49/-0 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/solutions/MERGE_REVIEW_demo_before_vision.md` | A | +36/-0 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/strategic/existing_features.md` | M | +1/-0 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/strategic/skill_family_agent_workflows.md` | M | +3/-1 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/vision/rulings.md` | M | +1/-0 | DESIGN | reference the code is checked against; read the changed parts (the brief states which review covered them) |
+| `ai_docs/audit/requests/REQUEST_demo_before_vision.md` | A | +77/-0 | EVIDENCE | spot-check that what the brief cites exists (verdicts, owner statements); do not re-review |
+| `ai_docs/audit/reviews/REVIEW_LOG.md` | M | +4/-0 | EVIDENCE | spot-check that what the brief cites exists (verdicts, owner statements); do not re-review |
+| `ai_docs/memory/INDEX.md` | M | +6/-3 | GENERATED | skip; rewritten by `index` (a CLEAN `check` proves it) or, for SHADOW_ mirrors, exported from devPNT |
+| `ai_docs/strategic/features_history.md` | M | +1/-0 | GENERATED | skip; rewritten by `index` (a CLEAN `check` proves it) or, for SHADOW_ mirrors, exported from devPNT |
+
+Totals: REVIEW 5 files (+135/-2); DESIGN 8 files (+340/-4); EVIDENCE 2 files (+81/-0); GENERATED 2 files (+7/-3)
 
 Start from `skills/agentic-sdlc-skill/elicitation.md` §The demo: it is the whole rule.
 
