@@ -45,3 +45,7 @@ owner replaced it with the text below.
 > Chi chiede una nuova funzionalità la prova in una demo prima che venga realizzata, e si accorge se l'idea è buona o va corretta o non era stata ben compresa.
 >
 > L'esito sarà probabilmente una revisione della VISION iniziale
+
+### R8 — 2026-12-20 — yes to the demo
+Context (agent): "Preparo una demo per mostrarti come potrebbe funzionare?"
+> Sì, prepara la demo
