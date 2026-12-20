@@ -27,3 +27,10 @@ Context (agent): the agent had placed the question before the Vision interview.
 > facciamo dogfood?
 >
 > scusami.. intendo che ti ho chiesto una nuova feature della skill. Dogfood dovrebbe essere applicaer questa nuova feature alla creazione della feature stessa
+
+### R6 — 2026-12-20 — interview: the problem, and the lens
+Context (agent): the agent read back derived answers on benefit, actors, success,
+boundaries and constraints, and asked: 1. what was asked for in Eclosion and what came
+out; 2. only the code skill, or all four (agent's recommendation: start from code).
+> 1. in Eclosion non mi sono ritrovato qualcosa che faceva una cosa diversa da quello che ho chiesto ma il modo in cui era realizzata aveva dei difetti di prodotto. Era poco user friendly, troppo complessa, mancavano delle parti rilevanti per poterla considerare completa.
+> 2. bella domanda.. partiamo dal codice
