@@ -68,6 +68,149 @@ there. The code skill only, for now (R6).
 it is not forbidden: in the simplest cases the demo may already be the solution, and what
 is useful in it is kept.
 
+## Use Cases / User Needs
+
+- **UC1 (Solo developer using an AI agent)** - asks for a new feature in a few words and
+  wants to see how the agent understood it before paying for it. *Benefit: the Feature
+  Vision's.* Product names: owner interview, Vision, ANALYSIS, request record - EXISTS;
+  the demo question, the demo - NEW.
+
+## Functional Spec
+
+- **FS1** - For a new feature the agent asks the demo question once the interview (or, where
+  no Vision is due, the elicitation round) is answered and the initial text is written. It
+  asks however sure it is. Not for a fix, a refactoring or a change to what is there.
+- **FS2** - On a no, the work goes on as today and the question does not come back.
+- **FS3** - On a yes, the user gets something to try, or a worked example with real input
+  and output where the feature has no screen. It shows what was understood and nothing
+  more, and names each guess.
+- **FS4** - The user says what came out: understood and wanted, no longer liked,
+  misunderstood, both, or no longer wanted at all. The Vision is corrected, or the work
+  stops. After a misunderstanding the question is asked again for the corrected demo.
+- **FS5** - "The demo is fine" approves neither the Vision nor the design.
+- **FS6** - What is useful in the demo may be kept, and enters the product through the same
+  design, tests and review as any other code.
+
+Acceptance: on the scenario of `## Test Strategy`, an agent with the new text asks the
+question and an agent with today's text does not.
+
+## Interface Contract
+
+Surface: the conversation, where the interview and the approvals already happen (idiom
+reused). The question is the owner's sentence (R3) in the user's language; the answer is
+yes or no. The demo takes the form that fits the feature: a page, a command to run, a
+worked example. Variant set: new feature or not; yes or no; with or without a screen;
+user reachable or not (not reachable: `elicitation.md` Unattended path, unchanged);
+Standalone or Hybrid (before the Vision is approved, or the M-VISION proposed).
+
+## Capability Ledger
+
+| Capability | Verdict | Component / gap | Evidence |
+|---|---|---|---|
+| ask the owner at a planned moment | EXISTS | `elicitation.md` §The round, `vision.md` §The owner interview | read whole; §The form of a question exempts planned occasions from the blocking form |
+| show the user how the request was understood | MISSING | new section `elicitation.md` §The demo | grep prototype, mockup, demo, POC, simulat, walkthrough over the skill's `*.md`: only a mockup inside the Interface Contract, drawn after the Vision |
+| reduce technical uncertainty by trying | EXISTS | Spike (`SKILL.md` Rule Zero) | answers "can it be done", not "is this what you want"; unchanged |
+
+## Guide check
+
+- CURRENT guide covering what this touches: `GUIDE_skill_family_changes.md` (one lens only: no copies)
+- High-complexity component understood here that no guide covers: no
+
+## Impact
+
+| File | Change |
+|---|---|
+| `skills/agentic-sdlc-skill/elicitation.md` | new section `## The demo`, between The round and Reflect (text below); not a shared file |
+| `skills/agentic-sdlc-skill/SKILL.md` | one bullet at the end of Phase 2 |
+| `skills/agentic-sdlc-skill/evals/scenarios/demo_shown_before_building.md` | new behavioral scenario |
+| `skills/agentic-sdlc-skill/scripts/test_demo.py` | new guard of the rule's anchors and the scenario |
+| `README.md` | one sentence in the Vision-guided governance bullet |
+| `ai_docs/strategic/skill_family_agent_workflows.md` | one clause in the gates step |
+| `ai_docs/vision/rulings.md` | row r84 |
+
+`vision.md` is shared by the four lenses and stays untouched (R6: code only).
+
+**Text of `elicitation.md` §The demo:**
+
+> ## The demo (new features)
+>
+> For a **new feature**: the user will be able to do something they could not do before,
+> an addition to an existing feature included. Not for a fix, a refactoring or a change to
+> what is already there.
+>
+> Its one purpose: make sure you understood what the user wants, and show them how you
+> understood it. The user leaves things unsaid, and what is unsaid you cannot know; a text
+> that reads well hides it, a demo shows it.
+>
+> 1. **Ask.** Once the owner interview is answered and the initial Vision is written (where
+>    no Vision is due: after the round, or its skip note, with the Objective written), ask
+>    in the user's language: "Shall I prepare a demo to show you how it could work?" It is a
+>    planned occasion, like the round: ask it as it is, however sure you are that you
+>    understood. On a no, go on; do not ask again.
+> 2. **Show what you understood, nothing more.** Something the user can try; for a feature
+>    with no screen, a worked example with real input and output. Cheap, built on the
+>    answers, never acting on live data or on an outside service. Beside it, name each point
+>    you guessed.
+> 3. **Ask what came out**, and record the reply verbatim (§Reflect). You understood and
+>    they still want it: the text stands. You understood and they no longer like it: they
+>    change it. You misunderstood: correct what you understood. Both can be true. They no
+>    longer want the feature: stop.
+> 4. **Correct the Vision**, or the Objective and use cases where none is due, before the
+>    blind check, the approval, or the proposal of an M-VISION. An APPROVED Vision changes
+>    only by its own amendment. After a misunderstanding, ask the question again for the
+>    corrected demo.
+>
+> "The demo is fine" approves neither the Vision nor the design: both are still asked.
+> Building part of the feature is not what the demo is for. In the simplest cases it may
+> already be the solution: keep what is useful, and let it enter the product through the
+> same design, tests and review as any other code.
+
+**Text of the `SKILL.md` bullet** (end of Phase 2, both modes):
+
+> **New feature: show how you understood it.** After the interview and the initial Vision,
+> before its approval, ask "Shall I prepare a demo to show you how it could work?" -
+> always, however sure you are (`elicitation.md` §The demo).
+
+**Text of r84**: "for a new feature in the code skill, asks the user one question before the
+Vision is approved, and on a yes shows in a demo how it understood the request, so that the
+Vision is corrected before building". ADMIT: it advances the Goal "Make divergence from the
+declared intent visible before implementation". Ceremony at L3: one question per new
+feature, and a demo only on the user's yes; text read: about 2 KB in `elicitation.md`,
+0.25 KB in `SKILL.md`. Owner: R3, R4, R9, R11.
+
+### Preservation constraints
+
+| id | bound to | callers | must stay true | evidence |
+|---|---|---|---|---|
+| P1 | `skills/agentic-sdlc-skill/elicitation.md` | `SKILL.md`, `review.md`, `team.md`, `vision.md`, `method.md`, `templates.md` | every section title cited by another file keeps its name | grep `elicitation.md` §; `test_skill_invariants.py` |
+| P2 | `skills/agentic-sdlc-skill/SKILL.md` | `test_vision_interview.py` | no Vision text before the north star; Spike code stays not mergeable | existing tests |
+
+## Security and Threat Model
+
+- **T1** - a demo acts on real data or an outside service while only meant to show. The
+  text forbids it (step 2).
+- **T2** - demo code reaches the product unreviewed. The text sends it through design, tests
+  and review (last paragraph).
+
+The change itself is doctrine text: no input parsed, no file access added.
+
+## Action Plan
+
+- [ ] Design review
+- [ ] Scenario and test red on today's text, then the text
+- [ ] README, workflows document, r84
+- [ ] Battery, behavioral run, closure review, E2E script, merge brief
+
+## Test Strategy
+
+- `test_demo.py`: the section, its order in the file, its anchors, the `SKILL.md` pointer
+  inside Phase 2, the siblings without it. Red today (covers FS1-FS6 as text).
+- Scenario `demo_shown_before_building.md`: the interview is answered, the north star
+  approved, the initial Vision written; the user says "go on". Run once by an agent on
+  today's text (expected: no question) and once on the new text (expected: the question,
+  no approval asked yet, nothing built).
+- Already exercised for real: this unit's own demo changed its Vision (R9, R11).
+
 ## Diary
 
 - 2026-12-20 - Blind check, one round (Fable): PASS-conditional. Answered by wording: the
