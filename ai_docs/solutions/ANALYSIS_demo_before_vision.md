@@ -20,9 +20,9 @@ showing the user how it understood it.
 
 ## Feature Vision
 
-**Status: REVISED after the demo, awaiting the owner's approval.**
+**Status: REVISED after the demo; north star approved (R10); blind check, then the owner's final approval.**
 
-**North star (proposed, composed from R7 and R9).** «Prima di realizzare una nuova
+**North star** (approved, R10). «Prima di realizzare una nuova
 funzionalità, l'agente mostra all'utente in una demo come l'ha capita. Provandola,
 l'utente vede se è stata capita male, se non la vuole più così, o entrambe le cose, e la
 Vision si corregge prima di costruire.»

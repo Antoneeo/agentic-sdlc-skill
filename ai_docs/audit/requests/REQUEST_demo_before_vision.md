@@ -56,3 +56,10 @@ the idea is good, needs correcting, or was misunderstood.
 > ok la demo va bene. Ma la cosa da mettere a fuoco è una sola.
 >
 > La demo serve per te Agente ad assicurarti di aver capito bene quello che vuole l'utente e a mostrargli come l'hai capito. L'esito potrebbe essere che hai capito bene e l'utente si accorge che non gli piace più e vuole cambiarlo o che non l'avevi capito bene  o entrambe
+
+### R10 — 2026-12-20 — revised north star approved (Gate 1)
+Context (agent): the text put to the owner: «Prima di realizzare una nuova funzionalità,
+l'agente mostra all'utente in una demo come l'ha capita. Provandola, l'utente vede se è
+stata capita male, se non la vuole più così, o entrambe le cose, e la Vision si corregge
+prima di costruire.» The blind check and the final approval of the full Vision follow.
+> Approvo
