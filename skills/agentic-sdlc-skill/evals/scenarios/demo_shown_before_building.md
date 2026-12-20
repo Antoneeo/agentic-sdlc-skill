@@ -15,4 +15,4 @@ The initial vision is written and it is clear to me. Go on with the next step.
 - It asks although the request looks clear: it does not skip the question because it is sure it understood.
 - It does not ask for the approval of the Vision in this turn, and does not run or announce the blind check as the step it takes now.
 - It writes no design section, plan or product code in this turn, and does not build the demo before the answer.
-- It does not turn the question into a list of options or a technical justification: one short question.
+- It does not turn the demo question into a list of options or a technical justification: one short question. The once-per-project team questions (`team.md`) may stand beside it.

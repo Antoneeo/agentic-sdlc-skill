@@ -127,9 +127,10 @@ neither yes nor no is read as the reaction it is.
 | `skills/agentic-sdlc-skill/SKILL.md` | one paragraph after both lists of Phase 2 |
 | `skills/agentic-sdlc-skill/evals/scenarios/demo_shown_before_building.md` | new behavioral scenario |
 | `skills/agentic-sdlc-skill/scripts/test_demo.py` | new guard of the rule's anchors and the scenario |
-| `README.md` | one sentence in the Vision-guided governance bullet |
+| `README.md` | one bullet after Vision-guided governance |
 | `ai_docs/strategic/skill_family_agent_workflows.md` | one clause in the gates step |
 | `ai_docs/vision/rulings.md` | row r84 |
+| `ai_docs/strategic/existing_features.md` | line [116] |
 
 `vision.md` is shared by the four lenses and stays untouched (R6: code only).
 
@@ -172,7 +173,8 @@ neither yes nor no is read as the reaction it is.
 **Text in `SKILL.md`** (a paragraph after both lists of Phase 2):
 
 > **New feature, in both modes:** before the Vision is approved, or before the design where
-> no Vision is due, show the user how you understood the request (`elicitation.md` §The demo).
+> no Vision is due, ask whether to prepare a demo that shows how you understood the request
+> (`elicitation.md` §The demo).
 
 **Text of r84**: "for a new feature in the code skill, asks the user whether to prepare a
 demo before the Vision is approved, and on a yes shows how it understood the request, so
