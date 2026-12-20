@@ -34,3 +34,14 @@ boundaries and constraints, and asked: 1. what was asked for in Eclosion and wha
 out; 2. only the code skill, or all four (agent's recommendation: start from code).
 > 1. in Eclosion non mi sono ritrovato qualcosa che faceva una cosa diversa da quello che ho chiesto ma il modo in cui era realizzata aveva dei difetti di prodotto. Era poco user friendly, troppo complessa, mancavano delle parti rilevanti per poterla considerare completa.
 > 2. bella domanda.. partiamo dal codice
+
+### R7 — 2026-12-20 — north star, in the owner's words (Gate 1)
+Context (agent): the agent had proposed "Chi chiede una funzionalità nuova la prova in una
+demo prima che venga realizzata, e si accorge subito se è scomoda, troppo complessa o
+incompleta, quando correggerla costa ancora poco." and asked for approval or changes. The
+owner replaced it with the text below.
+> mmm.. vero che mappa quanto mi è accaduto ma la portata è più vasta.
+>
+> Chi chiede una nuova funzionalità la prova in una demo prima che venga realizzata, e si accorge se l'idea è buona o va corretta o non era stata ben compresa.
+>
+> L'esito sarà probabilmente una revisione della VISION iniziale
