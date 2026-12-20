@@ -5,7 +5,6 @@ Date: 2026-12-20 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-116 demo before the Vision is approved | L3 | f116-demo-before-vision | IN_PROGRESS | 2026-12-20 | Run the closure review, then ask the owner for the merge and the cost of r84. | HANDOFF_demo_before_vision.md · solutions/ANALYSIS_demo_before_vision.md |
 
 ## Project-wide notes
 

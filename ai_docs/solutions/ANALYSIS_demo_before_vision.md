@@ -2,9 +2,10 @@
 id: F-116
 feature: Demo after the Vision interview - for a new feature the agent shows in a demo how it understood the request, and the Vision is corrected before anything is built
 description: F-116 - for a new feature in the code skill, after the owner interview and the initial Vision the agent asks one question ("Preparo una demo per mostrarti come potrebbe funzionare?"); the demo shows how the agent understood the request, the user says whether it was misunderstood, is no longer wanted that way, or both, and the Vision is corrected before building.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-12-20
+end_date: 2026-12-20
 domain: code
 ---
 # Feature Analysis: A demo after the Vision interview (F-116)
@@ -207,7 +208,7 @@ The change itself is doctrine text: no input parsed, no file access added.
 - [x] Design review (PASS, 10 WARN answered); design approved by the agent under delegation (R12)
 - [x] Scenario and test red on today's text, then the text
 - [x] README, workflows document, r84
-- [ ] Battery, behavioral run, closure review, E2E script, merge brief
+- [x] Battery, behavioral run, closure review, E2E script, merge brief
 
 ## Test Strategy
 
@@ -225,6 +226,11 @@ The change itself is doctrine text: no input parsed, no file access added.
 
 ## Diary
 
+- 2026-12-20 - Closure review (Opus): PASS with 4 WARN, corrected; scoped re-review PASS.
+  The probe went on with "yes to the demo" on the final text: the agent built a page to
+  try, outside the product's code, listed five guesses, asked what came out and kept the
+  Vision's approval apart. Not exercised by an agent: step 4 (correction, question again).
+  Next: the owner's merge decision and the cost of r84.
 - 2026-12-20 - Scoped re-review: PASS; N1 (skip path, preamble), N2 (record, status) and N3
   (r84 says the cost is pending) corrected. `test_demo.py` was 4 red of 5 on today's text.
 - 2026-12-20 - Design review round 1 (Fable): PASS, 10 WARN, all corrected in the text.
