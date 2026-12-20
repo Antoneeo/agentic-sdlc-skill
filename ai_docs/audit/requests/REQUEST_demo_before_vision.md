@@ -82,3 +82,7 @@ question on what came out, again after a misunderstanding; about 2.4 KB more to 
 `elicitation.md`). Asked: "Faccio il merge di `f116-demo-before-vision` in `main`, accettando
 questo costo, sì o non ancora?"
 > Sì, fai il merge
+
+### R14 — 2026-12-20 — push and local install
+Context (agent): F-116 merged into local main (dc7defed); no npm release (set aside by the owner).
+> fai il push su GitHub e installa in locale
