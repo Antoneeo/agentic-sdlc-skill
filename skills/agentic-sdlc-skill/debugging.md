@@ -104,7 +104,7 @@ actually invalidate the hypothesis, did the test reproduce the relevant conditio
 and was the mechanism confirmed rather than merely plausible? Restart from the
 earliest unsupported step. If still stuck after that restart, ask the user for
 instructions with observed facts, checks/results, invalidated and open hypotheses,
-the evidence gap and any temporary containment. More guesses are not progress.
+the evidence gap and any temporary containment. More guesses are not progress. On an L3 unit, the first stop also makes `review.md`'s step back on the whole design due, before the restart.
 
 ## Anti-patterns
 

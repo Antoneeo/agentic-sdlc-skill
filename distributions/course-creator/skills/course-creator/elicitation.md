@@ -163,7 +163,7 @@ mandating rule prescribes its own unattended handling (`review.md`'s gated rung
 does).
 
 **Only `review.md`'s round cap prescribes its own hand-over**, the artifact plus
-the open findings. That list is closed. Source conflicts follow `source_check.md` §Source conflicts
+the open findings, except that a step back answered no at the cap asks its question in the blocking form instead (`review.md` §When a review is due). That list is closed. Source conflicts follow `source_check.md` §Source conflicts
 and use the general blocking form below; no unavailable KB procedure is needed
 for a Standalone course. A question outside the
 planned occasions carries the **blocking form**, one line per element:

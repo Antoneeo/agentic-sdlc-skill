@@ -188,7 +188,7 @@ can block forever gets removed. **Log one row per completed review, PASS or FAIL
 logging only passes would erase exactly that evidence. The row goes in
 `ai_docs/audit/reviews/REVIEW_LOG.md` (create it if absent — `templates.md`):
 `| date | doc_key | tier | model | reviewer | findings_raised | findings_real | verdict | revise_rounds |`,
-with `tier` = `design` or `closure` in Standalone. In the code lens, a wrong behaviour
+with `tier` = `design`, `closure` or `step back` in Standalone (`step back` in Hybrid too). In the code lens, a wrong behaviour
 the owner reports in a merged L3 change is one row too, tier `post-merge`, `model`
 `none (owner report)`, reviewer `owner`, the owner quoted in the notes: a defect
 record, not a review, so `benefit` keeps it out of every review figure. **`model` records the capability
@@ -215,6 +215,55 @@ the next step is a question to the owner: separate that area as its own unit (co
 lens: `architect.md` §4 rules whether it can stand alone), instead of another
 round on it. At the cap it follows the cap's hand-over as its own question, before
 the design-approval question.
+
+**A step back on the whole design (L3, or the lens's top level).** It exists to get back
+on the right track after a loss of focus, and to converge where the work was diverging
+beyond repair. The two rules above re-read one requirement or separate one area; neither
+asks whether the design as a whole is still the one you would choose. Three signals make
+it due, each time one newly holds:
+a request-record entry that adds, removes or reshapes the owner's requirements after the
+design was first drafted; a design-review FAIL of the unit after an earlier one, of any
+class (the step back's own review never counts); and, in the code lens, `debugging.md`'s
+circuit breaker stopping on the unit's implementation. Run it before the next
+design-review round is requested or the design is put to the owner, and on the breaker at
+its first stop, before the restart: on a yes the restart goes on, on a no the owner's
+question below takes its place. At the round cap it runs before the hand-over: on a no
+its question carries the artifact and the open findings and takes the hand-over's place, on a yes the
+hand-over goes on. One step back covers every signal since the previous one, and a change
+of course the owner chose on one is not a new signal for the design it produces. When the
+re-anchor is due at the same moment it runs first; the split question waits for
+a yes, since a no already changes the design. Four steps, in this order:
+
+1. **The big picture, from the sources.** From the request record, the Vision and the
+   analysis, never from memory of the session: why the work exists, what it is for, what
+   already existed, and the requirements as they stand today, all together, at the highest
+   level of abstraction that still serves the judgement.
+2. **The design you would make today.** Knowing every current requirement from the start,
+   and designing well: describe that design briefly, before judging. An alternative written
+   after the verdict only defends it.
+3. **The comparison with the result.** The artifact as it is, or the code once it exists,
+   against that design, on their content. The history of the work (rounds failed, findings
+   raised, the order the requirements arrived in) decides when the step back is due, never
+   its answer.
+4. **The verdict.** Would you have built it the way it is being built? Yes or no, justified
+   from the comparison.
+
+**The reflection is reviewed before the owner sees it**, by an independent reviewer at
+the deep floor (the rungs above), as review type `step back` (§Requesting). It decides
+whether the reflection holds, not whether the design does: the big picture matches the
+sources, the alternative comes from today's requirements and is not the current design
+touched up, the comparison rests on the result alone, the verdict follows from it. Rounds
+and cap as above; one REVIEW_LOG row, tier `step back`, its doc_key naming the analysis.
+
+**Then to the owner who asked for the work.** On a no, explain what went wrong, why it is
+coming out badly and how to put it right, with a change of course where it is needed;
+what changing costs now against what continuing costs; and your recommendation. It is a
+mandated stop, asked in `elicitation.md`'s blocking form, with this content; the decision
+goes in the request record and the round waits for it (unattended: `BLOCKED on the user`).
+A change of course the owner chooses is a revised design, reviewed as moment 1 again. On a
+yes, no question. Either way the unit's Diary gets one dated entry (Hybrid: the row's
+notes): the signal, the alternative in one line, the verdict, the reflection review's
+verdict, and the owner's decision where there was one.
 
 **The owner approves the design before the work starts (L3).** The reviewer judges
 whether the design holds and serves the Vision; only the owner can say whether it is
@@ -294,7 +343,7 @@ where the section lives in Hybrid — which is why the inputs below say).
 ```
 REVIEW MANDATE — agentic-sdlc
 
-Review type: <design | design (late) | closure | scoped re-review>
+Review type: <design | design (late) | closure | scoped re-review | step back>
 Mandate: <absolute path of this review.md, or its full text attached> (skill version <x.y.z>)
 Object under review: <paths or doc_keys, with versions>
 Binding inputs: <every input listed below for this review type, with path/version — or "n/a: <reason>" per input>
@@ -342,6 +391,10 @@ The binding inputs, by review type:
   `sdlc_check.py constraints --unit <id>`: a constraint the design states and the
   diff breaks is a finding. The view never replaces the ANALYSIS or the diff in the
   request.
+- **For a step back** (§When a review is due): the reflection, the request record, the
+  Vision and the result as it is (the analysis without its Diary, or the code once it
+  exists); never the
+  REVIEW_LOG rows, the review findings or the Diary, which are the history of the work.
 - **For a closure review, the diff and the test evidence**: the run output that
   backs every completion claim, dated after the final relevant change.
 - **For a design or closure review of an L3/E3 unit, the request record**
