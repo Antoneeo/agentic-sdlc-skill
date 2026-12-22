@@ -137,7 +137,7 @@ unless the mandating rule prescribes its own unattended handling (`review.md`'s
 gated rung does).
 
 One mandating file prescribes its own hand-over, and there this form does not
-apply: `review.md`'s round cap (the artifact plus the open findings).
+apply: `review.md`'s round cap (the artifact plus the open findings, except that a step back answered no at the cap asks its question in the blocking form instead (`review.md` §When a review is due)).
 That list is closed. A question outside the waves carries the **blocking form**,
 one line per element:
 

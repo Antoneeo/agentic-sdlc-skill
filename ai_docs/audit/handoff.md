@@ -5,7 +5,7 @@ Date: 2026-12-22 (UTC)
 
 | Workstream | Level | Branch | Status | Since | Next step | Details |
 |---|---|---|---|---|---|---|
-| F-118 design step back | L3 | feat/f118-redesign-check | IN_PROGRESS | 2026-12-21 | Apply the approved rule in the four lenses, test, closure review. | HANDOFF_design_step_back.md · solutions/ANALYSIS_design_step_back.md |
+| F-118 design step back | L3 | feat/f118-redesign-check | IN_PROGRESS | 2026-12-21 | Owner decides on the merge into main. | HANDOFF_design_step_back.md · solutions/ANALYSIS_design_step_back.md |
 
 ## Project-wide notes
 

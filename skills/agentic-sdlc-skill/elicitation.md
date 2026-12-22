@@ -166,7 +166,9 @@ does).
 below does not apply** (two forms over one moment is the duplicate `review.md`
 §Reviewing forbids): `debugging.md`'s circuit breaker — the minimal reproduction,
 what was ruled out, the current best hypothesis; and `review.md`'s round cap —
-the artifact plus the open findings. That list is closed. **Every other mandated
+the artifact plus the open findings, except that a step back answered no at
+the cap asks its question in the form below instead (`review.md` §When a review is
+due). That list is closed. **Every other mandated
 stop carries the form**, including one that names only its options and not its
 evidence (`SKILL.md`'s Vision-Gate conflict names the two choices — the evidence
 is still owed, and for a Vision conflict the quoted line IS the substance) and

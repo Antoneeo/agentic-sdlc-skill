@@ -165,7 +165,7 @@ does).
 **Exactly two mandating files prescribe their own hand-over, and there the
 general form does not apply**: `reconciliation.md` §4's escalation — the mandated
 form for claim conflicts, which keeps its own timing as well; and
-`review.md`'s round cap (the artifact plus the open findings). That list is closed. A question outside the
+`review.md`'s round cap (the artifact plus the open findings, except that a step back answered no at the cap asks its question in the blocking form instead (`review.md` §When a review is due)). That list is closed. A question outside the
 planned occasions carries the **blocking form**, one line per element:
 
 - the fork: the options, each with its pros and cons, and what each implies for
