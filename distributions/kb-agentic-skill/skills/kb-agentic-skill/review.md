@@ -227,8 +227,11 @@ class (the step back's own review never counts); and, in the code lens, `debuggi
 circuit breaker stopping on the unit's implementation. Run it before the next
 design-review round is requested or the design is put to the owner, and on the breaker at
 its first stop, before the restart: on a yes the restart goes on, on a no the owner's
-question below takes its place. One step back covers every signal since the previous one.
-When the re-anchor is due at the same moment it runs first; the split question waits for
+question below takes its place. At the round cap it runs before the hand-over: on a no
+its question carries the open findings and takes the hand-over's place, on a yes the
+hand-over goes on. One step back covers every signal since the previous one, and a change
+of course the owner chose on one is not a new signal for the design it produces. When the
+re-anchor is due at the same moment it runs first; the split question waits for
 a yes, since a no already changes the design. Four steps, in this order:
 
 1. **The big picture, from the sources.** From the request record, the Vision and the
@@ -389,7 +392,8 @@ The binding inputs, by review type:
   diff breaks is a finding. The view never replaces the ANALYSIS or the diff in the
   request.
 - **For a step back** (§When a review is due): the reflection, the request record, the
-  Vision and the result as it is (the analysis, or the code once it exists); never the
+  Vision and the result as it is (the analysis without its Diary, or the code once it
+  exists); never the
   REVIEW_LOG rows, the review findings or the Diary, which are the history of the work.
 - **For a closure review, the diff and the test evidence**: the run output that
   backs every completion claim, dated after the final relevant change.

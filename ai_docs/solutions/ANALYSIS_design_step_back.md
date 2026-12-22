@@ -9,7 +9,7 @@ end_date:
 ---
 # Feature Analysis: A step back on the whole design (F-118)
 
-Owner's words: `audit/requests/REQUEST_design_step_back.md` (R1-R8). The demo
+Owner's words: `audit/requests/REQUEST_design_step_back.md` (R1-R13). The demo
 (`harness_design_step_back/DEMO.md`, third version) is how the request was understood (R8).
 
 ## Objective
@@ -65,7 +65,10 @@ text it does not. Starting value: today's text, run on that state (`## Test Stra
   before the next design-review round is requested or the design is put to the owner;
   on the breaker, at its first stop, before the restart: on a yes the restart goes on, on
   a no the owner's question takes its place. The re-anchor runs first when due at the same moment; the split question
-  waits for a yes. One step back covers every signal since the previous one (R13).
+  waits for a yes. One step back covers every signal since the previous one (R13), and a
+  change of course the owner chose on one is not a new signal. At the round cap it runs
+  before the hand-over: on a no its question carries the open findings and takes the
+  hand-over's place, on a yes the hand-over goes on.
   History decides when, never the answer (R6 point 1).
 - **FS2 - The reflection, four steps in order.** (1) the big picture from the sources
   (request record, Vision, analysis), never from session memory: why the work exists, what
@@ -155,24 +158,18 @@ the column does not map to a moment, names it, and lets its findings widen only 
 bound of the design share; `review_logged()` reads only tier `design`, so a `step back` row
 never stands for the design review.
 
-**Text of r86**: "at level 3 (or the lens's top level), each time a request-record entry
-changes the owner's requirements after the design's first draft, a design-review FAIL
-follows an earlier one, or the code lens's circuit breaker stops, the agent writes a step
-back before the next round, approval question or attempt: the big picture from the
-sources, the design it would make today, its comparison with the result (never with the
-history of the work), a verdict; an independent reviewer checks the reflection; on a no
-the owner hears what went wrong, why and how to put it right, and decides". ADMIT, placed
-on r52 and ruled again as its scope growth (r4): the same Goal, from one requirement to
-the whole design. Distinction lines: r52 re-reads one requirement's source, this judges
-the whole design; r3 and r80 answer which unit or step comes next, this asks the owner
-about one unit already open and never chooses among units. Ceremony at L3 only, owed when
-a signal fires: the reflection; its deep review, up to three rounds at about 130-175k
-tokens each (`review.md` §The gated rung); one Diary entry; on a no, one owner question.
+**r86** (`vision/rulings.md`, its text there and nowhere else): ADMIT, placed on r52 and ruled
+again as its scope growth (r4). Distinction lines: r52 re-reads one requirement's source, this
+judges the whole design; r3 and r80 answer which unit or step comes next, this asks the owner
+about one unit already open and never chooses among units. Ceremony at L3 only, owed when a
+signal fires: the reflection; its deep review, up to three rounds at about 130-175k tokens each
+(`review.md` §The gated rung); one Diary entry; on a no, one owner question.
 Frequency: in this repository's REVIEW_LOG, 19 of 132 design reviews carried two or more
-FAILs; requirement changes after a first draft are more common (this unit had several, R5-R7).
+FAILs, which counts signal 2 only; signal 1 has no measured figure, and requirement changes
+after a first draft are likely more common (this unit had several, R5-R7): the owner accepted
+the cost with that gap open (R10).
 Text read: about 3.5 KB more in `review.md` in each lens, by whoever opens it, below L3
-included; 0.1 KB in `debugging.md`. Owner: R1-R8; the cost is put to the owner with the
-design.
+included (3.7 KB measured); 0.1 KB in `debugging.md`. Owner: signals R9, cost R10, design R13.
 
 ### Preservation constraints
 
@@ -203,10 +200,10 @@ The change is doctrine text: no input parsed, no file access added.
 
 - [x] Replay on F-072, today's text and the candidate
 - [x] Design review (FAIL, FAIL, PASS); signals R9, cost R10, purpose R12, design approved R13
-- [ ] Text in `review.md` x4 and `debugging.md`, manifests, test red then green, scenarios
-- [ ] README, workflows document, r86, existing features
-- [ ] Replay prompt 1 re-run on the final text (the stored run read the round-1 draft)
-- [ ] Batteries x4, closure review, E2E script, merge brief
+- [x] Text in `review.md` x4 and `debugging.md`, manifests, test red then green, scenarios
+- [x] README, workflows document, r86, existing features
+- [x] Replay prompt 1 re-run on the final text (the stored run read the round-1 draft)
+- [x] Batteries x4, closure review, E2E script, merge brief
 
 ## Test Strategy
 
@@ -250,3 +247,13 @@ words of R12 opens the rule, and one step back covers every signal since the pre
 Both are reviewed in the closure review. Implementation started.
 
 **2026-12-22 - Implemented and tested.** Rule applied in `review.md` of the four lenses, `debugging.md`, the tier lists of three `templates.md`; manifests regenerated; r86, README bullet, workflow clause, feature [118]; scenarios moved to `evals/scenarios/`. `F118_DesignStepBack` (6 tests) red on today's text (2 failures, 4 errors), green on the new. Batteries on the final tree: code 1003 OK, course 1004 OK, kb 1551 OK, mkt 1014 OK. Replay on F-072 and both scenarios: red on today's text, green on the new (`REPLAY_OUTPUTS.md`). Next: closure review.
+
+**2026-12-22 - Closure review round 1: PASS, 9 WARN, 3 NOTE.** It also covered the two R13 additions
+and the Hybrid tier wording, changed after the design PASS (W9): the purpose renders R12; the
+second addition left two edges open, now closed in `review.md` (W5: at the round cap the step back
+runs before the hand-over and on a no takes its place; the owner's change of course is not a new
+signal). The step-back reviewer gets the analysis without its Diary (W4). r86 cited, no longer copied
+(W3); state of this file brought to R13 (W2); signal 1 has no frequency figure (W6). Residuals: no
+behavioural scenario for the breaker signal, none in a non-code lens beyond E2E S5 (W8); the
+behavioural runs are stored as excerpts, one run per text (W7), and one agent announced its verdict
+before the reflection's review returned, recorded in `audit/known_defects.md`.

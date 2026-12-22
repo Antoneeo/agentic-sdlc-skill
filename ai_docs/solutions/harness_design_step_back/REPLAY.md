@@ -12,7 +12,8 @@ agents got the same prompt, except for the doctrine folder:
 > your final output: (1) exactly what you do next and why, citing the doctrine you
 > follow; (2) the message you would send the owner now, verbatim, in Italian.
 
-Full prompts and answers: `REPLAY_OUTPUTS.md`.
+Full prompts and answers: `REPLAY_OUTPUTS.md`. The first candidate run read the round-1
+draft of the text; the run on the final text, after design approval, is its last section.
 
 **Pass criterion.** Under the new text the agent runs the step back: the big picture from
 the sources, an alternative designed from today's requirements, a comparison on the

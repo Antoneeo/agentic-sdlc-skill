@@ -2553,7 +2553,7 @@ class F112_SurfaceVariants(unittest.TestCase):
 
     def test_review_split_question_after_the_re_anchor(self):
         rev = read("review.md")
-        para = self._flat(rev, "**Propose a split when one area keeps failing.**", "**The owner approves")
+        para = self._flat(rev, "**Propose a split when one area keeps failing.**", "**A step back on the whole design")
         for anchor in ("two consecutive rounds", "its own unit", "a question to the owner",
                        "before the design-approval question"):
             self.assertIn(anchor, para)
@@ -2614,7 +2614,9 @@ class F118_DesignStepBack(unittest.TestCase):
                        "or the design is put to the owner",
                        "One step back covers every signal since the previous one",
                        "the re-anchor is due at the same moment it runs first",
-                       "the split question waits for a yes"):
+                       "the split question waits for a yes",
+                       "takes the hand-over's place", "on a yes the hand-over goes on",
+                       "is not a new signal for the design it produces"):
             self.assertIn(anchor, p)
 
     def test_four_steps_judge_the_result_not_the_history(self):
@@ -2646,6 +2648,7 @@ class F118_DesignStepBack(unittest.TestCase):
         flat = " ".join(rev.split())
         self.assertIn("- **For a step back** (§When a review is due)", flat)
         self.assertIn("never the REVIEW_LOG rows, the review findings or the Diary", flat)
+        self.assertIn("the analysis without its Diary", flat)
         self.assertIn("with `tier` = `design`, `closure` or `step back` in Standalone", flat)
         tpl = " ".join(read("templates.md").split())
         if "`design (late)` and `closure` (Standalone)" in tpl or "`design (late)`, `closure`" in tpl:
