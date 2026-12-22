@@ -794,8 +794,8 @@ columns: Standalone adds `reviewer`, a Hybrid row adds `instrument` and
      review; a row with 0 findings needs no note. -->
 ```
 
-`tier` is the moment plus, in Hybrid, the reviewer weight: `design`, `design (late)`
-and `closure` (Standalone); `deep`, `light`, `code`, `guide`, `vision` (devPNT gates
+`tier` is the moment plus, in Hybrid, the reviewer weight: `design`, `design (late)`,
+`closure` and `step back` (Standalone; `step back` in Hybrid too); `deep`, `light`, `code`, `guide`, `vision` (devPNT gates
 and the Vision blind check). `post-merge` is not a review: the owner's report of a
 wrong behaviour in a merged L3 change, with `model` `none (owner report)`, `reviewer`
 `owner` and the owner's words in the notes (`review.md`). `model` is a different question about the same review: `tier` says WHICH GATE ran,

@@ -2580,5 +2580,84 @@ class F112_SurfaceVariants(unittest.TestCase):
         self.assertIn("variant set (owning definition: the template's item 1)", hits[0])
 
 
+class F118_DesignStepBack(unittest.TestCase):
+    """F-118 -- a step back on the whole design. When a signal fires (requirements
+    changed after the first draft, a further design-review FAIL, the code lens's
+    circuit breaker), the agent rebuilds the big picture from the sources, describes
+    the design it would make today, compares it with the result (never with the
+    history of the work) and judges; an independent `step back` review checks the
+    reflection; on a no the owner hears what went wrong, why and how to put it right.
+    review.md is shared: these pins run in every lens."""
+
+    TITLE = "**A step back on the whole design (L3, or the lens's top level).**"
+
+    def _para(self):
+        rev = read("review.md")
+        return rev, " ".join(rev[rev.index(self.TITLE):rev.index("**The owner approves")].split())
+
+    def test_step_back_sits_between_split_and_design_approval(self):
+        rev, _ = self._para()
+        self.assertLess(rev.index("**Propose a split when one area keeps failing.**"),
+                        rev.index(self.TITLE))
+        self.assertLess(rev.index(self.TITLE),
+                        rev.index("**The owner approves the design before the work starts (L3).**"))
+
+    def test_purpose_signals_and_order(self):
+        _, p = self._para()
+        for anchor in ("get back on the right track after a loss of focus",
+                       "converge where the work was diverging",
+                       "each time one newly holds",
+                       "after the design was first drafted",
+                       "after an earlier one, of any class",
+                       "the step back's own review never counts",
+                       "circuit breaker stopping",
+                       "or the design is put to the owner",
+                       "One step back covers every signal since the previous one",
+                       "the re-anchor is due at the same moment it runs first",
+                       "the split question waits for a yes"):
+            self.assertIn(anchor, p)
+
+    def test_four_steps_judge_the_result_not_the_history(self):
+        _, p = self._para()
+        steps = ["1. **The big picture, from the sources.**",
+                 "2. **The design you would make today.**",
+                 "3. **The comparison with the result.**",
+                 "4. **The verdict.**"]
+        idx = [p.index(s) for s in steps]
+        self.assertEqual(idx, sorted(idx))
+        for anchor in ("never from memory of the session", "before judging",
+                       "decides when the step back is due, never its answer",
+                       "Would you have built it the way it is being built?"):
+            self.assertIn(anchor, p)
+
+    def test_reflection_reviewed_then_owner_decides(self):
+        _, p = self._para()
+        for anchor in ("as review type `step back`", "not whether the design does",
+                       "not the current design touched up", "tier `step back`",
+                       "what went wrong, why it is coming out badly and how to put it right",
+                       "a change of course", "mandated stop", "blocking form",
+                       "`BLOCKED on the user`", "reviewed as moment 1 again",
+                       "On a yes, no question", "the unit's Diary gets one dated entry"):
+            self.assertIn(anchor, p)
+
+    def test_review_type_and_tier_are_declared(self):
+        rev = read("review.md")
+        self.assertIn("Review type: <design | design (late) | closure | scoped re-review | step back>", rev)
+        flat = " ".join(rev.split())
+        self.assertIn("- **For a step back** (§When a review is due)", flat)
+        self.assertIn("never the REVIEW_LOG rows, the review findings or the Diary", flat)
+        self.assertIn("with `tier` = `design`, `closure` or `step back` in Standalone", flat)
+        tpl = " ".join(read("templates.md").split())
+        if "`design (late)` and `closure` (Standalone)" in tpl or "`design (late)`, `closure`" in tpl:
+            self.assertIn("`design`, `design (late)`, `closure` and `step back`", tpl)
+
+    def test_breaker_points_to_the_step_back(self):
+        if not (SKILL_DIR / "debugging.md").exists():
+            self.skipTest("not the code lens: no debugging.md")
+        dbg = " ".join(read("debugging.md").split())
+        self.assertIn("the first stop also makes `review.md`'s step back on the whole design due, "
+                      "before the restart", dbg)
+
+
 if __name__ == "__main__":
     unittest.main()
