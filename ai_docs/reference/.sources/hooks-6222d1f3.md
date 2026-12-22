@@ -1,6 +1,6 @@
 # Hook source excerpts — F-091 implementation, F-113 update check
 
-Working tree based on 74c1833f; captured 2026-11-04 after closure-review corrections. Sections hookHandler, decodeHookInvocation, postinstall, update-hook, update-check-core and sibling-update-hook refreshed 2026-12-19 on branch f113-update-check (F-113). Source excerpts, not native acceptance evidence.
+Working tree based on 74c1833f; captured 2026-11-04 after closure-review corrections. Sections hookHandler, decodeHookInvocation, postinstall, update-hook, update-check-core and sibling-update-hook refreshed 2026-12-19 on branch f113-update-check (F-113). Python sections shell-read-paths, transcript-events, verdict-reason, constraints-hook-context, update-check-core refreshed, and transcript-lines, owner-message and transcript-facts-reset added, 2026-12-21 on branch claude/f117-verdict-per-prompt (F-117). Source excerpts, not native acceptance evidence.
 
 ## wireCodexHook
 
@@ -279,41 +279,8 @@ Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
 ```python
 def shell_read_paths(command, cwd, workdir=None):
     """Literal Get-Content/cat reads only: no shell expansion or execution."""
-    if not isinstance(command, str) or re.search(r"[$`\r\n;|&<>\x00]", command):
-        return None
-    token_re = re.compile(r"\s*(?:'([^']*)'|\"([^\"]*)\"|([^\s'\"]+))")
-    tokens, pos = [], 0
-    while pos < len(command.rstrip()):
-        match = token_re.match(command, pos)
-        if not match:
-            return None
-        token = next(x for x in match.groups() if x is not None)
-        tokens.append(token)
-        pos = match.end()
-    if not tokens or tokens[0].lower() not in ("get-content", "cat"):
-        return None
-    paths, i = [], 1
-    while i < len(tokens):
-        token = tokens[i]
-        if tokens[0].lower() == "get-content" and token.lower() in ("-literalpath", "-path", "-raw"):
-            if token.lower() != "-raw" and i + 1 == len(tokens):
-                return None
-        elif tokens[0].lower() == "get-content" and token.lower() == "-totalcount":
-            i += 1
-            if i == len(tokens) or not tokens[i].isdigit():
-                return None
-        elif tokens[0] == "cat" and token == "--":
-            pass
-        elif token.startswith("-") or re.search(r"[*?\[\],]", token):
-            return None
-        else:
-            base = _hint_path(workdir, cwd) if workdir else cwd
-            resolved = _hint_path(token, base)
-            if not resolved:
-                return None
-            paths.append(resolved)
-        i += 1
-    return paths or None
+    found = shell_read(command, cwd, workdir)
+    return found[0] if found else None
 ```
 
 ## -codex-literal-calls
@@ -348,17 +315,13 @@ def _codex_literal_calls(code):
     return calls
 ```
 
-## transcript-events
+## transcript-lines
 
 Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
 ```python
-def transcript_events(path):
-    """Yield legacy assistant blocks, plus normalized recognized Codex blocks.
-
-    This is read-only and bounded by the existing transcript limits. Historical
-    cwd is taken from host metadata, never guessed from the present process.
-    """
-    cwd = None
+def _transcript_lines(path):
+    """Each JSON object line of a transcript, skipping lines over VERDICT_LINE_MAX and
+    unparsable ones: the one bounded raw reader the transcript parsers share."""
     with Path(path).open("rb") as fh:
         for raw in fh:
             if len(raw) > VERDICT_LINE_MAX:
@@ -367,51 +330,131 @@ def transcript_events(path):
                 entry = json.loads(raw.decode("utf-8", errors="replace"))
             except ValueError:
                 continue
-            if not isinstance(entry, dict):
-                continue
-            if entry.get("type") == "assistant":
+            if isinstance(entry, dict):
                 yield entry
-                continue
-            data = entry.get("payload")
-            if not isinstance(data, dict):
-                continue
-            if entry.get("type") in ("session_meta", "turn_context"):
-                if isinstance(data.get("cwd"), str):
-                    cwd = data["cwd"]
-                continue
-            if entry.get("type") != "response_item":
-                continue
-            blocks = []
-            if data.get("type") == "message" and data.get("role") == "assistant":
-                blocks = [{"type": "text", "text": x.get("text", "")}
-                          for x in (data.get("content") if isinstance(data.get("content"), list) else []) if isinstance(x, dict) and x.get("type") == "output_text"]
-            elif data.get("type") in ("function_call", "custom_tool_call"):
-                name = data.get("name")
-                calls = []
-                if name in ("exec_command", "Bash"):
+```
+
+## owner-message
+
+Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
+```python
+def _owner_message(entry):
+    """True when this Claude Code record is a message the owner sent (F-117 FS1): a
+    user text record or a prompt queued mid-turn, marked `origin.kind == "human"` by
+    the client -- on the attachment for a queued prompt -- or, with no `origin` field
+    (older clients), opening with no tag or with an owner tag. An allowlist: any other
+    shape is not, so an unknown format leaves the verdict standing (fail-open). A
+    subagent's record (`isSidechain`) is never one: its user text is a brief."""
+    if entry.get("isSidechain"):
+        return False
+    kind = entry.get("type")
+    if kind == "user":
+        if entry.get("isMeta") or entry.get("isCompactSummary"):
+            return False
+        message = entry.get("message")
+        if not isinstance(message, dict):
+            return False  # an unknown shape: the verdict stands
+        holder, content = entry, message.get("content")
+    elif kind == "attachment" and isinstance(entry.get("attachment"), dict):
+        holder = entry["attachment"]
+        if holder.get("type") != "queued_command" or holder.get("commandMode") != "prompt":
+            return False
+        content = holder.get("prompt")
+    else:
+        return False
+    if isinstance(content, str):
+        texts = [content]
+    elif isinstance(content, list):
+        blocks = [b for b in content if isinstance(b, dict)]
+        if any(b.get("type") == "tool_result" for b in blocks):
+            return False  # FS8: owner text inside a tool result is not a message
+        texts = [b["text"] for b in blocks if b.get("type") == "text" and isinstance(b.get("text"), str)]
+    else:
+        return False
+    if not texts:
+        return False
+    if "origin" in holder:
+        origin = holder.get("origin")
+        return isinstance(origin, dict) and origin.get("kind") == "human"
+    first = texts[0].lstrip()
+    if first.startswith("[Request interrupted"):
+        return False
+    return not first.startswith("<") or first.startswith(_OWNER_TAGS)
+```
+
+## transcript-facts-reset
+
+Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
+```python
+        for entry in transcript_events(p):
+                if isinstance(entry, dict) and entry.get("type") == "prompt":
+                    facts.update(declared=False, trivial=False, named=set())
+                    continue
+```
+
+## transcript-events
+
+Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
+```python
+def transcript_events(path):
+    """Yield legacy assistant blocks, plus normalized recognized Codex blocks, plus a
+    `{"type": "prompt"}` marker for each owner message of a Claude transcript (F-117).
+
+    This is read-only and bounded by the existing transcript limits. Historical
+    cwd is taken from host metadata, never guessed from the present process.
+    """
+    cwd = None
+    for entry in _transcript_lines(path):
+        if entry.get("type") == "assistant":
+            yield entry
+            continue
+        if _owner_message(entry):
+            yield {"type": "prompt"}
+            continue
+        data = entry.get("payload")
+        if not isinstance(data, dict):
+            continue
+        if entry.get("type") in ("session_meta", "turn_context"):
+            if isinstance(data.get("cwd"), str):
+                cwd = data["cwd"]
+            continue
+        if entry.get("type") != "response_item":
+            continue
+        blocks = []
+        if data.get("type") == "message" and data.get("role") == "assistant":
+            blocks = [{"type": "text", "text": x.get("text", "")}
+                      for x in (data.get("content") if isinstance(data.get("content"), list) else []) if isinstance(x, dict) and x.get("type") == "output_text"]
+        elif data.get("type") in ("function_call", "custom_tool_call"):
+            name = data.get("name")
+            calls = []
+            if name in ("exec_command", "Bash"):
+                try:
+                    args = json.loads(data.get("arguments", "{}"))
+                except (ValueError, TypeError):
+                    args = None
+                if isinstance(args, dict):
+                    calls = [args]
+            elif name == "exec":
+                calls = _codex_literal_calls(data.get("input"))
+            elif name == "apply_patch":
+                command = data.get("input")
+                if command is None:
                     try:
-                        args = json.loads(data.get("arguments", "{}"))
-                    except (ValueError, TypeError):
-                        args = None
-                    if isinstance(args, dict):
-                        calls = [args]
-                elif name == "exec":
-                    calls = _codex_literal_calls(data.get("input"))
-                elif name == "apply_patch":
-                    command = data.get("input")
-                    if command is None:
-                        try:
-                            command = json.loads(data.get("arguments", "{}" )).get("command")
-                        except (ValueError, TypeError, AttributeError):
-                            pass
-                    for edit in hook_edits({"tool_input": {"command": command}, "cwd": cwd}) or []:
-                        blocks.append({"type": "tool_use", "name": "Write", "input": {"file_path": edit["path"]}})
-                for args in calls:
-                    for target in shell_read_paths(args.get("cmd", args.get("command")), cwd, args.get("workdir")) or []:
-                        blocks.append({"type": "tool_use", "name": "Read", "input": {"file_path": target}})
-            if blocks:
-                yield {"type": "assistant", "isSidechain": bool(entry.get("agent_id") or data.get("agent_id")),
-                       "message": {"content": blocks}}
+                        command = json.loads(data.get("arguments", "{}" )).get("command")
+                    except (ValueError, TypeError, AttributeError):
+                        pass
+                for edit in hook_edits({"tool_input": {"command": command}, "cwd": cwd}) or []:
+                    blocks.append({"type": "tool_use", "name": "Write", "input": {"file_path": edit["path"]}})
+            for args in calls:
+                found = shell_read(args.get("cmd", args.get("command")), cwd, args.get("workdir"))
+                for target in (found[0] if found else []):
+                    # F-094: the shell read is whole (no limit) unless -TotalCount
+                    inp = {"file_path": target}
+                    inp.update({"limit": found[1]} if found[1] is not None else {"whole": True})
+                    blocks.append({"type": "tool_use", "name": "Read", "input": inp})
+        if blocks:
+            yield {"type": "assistant", "isSidechain": bool(entry.get("agent_id") or data.get("agent_id")),
+                   "message": {"content": blocks}}
 ```
 
 ## -codex-hook-config
@@ -523,14 +566,15 @@ Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
 def verdict_reason(payload, root=None, docs_name=None):
     """The refusal line for this edit event, or None when the edit may proceed.
     Without a root, the project is the one holding the edited file (hook_project)."""
-    if payload.get("tool_name") == "apply_patch" and not payload.get("agent_id"):
+    if payload.get("tool_name") == "apply_patch":
+        # `_codex` keeps the client marker through the recursion (F-111 FS1)
         for edit in hook_edits(payload) or []:
-            reason = verdict_reason({**payload, "tool_name": "Edit", "tool_input": {
+            reason = verdict_reason({**payload, "tool_name": "Edit", "_codex": True, "tool_input": {
                 "file_path": edit["path"], "new_string": edit["new_text"]}}, root, docs_name)
             if reason:
                 return reason
         return None
-    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS or payload.get("agent_id"):
+    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS:
         return None
     tool_input = payload.get("tool_input") or {}
     target = tool_input.get("file_path") or tool_input.get("notebook_path")
@@ -550,20 +594,35 @@ def verdict_reason(payload, root=None, docs_name=None):
     guides = {g.name for g in ref.glob("GUIDE_*.md") if g.is_file()}
     if not guides:
         return None
+    sub = subagent_transcript(payload)
+    if sub is not None:  # F-111 FS3: the guides its orchestrator named, read whole by it
+        if sub["own"] is None:
+            return None
+        named = brief_guides(sub["own"], guides)
+        if not named:
+            return None  # unreadable, or no project guide named
+        facts = transcript_facts(sub["own"])
+        if facts is None:
+            return None
+        unread = sorted(g for g in named
+                        if not _read_whole(facts["read"].get(g), _guide_lines(ref / g)))
+        return _subagent_refusal(unread) if unread else None
     facts = transcript_facts(transcript)
     if not facts or not facts["assistant"]:
         return None  # unreadable, oversized or an unknown format: cannot tell
     if facts["sidechain"]:
         return None  # a subagent works under its orchestrator's verdict
     if not (facts["declared"] or facts["trivial"]):
-        return ("[sdlc verdict] No guide-router verdict in this session; this project has "
+        return ("[sdlc verdict] No guide-router verdict since the latest user message; this project has "
                 f"guides ({docs_dir()}/reference/INDEX.md). Declare it with the level, e.g. "
                 "\"Level: L2 · router: no match\" or \"router: GUIDE_x.md -> read\" "
                 "(L1: \"Level: L1\"), then retry.")
-    unread = sorted((facts["named"] & guides) - facts["read"])
+    unread = sorted(g for g in facts["named"] & guides
+                    if not _read_whole(facts["read"].get(g), _guide_lines(ref / g)))
     if unread:
-        return (f"[sdlc verdict] The router verdict names {', '.join(unread)}, not read in "
-                "this session. Read it, then retry.")
+        return (f"[sdlc verdict] The router verdict names {', '.join(unread)}, not read "
+                "whole in this session. Read every line (no offset or limit; past the read "
+                "cap, in chunks to the end), then retry.")
     return None
 ```
 
@@ -572,10 +631,11 @@ def verdict_reason(payload, root=None, docs_name=None):
 Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
 ```python
 def constraints_hook_context(payload, root=None, docs_name=None):
-    """The context to recall before this edit, or None (FS6): an edit tool, outside
-    a subagent, on a file of a project whose open L3 code unit binds it (or the
-    unit's own ANALYSIS, about to name a path a P row binds -- UC6), by a session
-    that worked on that unit and last declared L3."""
+    """The context to recall before this edit, or None (FS6): an edit tool on a file
+    of a project whose open L3 code unit binds it (or the unit's own ANALYSIS, about
+    to name a path a P row binds -- UC6), by a session that worked on that unit and
+    last declared L3. For a Claude Code subagent marked by an id, that session is
+    its orchestrating session (F-111 FS4); otherwise a subagent gets none."""
     if payload.get("tool_name") == "apply_patch" and not payload.get("agent_id"):
         lines = []
         for edit in hook_edits(payload) or []:
@@ -587,13 +647,18 @@ def constraints_hook_context(payload, root=None, docs_name=None):
         if len(lines) > CONSTRAINTS_HOOK_LINES:
             lines = lines[:CONSTRAINTS_HOOK_LINES - 1] + [lines[-1]]
         return "\n".join(lines) or None
-    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS or payload.get("agent_id"):
+    if payload.get("tool_name") not in VERDICT_EDIT_TOOLS:
         return None
     tool_input = payload.get("tool_input") or {}
     target = tool_input.get("file_path") or tool_input.get("notebook_path")
     transcript = payload.get("transcript_path")
     if not isinstance(target, str) or not target or not transcript:
         return None
+    sub = subagent_transcript(payload)
+    if sub is not None:  # F-111 FS4: judge the orchestrating session's work
+        if sub["session"] is None:
+            return None
+        transcript = str(sub["session"])
     root = hook_project(target, root, docs_name)
     if root is None or not ai_path(root, "solutions").is_dir():
         return None
@@ -718,79 +783,6 @@ Source: skills/agentic-sdlc-skill/scripts/sdlc_core.py
 def _update_npm_argv(npm, pkg):
     return [npm, "view", pkg, "versions", "--json", "--no-update-notifier",
             "--fetch-retries=0", "--fetch-timeout=20000"]
-
-def update_notice_lines(event, validator):
-    """The constant line (FS4-FS6), or []: only on a real start (`source ==
-    "startup"`), only for releases newer than the installed copy and not yet
-    shown on this machine; each is marked shown by exclusive create (T5)."""
-    try:
-        d = _update_dir()
-        if (d / "update-check-off").exists():
-            return []
-        if not isinstance(event, dict) or event.get("source") != "startup":
-            return []
-        if not isinstance(validator, str) or _UPDATE_UNSAFE_PATH_RE.search(validator):
-            return []
-        highest = _update_state()["skills"]
-        installed = _update_installed()
-        items = []
-        for name in sorted(highest):
-            if name not in installed:
-                continue
-            ver, pre = installed[name]
-            new = highest[name]
-            if not (_update_vt(new) > _update_vt(ver) or (_update_vt(new) == _update_vt(ver) and pre)):
-                continue
-            shown = d / "update-shown"
-            shown.mkdir(parents=True, exist_ok=True)
-            try:
-                with open(shown / f"{name}-{new}", "x"):
-                    pass
-            except FileExistsError:
-                continue
-            items.append((name, ver + (" (prerelease)" if pre else ""), new))
-        if not items:
-            return []
-        found = "; ".join(f"{n} {i} -> {v}" for n, i, v in items)
-        names = ", ".join(n for n, _, _ in items)
-        install = " ".join(f"{FAMILY_PACKAGES[n]}@{v}" for n, _, v in items)
-        return [f"[update] Recommended update: {found}. In your first reply, alongside what the "
-                f"user asked, say once: \"A newer release of {names} is published; I recommend "
-                f"updating. Update now? (yes/no)\". Do not wait for the answer. On yes run only: "
-                f"npm install -g {install}, then say it loads in a new session. On no, say nothing "
-                f"more; this release is not shown again. To turn the check off: "
-                f"python \"{validator}\" update-check off"]
-    except Exception:
-        return []
-
-def update_check_spawn(validator):
-    """Start the daily check detached when due, check on and no check running.
-    The hook never waits for it (T4)."""
-    d = _update_dir()
-    if (d / "update-check-off").exists():
-        return
-    attempt = _update_state()["attempt"]
-    if attempt is not None and time.time() - attempt < _UPDATE_DUE_SECONDS:
-        return
-    d.mkdir(parents=True, exist_ok=True)
-    if not _update_lock():
-        return
-    try:
-        flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0
-        env = _update_env()
-        try:
-            env[_UPDATE_SESSION_CWD_ENV] = os.getcwd()
-        except OSError:
-            pass
-        subprocess.Popen([sys.executable, validator, "update-check", "--fetch"],
-                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, cwd=str(d), env=env,
-                         creationflags=flags, start_new_session=os.name != "nt", close_fds=True)
-    except Exception:
-        try:
-            (d / "update-check.lock").unlink()
-        except OSError:
-            pass
 ```
 
 ## sibling-update-hook

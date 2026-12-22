@@ -167,7 +167,8 @@ decides what), `vision.md` (the Vision).
 - Hooks (Claude Code, and Codex where the user trusted them; removing one is a
   standing opt-out): session orientation (session start: router and open work in
   view); per-turn reminder (triage asked for); verdict check before an edit (refuses an
-  edit without a level and router verdict, or with a named guide not read whole;
+  edit without a level and router verdict written since the user's latest message (on
+  Codex, in the session), or with a named guide not read whole;
   `Level: L1` alone passes; silent in a project without guides and for shell writes;
   a subagent's edit is checked as in §4); constraint recall before an edit (shows what
   must stay true in a file an open L3 unit binds, to a session that worked on that unit
