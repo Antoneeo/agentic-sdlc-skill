@@ -108,3 +108,17 @@ The owner answered:
 
 Settled by this answer: the ported design of `ANALYSIS_verdict_per_prompt.md` and D4.
 Merge to main, push and release are not covered.
+
+### R7 — 2026-12-22 — merge into main
+
+Context (agent): F-117 committed on `claude/f117-verdict-per-prompt` (4fab8564), closure
+review passed, live use with this version not yet tried. The agent asked:
+
+> Unisco `claude/f117-verdict-per-prompt` a `main`: sì o non ora?
+
+The owner answered:
+
+> Sì, fai il merge
+
+Settled by this answer: the merge into local main. Push, release and the removal of
+branches are not covered.

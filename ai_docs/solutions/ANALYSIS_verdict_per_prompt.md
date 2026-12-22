@@ -1,9 +1,10 @@
 ---
 description: F-117 - the router-verdict hook credits a verdict declared anywhere earlier in the session, so a new unit of work is edited without one. A verdict counts only after the owner's latest message (Claude Code). D1–D3 and design approved (R3); opened as F-096, ported onto 1.62.0 as F-117 (R5), ported design approved (R6).
-status: IN_PROGRESS
+status: COMPLETED
 feature: F-117
 id: F-117
 start_date: 2026-12-21
+end_date: 2026-12-22
 level: L3
 branch: claude/f117-verdict-per-prompt
 domain: code
