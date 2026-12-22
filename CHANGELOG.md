@@ -3,6 +3,28 @@
 Tutte le modifiche significative a questa skill saranno documentate in questo file.
 
 
+## [1.63.0] - 2026-12-22
+
+### What's new
+
+**When a design drifts, the agent stops and tells you.** On significant work, when your requirements change after the first draft, a design review fails again, or fixes stop making progress, the agent asks itself whether it would still build the design the way it is being built, judging the result against what you want today and not the history of the work. An independent reviewer checks that reflection. If the answer is no, you hear what went wrong, why it is coming out badly and how to put it right, and you choose; if yes, the work goes on and you are asked nothing (F-118).
+
+**Every new request gets its own guide check.** On Claude Code, in a project with guides, the agent must name the guide that governs the work after each of your messages before it edits. A check declared earlier in the session no longer lets edits on new work through (F-117).
+
+#### What to do
+
+**Everyone who has this package installed:** run `npm install -g @antoneeo/agentic-sdlc-skill@latest`, then `agentic-sdlc-install-skill`, and restart your agent sessions. The install step copies the updated doctrine and validator into your skills directory; sessions already open keep the old ones until restarted. To check it worked, run `npm ls -g @antoneeo/agentic-sdlc-skill` and look for 1.63.0.
+
+Nothing changes in your projects: existing documents stay valid.
+
+### Added
+
+- **A step back on the whole design.** `review.md` §When a review is due: on its signals (a requirement changed after the first draft, a further design-review FAIL, the circuit breaker) the agent rebuilds the big picture from the sources, describes the design it would make today, compares it with the result and judges; a review of type `step back` checks the reflection; on a no the owner decides. REVIEW_LOG tier `step back`.
+
+### Changed
+
+- **The guide-router verdict counts only after the user's latest message** (Claude Code hook). A verdict or a `Level: L1` declared before it no longer satisfies the check.
+
 ## [1.62.0] - 2026-12-20
 
 ### What's new
