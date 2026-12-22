@@ -2,14 +2,14 @@
 id: F-118
 feature: A step back on the whole design - when a signal fires, the agent asks whether it would build the design the way it is being built, judging the result against today's requirements
 description: F-118 - on three signals (requirements changed after the first draft, a further failed design review, the circuit breaker), the agent rebuilds the big picture from the sources, describes the design it would make today, compares it with the result and judges; an independent reviewer checks the reflection; on a no the owner hears what went wrong, why and how to put it right, and decides.
-status: IN_PROGRESS
+status: COMPLETED
 level: L3
 start_date: 2026-12-21
-end_date:
+end_date: 2026-12-22
 ---
 # Feature Analysis: A step back on the whole design (F-118)
 
-Owner's words: `audit/requests/REQUEST_design_step_back.md` (R1-R13). The demo
+Owner's words: `audit/requests/REQUEST_design_step_back.md` (R1-R14). The demo
 (`harness_design_step_back/DEMO.md`, third version) is how the request was understood (R8).
 
 ## Objective
@@ -263,3 +263,5 @@ before the reflection's review returned, recorded in `audit/known_defects.md`.
 closed list of hand-overs names the step-back exception at the round cap, in the four lenses, and the
 replacing question carries the artifact as well as the open findings. Batteries on the final tree: code
 1003, course 1004, kb 1551, mkt 1014, all OK. Next: the owner decides the merge into main.
+
+**2026-12-22 - Merged into main on the owner's yes (R14).** Unit closed; nothing pushed.

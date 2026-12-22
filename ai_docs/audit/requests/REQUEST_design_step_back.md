@@ -75,3 +75,7 @@ Context (agent): after the agent named one problem (several signals before one r
 ### R13 — 2026-12-22 — design approved, with two additions
 Context (agent): two additions proposed: (1) one sentence at the start of the rule stating its purpose in the owner's words of R12; (2) one step back covers every signal since the previous one. "Approvi il disegno con queste due aggiunte, oppure va corretto qualcosa?"
 > Approvo
+
+### R14 — 2026-12-22 — merge into main
+Context (agent): "Shall I merge F-118 into main: yes, merge, or not now?" (closure review PASS → PASS, four batteries green, check CLEAN, residuals in the merge brief)
+> Sì, merge
